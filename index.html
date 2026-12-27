@@ -89,6 +89,7 @@ label{display:block;font-weight:600;margin:8px 0 4px}
 .tr.idle{background:#f6f8f7;color:var(--mute);contain-intrinsic-size:auto 80px}
 .tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:14px;font-weight:600;background:var(--slate2)}.tag.r{background:var(--red2);color:var(--red)}.tag.g{background:var(--teal2);color:var(--teal)}.tag.a{background:var(--amb2);color:#5e3a00}
 table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute)}
+.dbt{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}.dbt th,.dbt td{white-space:nowrap;padding:9px 12px}
 pre.raw{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#12302d;color:#fff;padding:12px;border-radius:8px;font:18px/1.5 ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;margin:0 0 10px}
 .teach{display:grid;grid-template-columns:1fr 62px 62px;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.teach .s{grid-column:1/-1}.teach input{padding:4px;text-align:center}
 .head{font-size:clamp(34px,11vw,60px);font-weight:800;line-height:1.2;padding:18px 14px;border-radius:8px;color:#fff;margin-bottom:12px}.head small{display:block;font-size:17px;font-weight:600;line-height:1.45}
@@ -908,7 +909,7 @@ function readRoute() {
 function render() {
   const t = cur(); put(main, VIEWS[V.route]());
   put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
-  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${n}${x > 0 && h`<em>${x}</em>`}</button>`;
+  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${n}${x > 0 && h`<em>${x}</em>`}</button>`;
   put($('#nav'), h`${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
   if (V.route === 'setup') storageBox();
   keepFocus();
@@ -1232,12 +1233,36 @@ async function storageBox() {
   ${use === null ? h`<div class="${own > 4e7 ? 'err' : 'info'}">${own > 4e7 ? 'البيانات كبرت أوي. صدّر السجل وامسح القديم. ' : ''}المتصفح مش بيقول الحد الأقصى${!window.isSecureContext ? ' علشان الصفحة من غير HTTPS' : ''}. لو التخزين اتملى التطبيق هيقولك ساعتها.</div>` : use > .8 ? h`<div class="err">التخزين قرب يتملى. صدّر السجل وامسح بيانات المسح القديمة دلوقتي.</div>` : h`<div class="good">المساحة كافية.</div>`}
   ${kept !== true && h`<div class="warn">المتصفح ممكن يمسح البيانات لوحده لو المساحة ضاقت أو التطبيق ما اتفتحش كام يوم (خصوصاً Safari). صدّر السجل كل وردية.</div>`}`);
 }
-VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
+/* ----- Database viewer: read-only look at every stored table ----- */
+const DB = {
+  kit: ['قايمة التجهيز', () => [...S.rowById.values()], [['الكود', r => r.p], ['الاسم المشترك', r => (S.kit.get(r.p) || {}).common], ['تويست', r => r.tw ? '★' + r.tw.x.n : ''], ['طرف A', r => r.as], ['طرف B', r => r.bs], ['السلك', r => r.w], ['الطول', r => r.l], ['ترمنال A', r => r.ta], ['سيل A', r => sealWord(r, 'sa')], ['ترمنال B', r => r.tb], ['سيل B', r => sealWord(r, 'sb')], ['المطلوب', r => reqOf(r)], [KIT_NAME.cc || 'ccvc', r => r.cc], [KIT_NAME.cg || 'ckt_grp', r => r.cg], [KIT_NAME.sub || 'sub_assy', r => r.sub]]],
+  jobs: ['أوامر MLS', () => [...S.jobs.values()], [['أمر الشغل', j => j.s], ['الحالة', j => j.st], ['الأكواد', j => (j.ps || []).join(', ')], ['الاسم المشترك', j => j.common], ['الربطة', j => (j.bq || []).join(', ')], ['كمية الخطة', j => j.pq], ['الكمية الفعلية', j => j.aq], ['التاريخ', j => j.dt], ['المكنة', j => j.m], ['السلك', j => j.wA], ['الطول', j => j.lA], ['ترمنال A', j => j.tA], ['سيل A', j => j.sA], ['ترمنال B', j => j.tB], ['سيل B', j => j.sB], ['السلك التاني', j => j.wB], ['طول التاني', j => j.lB]]],
+  scans: ['المسحات', () => S.scans.slice().reverse(), [['الوقت', s => fmt(s.ts)], ['الترولي', s => s.tr], ['الكود', s => s.p], ['النتيجة', s => RES[s.res]], ['الكمية', s => s.qty], ['سيريال التيكت', s => s.serial], ['الترتيب', s => s.seq], ['الصف المطابق', s => s.rows.map(id => rowText(S.rowById.get(id)) || id).join(' + ')], ['السبب', s => WHY[s.why]], ['المسحة الخام', s => s.raw]]],
+  trolleys: ['التروليات', () => [...S.trolleys.values()], [['الترولي', t => t.no], ['المنطقة', t => zoneOf(t.no)], ['الحالة', t => t.status === 'open' ? 'مفتوح' : 'مقفول'], ['الأكواد', t => t.codes.map(c => c.p).join(', ')], ['صفوف كاملة', t => { const x = trolleyStat(t); return x.done + ' / ' + x.rows; }], ['صفوف ناقصة', t => trolleyStat(t).miss]]],
+  maps: ['اللي اتعلمه', () => [...S.maps.values()], [['نوع التيكت', m => m.k], ['الصف المطابق', m => m.rows.map(id => rowText(S.rowById.get(id)) || id).join(' + ')], ['اتستخدم كام مرة', m => m.n || 0]]],
+  layout: ['توزيع التروليات', () => [...S.layout.values()], [['الترولي', x => x.no], ['المنطقة', x => x.zone], ['السعة', x => x.cap]]],
+  formats: ['قواعد القراية', () => [...S.formats.values()], [['القاعدة', f => f.k], ['التفاصيل', f => JSON.stringify(f)]]]
+};
+const DB_PAGE = 50;
+const dbRows = () => { const [, all, cols] = DB[V.db], f = fold(V.dbF || ''), l = all().map(o => cols.map(c => c[1](o) ?? '')); return f ? l.filter(r => { const x = fold(r.join(' ')); return f.split(' ').every(w => x.includes(w)); }) : l; };
+function dbTable() {
+  const l = dbRows(), pages = Math.max(1, Math.ceil(l.length / DB_PAGE)), pg = V.dbP = Math.min(Math.max(0, V.dbP || 0), pages - 1), cell = v => /[\u0600-\u06FF]/.test(v) ? v : L(v);
+  if (!l.length) return h`<div class="info">${V.dbF ? 'مفيش حاجة بالفلتر ده.' : 'الجدول ده فاضي على الجهاز ده.'}</div>`;
+  return h`<p class="note" id="dbN">ظاهر ${L(n0(pg * DB_PAGE + 1) + ' - ' + n0(Math.min(l.length, (pg + 1) * DB_PAGE)))} من ${L(n0(l.length))}. حرّك الجدول بالعرض علشان تشوف باقي الأعمدة.</p><div class="dbt" tabindex="0"><table><thead><tr>${DB[V.db][2].map(c => h`<th>${c[0]}</th>`)}</tr></thead><tbody>${l.slice(pg * DB_PAGE, (pg + 1) * DB_PAGE).map(r => h`<tr>${r.map(v => h`<td>${cell(v)}</td>`)}</tr>`)}</tbody></table></div>
+  ${pages > 1 && h`<div class="row" style="margin-top:10px"><button type="button" data-act="dbPg" data-id="-1" ${pg ? '' : 'disabled'}>السابق</button><button type="button" data-act="dbPg" data-id="1" ${pg < pages - 1 ? '' : 'disabled'}>التالي</button></div>`}`;
+}
+VIEWS.db = () => {
+  if (!DB[V.db]) V.db = 'kit';
+  return h`<h1>قاعدة البيانات</h1><p class="note">للعرض بس، مفيش حاجة بتتغير من هنا. دي البيانات المتسجلة على الجهاز والمتصفح ده.</p><div class="chips">${Object.keys(DB).map(k => h`<button type="button" data-act="dbT" data-id="${k}" aria-pressed="${String(k === V.db)}">${DB[k][0]} ${L(n0(DB[k][1]().length))}</button>`)}</div>
+  <input class="ltr" data-live="db" aria-label="دور في الجدول" placeholder="دور في الجدول" value="${V.dbF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div id="dbx">${dbTable()}</div><button type="button" class="big pri wide" style="margin-top:10px" data-act="dbX">صدّر الجدول ${L('CSV')}</button>`;
+};
+VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="db">قاعدة البيانات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
 
 /* ===== 9. Actions ===== */
 async function guard(fn) { try { await fn(); } catch (e) { console.error(e); toast(e instanceof Fail ? e.html : dbErr(e), 9000); beep(); } }
 function live(k, v) {
   if (k === 'rows') { V.filter = v; put($('#rows'), rowsHtml()); }
+  if (k === 'db') { V.dbF = v; V.dbP = 0; put($('#dbx'), dbTable()); }
   if (k === 'totals') { V.tFilter = v; put($('#trows'), totalRows(totals())); }
   if (k === 'queue') { V.qFilter = v; const s = S.scans.find(x => x.id === V.qSel); if (s) put($('#qrows'), queueRows(s)); }
 }
@@ -1275,7 +1300,7 @@ const ACT = {
     S.kit.set(d.p, d); reindex(); recount(); tell(); V.add = { p: d.p }; render(); toast(h`اتقرا ${L(d.rows.length)} صف. راجع وأكّد الإضافة.`);
   },
   code(p) { V.code = p; put($('#chips'), chipsHtml()); put($('#rows'), rowsHtml()); },
-  tAll(x) { V.tAll = !!x; render(); }, xtot: exportTotals, tTw() { V.tTw = !V.tTw; render(); },
+  tAll(x) { V.tAll = !!x; render(); }, xtot: exportTotals, dbT(k) { V.db = k; V.dbF = ''; V.dbP = 0; render(); }, dbPg(d) { V.dbP += +d; put($('#dbx'), dbTable()); }, dbX() { saveCsv('db-' + V.db, [DB[V.db][2].map(c => c[0]), ...dbRows()]); }, tTw() { V.tTw = !V.tTw; render(); },
   missOnly() { V.missOnly = !V.missOnly; render(); },
   rowInfo,
   qAll(x) { V.qAll = !!x; render(); },
