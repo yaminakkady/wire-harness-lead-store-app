@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<!--
+  LEAD STORE TROLLEY CHECK - single-file web app for a wire-harness lead store.
+
+  WHAT IT IS
+    Replaces pencil ticks on the paper kitting list. Scan a trolley, then scan each
+    batch ticket; the app says what is still missing. Everything is stored in this
+    browser (IndexedDB). There is no server part: two handhelds do NOT see each other.
+
+  HOW TO HOST IT
+    Put this one file in any folder on the internal web server and open its address.
+    HTTPS is strongly recommended: over plain http:// browsers block the camera, the
+    storage size readout and persistent storage. Keyboard-wedge scanning works on both.
+    Zebra: DataWedge profile for Chrome, Keystroke output ON, "Send ENTER key" ON.
+    Keep the address fixed: another host, port or protocol is another, empty database.
+
+  WHAT TO TEST FIRST
+    1. Open the Test screen, scan ONE real ticket (barcode, then QR) and read the tokens.
+    2. If a field is wrong, set it in "teach the parser" on that same screen and save.
+    3. Import the kitting CSV and compare the first and last row with the paper list.
+    4. Import the MLS report, then scan the same ticket on the Test screen again.
+-->
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#12302d">
+<title>مخزن الليدات</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#12211f;--mute:#4c5f5b;--bg:#eef2f0;--card:#fff;--line:#c6d1cd;--bar:#12302d;
+--teal:#0b6e64;--teal2:#d8efeb;--red:#b3141c;--red2:#fde3e3;--amb:#7a4b00;--amb2:#ffedc7;--slate:#3f4f5c;--slate2:#e3e8ec;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+h1{font-size:22px;margin:0 0 10px;line-height:1.3}h2{font-size:18px;margin:0 0 8px;line-height:1.35}p{margin:0 0 8px}
+bdi.c{font-family:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;font-size:.95em;unicode-bidi:isolate}
+header{background:var(--bar);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;gap:10px;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+button,.btn,select,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:52px;padding:8px 14px;border:1px solid #8fa19c;border-radius:8px;background:#fff;font-weight:600;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none}
+button:active,.btn:active{background:#dfe8e5}
+.pri{background:var(--teal);border-color:var(--teal);color:#fff}.pri:active{background:#084f48}
+.dan{color:var(--red);border-color:var(--red)}
+.wide{width:100%}.big{min-height:62px;font-size:19px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #1d6fd1;outline-offset:2px}
+input,textarea,select{width:100%;min-height:52px;border:1px solid #8fa19c;border-radius:8px;padding:8px 10px;background:#fff}
+input.scan,input.ltr,textarea{direction:ltr;text-align:left;font-family:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace}
+input::placeholder,textarea::placeholder{color:#5f726d;font-size:15px;font-family:"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif}
+textarea{min-height:120px;white-space:pre;overflow:auto}
+label{display:block;font-weight:600;margin:8px 0 4px}
+.file{margin:0 0 8px;border-color:var(--teal);color:var(--teal)}.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}.file:has(+.vh:focus-visible){outline:3px solid #1d6fd1}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+.scanbar{display:flex;gap:6px;margin:0}.scanbar input{flex:1;min-width:0;border:2px solid var(--teal);font-size:18px}
+.scanbar button{flex:none;min-width:52px;padding:4px 8px;font-size:15px}.scanbar button[aria-pressed=true]{background:var(--teal2)}
+.note{font-size:15px;color:var(--mute)}.warn,.err,.good,.info{padding:10px 12px;border-radius:8px;margin:0 0 10px}
+.warn{background:var(--amb2);color:#4e3000}.err{background:var(--red2);color:#7d0a10}.good{background:var(--teal2);color:#06443e}.info{background:var(--slate2);color:#24313b}
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);margin:-12px -12px 10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.banner{background:var(--red);color:#fff;margin:-8px -12px 8px;padding:10px 12px;font-weight:700;font-size:18px;line-height:1.4}
+.res{margin-top:8px;border-radius:8px;padding:8px 12px;min-height:88px;color:#fff;background:var(--slate);display:flex;flex-direction:column;justify-content:center}
+.res b{font-size:clamp(28px,9.5vw,46px);line-height:1.2}.res span{font-size:16px;line-height:1.4}
+.res.ok{background:var(--teal)}.res.bad{background:var(--red)}.res.ask{background:var(--amb)}
+.cnt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px}
+.cnt div{background:#fff;border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px 1px;font-size:12px;line-height:1.3}
+.cnt b{display:block;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}
+.cnt .r b{color:var(--red)}.cnt .t b{color:var(--teal)}.cnt .a b{color:var(--amb)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{min-height:48px;font-size:15px;padding:6px 12px}
+.chips button[aria-pressed=true]{background:var(--bar);color:#fff;border-color:var(--bar)}
+.list{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.kr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:62px;padding:7px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;text-align:start;font-weight:400;content-visibility:auto;contain-intrinsic-size:auto 66px}
+.kr:last-child{border-bottom:0}.kr .m{min-width:0;line-height:1.4}.kr .w{font-weight:700;display:flex;gap:4px 14px;flex-wrap:wrap}
+.kr .e{font-size:14.5px;color:var(--mute);display:flex;gap:0 14px;flex-wrap:wrap}
+.kr .q{font-weight:700;font-size:18px;text-align:end;font-variant-numeric:tabular-nums;line-height:1.3}.kr .q small{display:block;font-size:12px;font-weight:600}
+.kr .i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--red);color:var(--red);font-size:17px}
+.kr.done .i{background:var(--teal);border-color:var(--teal);color:#fff}.kr.part .i{border-color:var(--amb);color:var(--amb)}
+.kr.out .i{border-color:var(--slate);color:var(--slate)}.kr.done{background:#f2faf8}.kr.over .q small{color:var(--amb)}.kr.last{box-shadow:inset 0 0 0 3px var(--teal)}
+.kr.miss .q small{color:var(--red)}
+.kr.tot{grid-template-columns:minmax(0,1fr) auto}.kr .e b{color:var(--ink)}.ends{display:grid;grid-template-columns:18px auto minmax(0,1fr);gap:2px 10px;font-size:15px;margin:3px 0;align-items:center}.ends i{font-style:normal;font-size:12px;color:var(--mute);line-height:1.2}.ends i:first-child{grid-column:1/3}.ends i:nth-child(2){display:none}.ends>span{justify-self:start}.noseal{color:var(--mute);font-size:13px}.tw{background:#ffd24d;color:#3a2a00;border-radius:5px;padding:0 8px;font-weight:800;white-space:nowrap}
+.seal{background:#e6defa;color:#432a86;border-radius:4px;padding:0 5px;white-space:nowrap;font-weight:600}summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.code{border-top:1px solid var(--line);padding:12px 0}.code:first-of-type{border-top:0}
+.pb{height:12px;background:#dbe3e0;border-radius:6px;overflow:hidden;margin:6px 0}.pb i{display:block;height:100%;background:var(--teal)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 8px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.tr{display:block;width:100%;text-align:start;font-weight:400;padding:10px 12px;content-visibility:auto;contain-intrinsic-size:auto 120px}.tr .t{display:flex;justify-content:space-between;font-weight:700;font-size:18px;gap:8px}
+.tr.idle{background:#f6f8f7;color:var(--mute);contain-intrinsic-size:auto 80px}
+.tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:14px;font-weight:600;background:var(--slate2)}.tag.r{background:var(--red2);color:var(--red)}.tag.g{background:var(--teal2);color:var(--teal)}.tag.a{background:var(--amb2);color:#5e3a00}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute)}
+pre.raw{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#12302d;color:#fff;padding:12px;border-radius:8px;font:18px/1.5 ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;margin:0 0 10px}
+.teach{display:grid;grid-template-columns:1fr 62px 62px;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.teach .s{grid-column:1/-1}.teach input{padding:4px;text-align:center}
+.head{font-size:clamp(34px,11vw,60px);font-weight:800;line-height:1.2;padding:18px 14px;border-radius:8px;color:#fff;margin-bottom:12px}.head small{display:block;font-size:17px;font-weight:600;line-height:1.45}
+nav{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{border:0;border-radius:0;min-height:64px;padding:4px 1px;font-size:14px;background:none;flex-direction:column;gap:0;border-top:4px solid transparent}
+nav button[aria-current=page]{border-top-color:var(--teal);color:var(--teal)}nav em{font-style:normal;background:var(--amb);color:#fff;border-radius:9px;padding:0 7px;font-size:13px;line-height:1.4}
+dialog{border:0;border-radius:10px;padding:16px;width:min(94vw,520px);max-height:88vh;overflow:auto;color:var(--ink)}dialog::backdrop{background:#0009}
+dialog video{width:100%;max-height:58vh;background:#000;border-radius:8px}
+#toast{position:fixed;inset-inline:12px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--bar);color:#fff;padding:12px 14px;border-radius:8px;z-index:20;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><span id="hT">مخزن الليدات</span><span id="hR"></span></header>
+<main id="main"><p>بيفتح البيانات…</p></main>
+<nav id="nav" aria-label="الشاشات"></nav>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" tabindex="-1"></dialog>
+<script>
+'use strict';
+/* ===== 1. Small helpers ===== */
+const $ = (q, r = document) => r.querySelector(q);
+class Safe { constructor(s) { this.s = s; } }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const val = x => Array.isArray(x) ? x.map(val).join('') : x instanceof Safe ? x.s : (x === null || x === undefined || x === false || x === true) ? '' : esc(x);
+const h = (st, ...v) => new Safe(st.reduce((o, s, i) => o + val(v[i - 1]) + s));   // escaping template
+const put = (el, html) => { if (el) el.innerHTML = val(html); };
+const L = x => h`<bdi dir="ltr" class="c">${x}</bdi>`;                              // isolate Latin text and numbers
+const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
+const p2 = n => String(n).padStart(2, '0');
+const fmt = ts => { const d = new Date(ts); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
+const n0 = n => Number(n).toLocaleString('en-US');
+const mb = b => b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const uniq = a => [...new Set(a)];
+const nextFrame = () => new Promise(r => setTimeout(r, 30));
+
+// Number reader: accepts "1,250", "35,5", "1250.0"; returns null when it is not a number.
+function num(v) {
+  let s = latin(v).trim();
+  if (!s) return null;
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+  else if (/^\d+,\d+$/.test(s)) s = s.replace(',', '.');
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+}
+const keyOf = v => latin(v).toUpperCase().replace(/\s+/g, '');            // strict comparison key
+const loose = v => keyOf(v).replace(/[^\p{L}\p{N}]/gu, '');               // punctuation-free key, second choice only
+const lenKey = v => { const n = num(v); return n === null ? keyOf(v) : String(Math.round(n * 100) / 100); };
+const termKey = v => { const k = keyOf(v).replace(/\.0+$/, ''); return /^(|-+|0+|N\/?A|NULL|NONE|X)$/.test(k) ? '' : k; };
+// "12345-A6B70       K   0003" on MLS reports is the code plus an issue suffix; tickets print the code alone.
+const codeKey = v => { const s = latin(v).trim().toUpperCase().replace(/\s+/g, ' '), m = /^(\S{6,}) ([A-Z]{1,2} ?\d{3,4}[A-Z]?)$/.exec(s); return m ? m[1] : s.replace(/ /g, ''); };
+const trKey = v => { const k = keyOf(v); return /^\d+$/.test(k) ? String(Number(k)) : k; };
+
+/* ===== 2. IndexedDB ===== */
+const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' } };
+let db = null;
+function openDb() {
+  return new Promise((ok, no) => {
+    if (!window.indexedDB) return no(new Error('no indexedDB'));
+    const q = indexedDB.open('lead-store', 1);
+    q.onupgradeneeded = () => { for (const s in STORES) if (!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s, STORES[s]); };
+    q.onsuccess = () => { db = q.result; db.onclose = () => { db = null; }; db.onversionchange = () => { db.close(); db = null; }; ok(db); };
+    q.onerror = () => no(q.error);
+  });
+}
+// Run fn inside one transaction; resolves only when the data is committed.
+async function tx(stores, fn, mode = 'readwrite', retry = true) {
+  try {
+    if (!db) await openDb();
+    return await new Promise((ok, no) => {
+      const t = db.transaction(stores, mode); let out;
+      t.oncomplete = () => ok(typeof out === 'function' ? out() : out);
+      t.onabort = () => no(t.error || new Error('aborted'));
+      t.onerror = () => {};
+      try { out = fn(t); } catch (e) { try { t.abort(); } catch (_) {} no(e); }
+    });
+  } catch (e) {
+    // iOS drops the connection when the page sleeps: reopen once.
+    if (retry && ['InvalidStateError', 'UnknownError'].includes(e && e.name)) { db = null; return tx(stores, fn, mode, false); }
+    throw e;
+  }
+}
+const all = s => tx([s], t => { const q = t.objectStore(s).getAll(); return () => q.result; }, 'readonly');
+const setMeta = (k, v) => { S.meta[k] = v; return tx(['meta'], t => { t.objectStore('meta').put({ k, v }); }); };
+function dbErr(e) {
+  if (e && (e.name === 'QuotaExceededError' || /quota|full/i.test(e.message || ''))) return h`التخزين على الجهاز مليان، فالبيانات الجديدة <b>ما اتسجلتش</b>. صدّر السجل من شاشة الإعداد وامسح القديم.`;
+  return h`حصلت مشكلة في التخزين والبيانات الجديدة <b>ما اتسجلتش</b>. ${L((e && (e.name + ': ' + e.message)) || 'unknown')}`;
+}
+const chan = 'BroadcastChannel' in window ? new BroadcastChannel('lead-store') : null;
+const tell = () => { if (chan) chan.postMessage(1); };
+
+/* ===== 3. State and indexes (all in memory, so a scan never waits on a query) ===== */
+const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {},
+  rowById: new Map(), prodLoose: new Map(), commons: new Map(), wires: new Map(), terms: new Set(), ends: new Set(), seals: new Set(), tws: new Map(), view: new Map(), twists: new Map(), prodMasks: new Set(), serMasks: new Set(), jobProducts: new Map(), loads: new Map(), dup: new Map() };
+const DEF_SCOPE = { usual: '50, 25', out: '60', words: 'KOMAX, SCREEN, KAPA, سكرين, كابا' };   // only defaults: editable on Setup
+const scope = () => S.meta.scope || DEF_SCOPE;
+const nums = s => latin(s).split(/[^\d.]+/).filter(Boolean).map(Number);
+const words = () => scope().words.split(/[,،;]+/).map(w => w.trim().toUpperCase()).filter(Boolean);
+const mask = s => s.replace(/\d/g, '9').replace(/[A-Z]/g, 'A');
+const push = (m, k, v) => { const a = m.get(k); if (a) { if (!a.includes(v)) a.push(v); } else m.set(k, [v]); };
+
+async function loadAll() {
+  const [kit, jobs, layout, trolleys, scans, maps, formats, meta] = await Promise.all(Object.keys(STORES).map(all));
+  const M = (a, k) => new Map(a.map(x => [x[k], x]));
+  S.kit = M(kit, 'p'); S.jobs = M(jobs, 's'); S.layout = M(layout, 'no'); S.trolleys = M(trolleys, 'no');
+  S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
+  if (!S.layout.size) S.layout = M(parseLayout(DEFAULT_LAYOUT).list, 'no');
+  reindex(); recount();
+}
+function reindex() {
+  const W = words(), sc = nums(scope().out), seal = new Map();
+  for (const k of ['rowById', 'prodLoose', 'commons', 'wires', 'terms', 'ends', 'seals', 'tws', 'view', 'twists', 'prodMasks', 'serMasks', 'jobProducts']) S[k].clear();
+  const addWire = w => { if (w) { push(S.wires, keyOf(w), w); push(S.wires, '~' + loose(w), w); } };
+  const addEnds = (...a) => a.forEach(x => { const k = keyOf(x); if (k.length > 1 && !/^\d+$/.test(k)) S.ends.add(k); });
+  const addProd = (p, c) => { push(S.prodLoose, loose(p), p); if (c) push(S.commons, keyOf(c), p); if (/[^\d]/.test(p)) S.prodMasks.add(mask(p)); };
+  for (const d of S.kit.values()) {
+    addProd(d.p, d.common);
+    for (const r of d.rows) {
+      r.p = d.p; r.wk = keyOf(r.w); r.wl = loose(r.w); r.lk = lenKey(r.l); r.ek = keyOf(r.as); r.fk = keyOf(r.bs); addEnds(r.as, r.bs); r.ak = termKey(r.ta); r.bk = termKey(r.tb);
+      const txt = [r.w, r.sub, r.cc, r.cg].join(' ').toUpperCase(); r.out = W.some(w => txt.includes(w));
+      S.rowById.set(r.id, r); addWire(r.w); if (r.ak) S.terms.add(r.ak); if (r.bk) S.terms.add(r.bk);
+    }
+  }
+  for (const j of S.jobs.values()) {
+    if (!j.ps) j.ps = j.p ? [j.p] : [];
+    for (const p of j.ps) { addProd(p, j.common); if (!S.jobProducts.has(p)) S.jobProducts.set(p, j.common || ''); }
+    (j.pairs || []).forEach(x => addEnds(...x)); if (j.tw && j.pairs) j.ps.forEach(p => S.twists.set(p + '|' + j.pairs[0].map(keyOf).join('|'), j));
+    // Seals live only in the MLS report: tie them to the kitting row through the A/B side codes.
+    const pr = j.pairs || [], sl = j.tw ? [null, [j.sA, j.sB], [j.sC, j.sD]] : [[j.sA, j.sB]];
+    sl.forEach((x, i) => { if (!x || !pr[i]) return; const [a, b] = pr[i].map(keyOf), s = x.map(termKey); s.forEach(k => k && S.seals.add(k));
+      for (const p of j.ps) for (const [k, v] of [[p + '|' + a + '|' + b, s], [p + '|' + b + '|' + a, [s[1], s[0]]]]) { const o = seal.get(k) || [new Set(), new Set()]; v.forEach((y, n) => y && o[n].add(y)); seal.set(k, o); } });
+    addWire(j.wA); addWire(j.wB); [j.tA, j.tB].forEach(t => { const k = termKey(t); if (k) S.terms.add(k); });
+    if (/[A-Z]/.test(j.s)) S.serMasks.add(mask(j.s));
+    j.out = W.some(w => (j.m || '').includes(w)) || (j.bq.length > 0 && j.bq.every(b => sc.includes(b)));
+  }
+  groupTwists();
+  // sk = true when the seal answer is known (even if the answer is "no seal")
+  for (const r of S.rowById.values()) { const o = seal.get(r.p + '|' + r.ek + '|' + r.fk), own = r.ksa || r.ksb; r.sk = !!(o || own); r.sa = r.ksa || (o ? [...o[0]].join(' / ') : ''); r.sb = r.ksb || (o ? [...o[1]].join(' / ') : ''); }
+}
+// Twists: rows that share one *x/*y mark in a code are one twisted pair, numbered 1, 2, 3 per code.
+function groupTwists() {
+  const g = new Map(), pk = x => x.map(keyOf).join('|');
+  for (const j of S.jobs.values()) { const tp = j.twp || (j.tw && j.pairs && j.pairs[0]); if (!tp || !j.pairs) continue; const w = j.tw ? j.pairs.slice(1) : j.pairs; for (const p of j.ps) { const k = p + '|' + pk(tp); if (!g.has(k)) g.set(k, new Map()); w.forEach(x => g.get(k).set(pk(x), x)); if (j.tw) g.get(k).fixed = true; } }
+  for (const d of S.kit.values()) {
+    const list = [], used = new Set(), find = k => { const c = d.rows.filter(r => r.ek + '|' + r.fk === k || r.fk + '|' + r.ek === k); return c.length === 1 ? c[0] : null; }, marks = new Set(d.rows.filter(r => r.ek[0] === '*' && r.fk[0] === '*').map(r => r.ek + '|' + r.fk));
+    d.rows.forEach(r => { r.tw = null; });
+    for (const k of g.keys()) if (k.startsWith(d.p + '|')) marks.add(k.slice(d.p.length + 1));
+    for (const m of [...marks].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
+      const w = [...(g.get(d.p + '|' + m) || new Map()).entries()], G = g.get(d.p + '|' + m), rows = w.map(x => find(x[0])).sort((a, b) => G && G.fixed ? 0 : d.rows.indexOf(a) - d.rows.indexOf(b)), t = find(m), ok = w.length === 2 && rows.every(Boolean); if (!t && !ok) continue;
+      const v = /^\*(\d+)\|\*(\d+)$/.exec(m); let n = v && +v[2] === +v[1] + 1 && v[1] % 2 ? (+v[1] + 1) / 2 : 1; while (used.has(n)) n++; used.add(n);
+      const x = { n, mark: m.replace('|', ' / '), a: ok ? rows[0] : null, b: ok ? rows[1] : null, t };
+      [x.a, x.b, x.t].forEach((r, i) => { if (r) r.tw = { x, i }; }); list.push(x);
+    }
+    S.tws.set(d.p, list);
+    // Show the members of a twist next to each other, where the first one stands on the paper list.
+    const done = new Set(), view = []; for (const r of d.rows) { if (done.has(r)) continue; (r.tw ? [r.tw.x.t, r.tw.x.a, r.tw.x.b].filter(Boolean) : [r]).forEach(y => { done.add(y); view.push(y); }); }
+    S.view.set(d.p, view);
+  }
+}
+const viewOf = p => S.view.get(p) || [];
+const loadKey = t => t.no + '#' + t.load;
+const bucket = k => { let b = S.loads.get(k); if (!b) S.loads.set(k, b = { rows: new Map(), rej: 0, dup: 0, out: 0, pend: new Set(), n: 0 }); return b; };
+// Add or remove one scan from the running totals.
+function count(sc, sign = 1) {
+  const b = bucket(sc.tr + '#' + sc.load); b.n += sign;
+  if (sc.res === 'ok' || sc.res === 'over') sc.rows.forEach(id => b.rows.set(id, (b.rows.get(id) || 0) + sign * sc.qty));
+  else if (sc.res === 'rejected') b.rej += sign; else if (sc.res === 'dup') b.dup += sign; else if (sc.res === 'out') b.out += sign;
+  else if (sc.res === 'unmatched') sign > 0 ? b.pend.add(sc) : b.pend.delete(sc);
+  // Only tickets that were placed or are waiting block a repeat; a rejected ticket may be scanned again on its right trolley.
+  if (sc.dk && ['ok', 'over', 'unmatched'].includes(sc.res)) sign > 0 ? S.dup.set(sc.dk, sc) : S.dup.delete(sc.dk);
+}
+function recount() { S.loads.clear(); S.dup.clear(); S.scans.forEach(s => count(s)); }
+
+const cur = () => S.trolleys.get(S.meta.cur) || null;
+const zoneOf = no => (S.layout.get(no) || {}).zone || 'غير محدد';
+const rowsOf = p => (S.kit.get(p) || { rows: [] }).rows;
+const reqOf = (r, code) => r.req ?? (code && code.plan) ?? null;
+function codeStat(t, code) {
+  const b = bucket(loadKey(t)), o = { rows: 0, done: 0, miss: 0, req: 0, got: 0, outRows: 0, over: 0, pct: null };
+  for (const r of rowsOf(code.p)) {
+    const g = b.rows.get(r.id) || 0;
+    if (r.out) { o.outRows++; continue; }
+    const q = reqOf(r, code); o.rows++;
+    if (q !== null && g >= q) { o.done++; if (g > q) o.over++; } else o.miss++;
+    o.req += q || 0; o.got += Math.min(g, q ?? g);
+  }
+  o.pct = o.rows ? (o.miss ? Math.min(99, Math.floor(o.got / (o.req || 1) * 100)) : 100) : null;
+  return o;
+}
+function trolleyStat(t) {
+  const b = bucket(loadKey(t)), o = { rows: 0, done: 0, miss: 0, req: 0, got: 0, outRows: 0, over: 0 };
+  o.codes = t.codes.map(c => { const s = codeStat(t, c); for (const k of ['rows', 'done', 'miss', 'req', 'got', 'outRows', 'over']) o[k] += s[k]; return { c, s }; });
+  o.pct = o.rows ? (o.miss ? Math.min(99, Math.floor(o.got / (o.req || 1) * 100)) : 100) : null;
+  const known = new Set(t.codes.map(c => c.p)); o.lost = 0;
+  for (const [id, q] of b.rows) { const r = S.rowById.get(id); if (q > 0 && !(r && known.has(r.p))) o.lost++; }   // rows that vanished after a re-import
+  return Object.assign(o, { rej: b.rej, dup: b.dup, out: b.out, pend: b.pend.size });
+}
+
+/* ===== 4. File reading: CSV / TSV / XLSX, no libraries ===== */
+function decode(buf) {
+  const u = new Uint8Array(buf);
+  if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u);
+  if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u); } catch (_) { return new TextDecoder('windows-1256').decode(u); }
+}
+function parseTable(text, delim) {
+  text = text.replace(/^\uFEFF/, '');
+  const m0 = /^sep=(.)\r?\n/i.exec(text); if (m0) { delim = m0[1]; text = text.slice(m0[0].length); }
+  if (!delim) {
+    const head = text.slice(0, 20000).split(/\r?\n/).slice(0, 12).join('\n').replace(/"[^"]*"/g, '');
+    delim = ['\t', ';', ',', '|'].map(d => [d, head.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  }
+  const rows = []; let row = [], i = 0; const n = text.length;
+  while (i < n) {
+    let cell;
+    if (text[i] === '"') {
+      let s = ''; i++;
+      for (;;) { const j = text.indexOf('"', i); if (j < 0) { s += text.slice(i); i = n; break; } s += text.slice(i, j); if (text[j + 1] === '"') { s += '"'; i = j + 2; } else { i = j + 1; break; } }
+      cell = s; while (i < n && text[i] !== delim && text[i] !== '\n' && text[i] !== '\r') cell += text[i++];
+    } else { let j = i; while (j < n && text[j] !== delim && text[j] !== '\n' && text[j] !== '\r') j++; cell = text.slice(i, j); i = j; }
+    row.push(cell.trim());
+    if (i >= n) break;
+    if (text[i] === delim) { i++; if (i >= n) row.push(''); continue; }
+    if (text[i] === '\r' && text[i + 1] === '\n') i++;
+    i++; if (row.some(c => c !== '')) rows.push(row); row = [];
+  }
+  if (row.some(c => c !== '')) rows.push(row);
+  return rows;
+}
+// Raw DEFLATE decoder, used when the browser has no DecompressionStream.
+function inflateJs(src, size) {
+  let out = new Uint8Array(size || src.length * 6), op = 0, ip = 0, bb = 0, bn = 0;
+  const bits = n => { while (bn < n) { bb |= src[ip++] << bn; bn += 8; } const v = bb & ((1 << n) - 1); bb >>>= n; bn -= n; return v; };
+  const table = lens => { const cnt = new Uint16Array(16), off = new Uint16Array(16), sym = new Uint16Array(lens.length); lens.forEach(l => cnt[l]++); cnt[0] = 0; for (let i = 1; i < 16; i++) off[i] = off[i - 1] + cnt[i - 1]; lens.forEach((l, i) => { if (l) sym[off[l]++] = i; }); return { cnt, sym }; };
+  const read = t => { let code = 0, first = 0, idx = 0; for (let l = 1; l < 16; l++) { code |= bits(1); const c = t.cnt[l]; if (code - c < first) return t.sym[idx + code - first]; idx += c; first = (first + c) << 1; code <<= 1; } throw new Error('deflate'); };
+  const need = n => { if (op + n > out.length) { const o = new Uint8Array(Math.max(out.length * 2, op + n)); o.set(out); out = o; } };
+  const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+  const DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DE = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+  const fixL = table([...Array(288)].map((_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)), fixD = table(Array(30).fill(5));
+  let last;
+  do {
+    last = bits(1); const type = bits(2);
+    if (type === 0) { bb = 0; bn = 0; const len = src[ip] | src[ip + 1] << 8; ip += 4; need(len); out.set(src.subarray(ip, ip + len), op); op += len; ip += len; continue; }
+    if (type === 3) throw new Error('deflate');
+    let lt = fixL, dt = fixD;
+    if (type === 2) {
+      const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = Array(19).fill(0);
+      for (let i = 0; i < nc; i++) cl[[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15][i]] = bits(3);
+      const ct = table(cl), ls = [];
+      while (ls.length < nl + nd) { const s = read(ct); if (s < 16) ls.push(s); else { const v = s === 16 ? ls[ls.length - 1] : 0; let r = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); while (r--) ls.push(v); } }
+      lt = table(ls.slice(0, nl)); dt = table(ls.slice(nl));
+    }
+    for (;;) {
+      if (ip > src.length + 8) throw new Error('deflate');
+      const s = read(lt);
+      if (s === 256) break;
+      if (s < 256) { need(1); out[op++] = s; continue; }
+      const len = LB[s - 257] + bits(LE[s - 257]), d = read(dt), dist = DB[d] + bits(DE[d]);
+      need(len); for (let k = 0; k < len; k++, op++) out[op] = out[op - dist];
+    }
+  } while (!last);
+  return out.subarray(0, op);
+}
+async function inflate(src, size) {
+  if ('DecompressionStream' in window) { try { return new Uint8Array(await new Response(new Blob([src]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); } catch (_) {} }
+  return inflateJs(src, size);
+}
+const unxml = s => s.replace(/_x([0-9A-F]{4})_/g, (_, c) => String.fromCharCode(parseInt(c, 16))).replace(/&(#x?[0-9a-f]+|lt|gt|amp|quot|apos);/gi, (_, e) => e[0] === '#' ? String.fromCodePoint(/x/i.test(e[1]) ? parseInt(e.slice(2), 16) : +e.slice(1)) : { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }[e.toLowerCase()]);
+async function readXlsx(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf); let e = u.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  const files = {}; let p = dv.getUint32(e + 16, true);
+  for (let i = dv.getUint16(e + 10, true); i > 0; i--) {
+    const nl = dv.getUint16(p + 28, true), name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    files[name] = { m: dv.getUint16(p + 10, true), c: dv.getUint32(p + 20, true), s: dv.getUint32(p + 24, true), o: dv.getUint32(p + 42, true) };
+    p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+  }
+  const text = async name => {
+    const f = files[name]; if (!f) return '';
+    const st = f.o + 30 + dv.getUint16(f.o + 26, true) + dv.getUint16(f.o + 28, true), raw = u.subarray(st, st + f.c);
+    return new TextDecoder().decode(f.m ? await inflate(raw, f.s) : raw).replace(/<(\/?)[A-Za-z0-9]+:/g, '<$1');
+  };
+  const strOf = x => { let s = ''; for (const m of x.replace(/<rPh[\s\S]*?<\/rPh>/g, '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)) s += m[1]; return unxml(s); };
+  const ss = []; for (const m of (await text('xl/sharedStrings.xml')).matchAll(/<si>([\s\S]*?)<\/si>|<si\/>/g)) ss.push(strOf(m[1] || ''));
+  const rel = {}; for (const m of (await text('xl/_rels/workbook.xml.rels')).matchAll(/<Relationship\s[^>]*>/g)) { const id = /\bId="([^"]+)"/.exec(m[0]), t = /\bTarget="([^"]+)"/.exec(m[0]); if (id && t) rel[id[1]] = t[1][0] === '/' ? t[1].slice(1) : 'xl/' + t[1]; }
+  const sheets = []; for (const m of (await text('xl/workbook.xml')).matchAll(/<sheet\s[^>]*>/g)) { const n = /\bname="([^"]*)"/.exec(m[0]), id = /\br?:?id="([^"]+)"/.exec(m[0].replace(/sheetId="[^"]*"/, '')); if (n && id) sheets.push([unxml(n[1]), rel[id[1]]]); }
+  sheets.sort((a, b) => /mls/i.test(b[0]) - /mls/i.test(a[0]));
+  const col = r => { let n = 0; for (const ch of r) { const c = ch.charCodeAt(0); if (c < 65) break; n = n * 26 + c - 64; } return n - 1; };
+  return { list: sheets.map(s => s[0]), async sheet(i) {
+    const x = await text(sheets[i][1]), rows = [];
+    for (const rm of x.matchAll(/<row(?:\s[^>]*)?>([\s\S]*?)<\/row>/g)) {
+      const row = [];
+      for (const c of rm[1].matchAll(/<c((?:\s[^>]*?)?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const r = /\br="([A-Z]+)/.exec(c[1]), t = (/\bt="(\w+)"/.exec(c[1]) || [])[1], at = r ? col(r[1]) : row.length, body = c[2] || '';
+        const v = (/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(body) || [])[1];
+        while (row.length < at) row.push('');
+        row[at] = (t === 's' ? ss[+v] ?? '' : t === 'inlineStr' ? strOf(body) : v === undefined ? '' : t === 'str' ? unxml(v) : /^-?\d+\.\d{9,}$|E/i.test(v) && !t ? String(+(+v).toPrecision(12)) : v).trim();
+      }
+      if (row.some(Boolean)) rows.push(row);
+    }
+    return rows;
+  } };
+}
+// Old binary Excel (.xls, BIFF8), the format MLS uses for the printed kitting report.
+function readXls(buf) {
+  const u = new Uint8Array(buf), d = new DataView(buf), U16 = o => d.getUint16(o, true), U32 = o => d.getUint32(o, true), END = 0xFFFFFFFA;
+  const ss = 1 << U16(30), at = n => (n + 1) * ss, fatS = [], fat = [];
+  for (let i = 0; i < 109; i++) { const s = U32(76 + i * 4); if (s < END) fatS.push(s); }
+  for (let s = U32(68), g = 0; s < END && g < 9999; g++) { for (let i = 0; i < ss / 4 - 1; i++) { const x = U32(at(s) + i * 4); if (x < END) fatS.push(x); } s = U32(at(s) + ss - 4); }
+  for (const s of fatS) for (let i = 0; i < ss / 4; i++) fat.push(at(s) + i * 4 + 4 <= buf.byteLength ? U32(at(s) + i * 4) : END + 4);
+  const join = parts => { const o = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let k = 0; parts.forEach(p => { o.set(p, k); k += p.length; }); return o; };
+  const chain = s => { const o = []; for (let g = 0; s < END && g <= fat.length; g++) { o.push(u.subarray(at(s), at(s) + ss)); s = fat[s]; } return join(o); };
+  const dir = chain(U32(48)), dd = new DataView(dir.buffer), ent = {};
+  for (let o = 0; o + 128 <= dir.length; o += 128) { const n = dd.getUint16(o + 64, true); if (n > 1) ent[new TextDecoder('utf-16le').decode(dir.subarray(o, o + n - 2))] = { t: dir[o + 66], s: dd.getUint32(o + 116, true), z: dd.getUint32(o + 120, true) }; }
+  const e = ent.Workbook; if (!e) throw new Error('no BIFF8 workbook');
+  let w;
+  if (e.z >= U32(56)) w = chain(e.s).subarray(0, e.z);
+  else { const mini = chain(ent['Root Entry'].s), mf = chain(U32(60)), md = new DataView(mf.buffer), o = []; for (let s = e.s, g = 0; s < END && g < mf.length; g++) { o.push(mini.subarray(s * 64, s * 64 + 64)); s = md.getUint32(s * 4, true); } w = join(o).subarray(0, e.z); }
+  const v = new DataView(w.buffer, w.byteOffset, w.length), u16 = o => v.getUint16(o, true), u32 = o => v.getUint32(o, true), recs = [];
+  for (let o = 0; o + 4 <= w.length;) { const t = u16(o), n = u16(o + 2); recs.push({ t, o: o + 4, n, at: o }); o += 4 + n; }
+  if (recs.some(r => r.t === 0x2F)) throw new Error('password');
+  const chars = (o, n, wide) => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(wide ? u16(o + i * 2) : w[o + i]); return s; };
+  const sst = [], si = recs.findIndex(r => r.t === 0xFC);
+  if (si >= 0) {                                            // shared strings may continue over several records
+    let ri = si, o = recs[si].o + 8, end = recs[si].o + recs[si].n; const total = u32(recs[si].o + 4);
+    const next = () => { const r = recs[++ri]; if (!r || r.t !== 0x3C) throw new Error('sst'); o = r.o; end = r.o + r.n; };
+    for (let k = 0; k < total; k++) {
+      if (o >= end) next();
+      let left = u16(o), f = w[o + 2], s = ''; o += 3; let skip = 0; if (f & 8) { skip += u16(o) * 4; o += 2; } if (f & 4) { skip += u32(o); o += 4; }
+      while (left > 0) { if (o >= end) { next(); f = w[o++]; } const wd = f & 1, n = Math.min(left, wd ? (end - o) >> 1 : end - o); s += chars(o, n, wd); o += n * (wd ? 2 : 1); left -= n; }
+      while (skip > 0) { if (o >= end) next(); const n = Math.min(skip, end - o); o += n; skip -= n; }
+      sst.push(s);
+    }
+  }
+  const rk = x => { let n; if (x & 2) n = x >> 2; else { const q = new DataView(new ArrayBuffer(8)); q.setInt32(0, x & ~3); n = q.getFloat64(0); } return x & 1 ? n / 100 : n; };
+  const ustr = o => chars(o + 3, u16(o), w[o + 2] & 1), nstr = n => String(+n.toPrecision(12)), sheets = [];
+  for (const b of recs.filter(r => r.t === 0x85)) {
+    let i = recs.findIndex(r => r.at === u32(b.o)); if (i < 0 || w[b.o + 5] !== 0) continue; const rows = []; let hold = null;
+    const set = (r, c, s) => { s = String(s).trim(); if (s !== '') (rows[r] = rows[r] || [])[c] = s; };
+    for (i++; i < recs.length && recs[i].t !== 0x0A; i++) {
+      const { t, o, n } = recs[i], r = n >= 4 ? u16(o) : 0, c = n >= 4 ? u16(o + 2) : 0;
+      if (t === 0xFD) set(r, c, sst[u32(o + 6)] ?? ''); else if (t === 0x203) set(r, c, nstr(v.getFloat64(o + 6, true))); else if (t === 0x27E) set(r, c, nstr(rk(v.getInt32(o + 6, true))));
+      else if (t === 0xBD) for (let k = 0; k < (n - 6) / 6; k++) set(r, c + k, nstr(rk(v.getInt32(o + 6 + k * 6, true)))); else if (t === 0x204) set(r, c, ustr(o + 6));
+      else if (t === 6) { if (u16(o + 12) === 0xFFFF) hold = w[o + 6] === 0 ? [r, c] : null; else set(r, c, nstr(v.getFloat64(o + 6, true))); } else if (t === 0x207 && hold) { set(...hold, ustr(o)); hold = null; }
+    }
+    sheets.push(Array.from(rows, r => Array.from(r || [], x => x ?? '')).filter(r => r.some(Boolean)));
+  }
+  return sheets;
+}
+// Returns candidate tables, best first; the caller picks the first one whose header it recognises.
+async function readTables(file) {
+  const buf = await file.arrayBuffer(), u = new Uint8Array(buf);
+  if (!u.length) throw new Fail(h`الملف فاضي.`);
+  if (u[0] === 0x50 && u[1] === 0x4B) {
+    let x; try { x = await readXlsx(buf); const out = []; for (let i = 0; i < x.list.length; i++) out.push(() => x.sheet(i)); return out; }
+    catch (e) { throw new Fail(h`ملف الإكسيل مش راضي يتقري. افتحه في Excel واحفظه <b>CSV UTF-8</b> وجرّب تاني.`); }
+  }
+  if (u[0] === 0xD0 && u[1] === 0xCF) { try { return readXls(buf).map(r => async () => r); } catch (e) { throw new Fail(h`ملف ${L('.xls')} ده مش راضي يتقري. افتحه في Excel واحفظه ${L('.xlsx')} وجرّب تاني.`); } }
+  const s = decode(buf);
+  if (/^\s*<(!doctype|html|table|\?xml)/i.test(s)) throw new Fail(h`الملف ده صفحة ويب مش جدول. افتحه في Excel واحفظه ${L('.xlsx')} أو ${L('.csv')}.`);
+  return [async () => parseTable(s)];
+}
+class Fail extends Error { constructor(html) { super('fail'); this.html = html; } }
+
+/* ----- Column mapping by header name, never by position ----- */
+const KIT = { p: ['productno', 'productnumber', 'product'], common: ['commonproductno', 'commonproduct', 'commonproductnumber'], plan: ['planqty', 'planquantity', 'quantity', 'qty'], as: ['aside'], bs: ['bside'], cc: ['ccvc'], cg: ['cktgrp', 'cktgroup', 'ckt'], w: ['wire', 'wirespec'], l: ['length', 'wirelength'], ta: ['terminala', 'terma'], tb: ['terminalb', 'termb'], sub: ['subassy', 'subassembly'], ksa: ['seala'], ksb: ['sealb'] };
+const KIT_NAME = { p: 'product_no', common: 'common_product_no', plan: 'plan_qty', as: 'a_side', bs: 'b_side', cc: 'ccvc', cg: 'ckt_grp', w: 'wire', l: 'length', ta: 'terminal_a', tb: 'terminal_b', sub: 'sub_assy' };
+const MLS = { s: ['serialno', 'serial'], st: ['jobstatusdescription', 'jobstatusdesc', 'jobstatus'], pq: ['productionqty'], aq: ['actualqty'], bq: ['bundleqty'], dt: ['planissdt', 'planissuedate', 'planissuedt'], common: ['commonproductno'], p: ['productno'], wA: ['wirea'], lA: ['wirealength'], tA: ['terminala'], sA: ['seala'], tB: ['terminalb'], sB: ['sealb'], wB: ['wireb'], lB: ['wireblength'], list: ['productnolist'], ty: ['machinetypedescription', 'machinetype'], ta: ['twasdcktcd'], tb: ['twbsdcktcd'], aa: ['laasdcktcd'], ab: ['labsdcktcd'], ba: ['lbasdcktcd'], bb: ['lbbsdcktcd'], sC: ['sealc'], sD: ['seald'] };
+const MLS_NAME = { s: 'serial_no', st: 'Job_Status_Description', pq: 'Production_Qty', aq: 'Actual_Qty', bq: 'Bundle_Qty', dt: 'Plan_Iss_DT', common: 'Common_Product_no', p: 'Product_no', wA: 'wire_A', lA: 'wire_A_length', tA: 'Terminal_A', sA: 'Seal_A', tB: 'Terminal_B', sB: 'Seal_B', wB: 'wire_B', lB: 'wire_B_length' };
+const hk = s => latin(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+function findHeader(rows, spec) {
+  let best = { n: 0, at: -1, col: {} };
+  rows.slice(0, 20).forEach((r, at) => {
+    const keys = r.map(hk), col = {};
+    for (const f in spec) for (const a of spec[f]) { const i = keys.indexOf(a); if (i >= 0) { col[f] = i; break; } }
+    const n = Object.keys(col).length; if (n > best.n) best = { n, at, col, keys, names: r };
+  });
+  return best;
+}
+async function pickTable(file, spec, names, must) {
+  let miss = null;
+  for (const get of await readTables(file)) {
+    const rows = await get(), hd = findHeader(rows, spec), lack = must.filter(f => hd.col[f] === undefined);
+    if (!lack.length) return { rows: rows.slice(hd.at + 1), hd };
+    if (!miss || lack.length < miss.length) miss = lack;
+  }
+  throw new Fail(h`الملف ما اتستوردش. الأعمدة دي مش موجودة في صف العناوين: ${(miss || must).map((f, i) => [i ? '، ' : '', L(names[f])])}. البيانات القديمة زي ما هي.`);
+}
+// Build product documents. Row ids come from the row's own content, so scans survive a re-import.
+function buildKit(rows, col, fixedProduct) {
+  const docs = new Map(), seen = new Map(), g = (r, f) => col[f] === undefined ? '' : (r[col[f]] ?? '').trim();
+  let skipped = 0, noQty = 0, n = 0, first = null, last = null;
+  for (const r of rows) {
+    const p = codeKey(g(r, 'p')) || fixedProduct || '', w = g(r, 'w').replace(/\s+/g, ' '), l = g(r, 'l');
+    if (!p || (!w && !l)) { skipped++; continue; }
+    const q = num(g(r, 'plan')), x = { w, l: num(l) === null ? l : lenKey(l), ta: termKey(g(r, 'ta')), tb: termKey(g(r, 'tb')), as: g(r, 'as'), bs: g(r, 'bs'), cc: g(r, 'cc'), cg: g(r, 'cg'), sub: g(r, 'sub'), ksa: termKey(g(r, 'ksa')), ksb: termKey(g(r, 'ksb')), req: q !== null && q >= 0 ? q : null };
+    if (x.req === null) noQty++;
+    let id = [p, keyOf(x.w), x.l, x.ta, x.tb, x.as, x.bs, x.cc, x.cg, x.sub].join('|'); const k = (seen.get(id) || 0) + 1; seen.set(id, k); if (k > 1) id += '#' + k; x.id = id;
+    let d = docs.get(p); if (!d) docs.set(p, d = { p, common: '', rows: [] });
+    if (!d.common) d.common = g(r, 'common');
+    d.rows.push(x); n++; const lite = { p, common: g(r, 'common'), plan: g(r, 'plan'), as: x.as, bs: x.bs, cc: x.cc, cg: x.cg, w: x.w, l: x.l, ta: x.ta, tb: x.tb, sub: x.sub };
+    first = first || lite; last = lite;
+  }
+  for (const d of docs.values()) { const qs = uniq(d.rows.map(r => r.req).filter(q => q !== null)); d.plan = qs.length === 1 ? qs[0] : null; if (d.plan !== null) d.rows.forEach(r => { if (r.req === null) { r.req = d.plan; noQty--; } }); }
+  return { docs, n, skipped, noQty, first, last };
+}
+const bare = d => ({ p: d.p, common: d.common, plan: d.plan, pasted: d.pasted, kept: d.kept, rows: d.rows.map(({ id, w, l, ta, tb, as, bs, cc, cg, sub, ksa, ksb, req }) => ({ id, w, l, ta, tb, as, bs, cc, cg, sub, ksa, ksb, req })) });
+// The printed "Product Kitting List": product and quantity sit above the table, so each block is flattened to normal rows.
+const isDate = v => { const n = num(v); return n > 30000 && n < 80000 ? new Date(Math.round((n - 25569) * 864e5)).toISOString().slice(0, 10) : v; };
+function flattenReport(tables) {
+  const F = Object.keys(KIT), out = []; let cur = {}, col = null, date = '', seen = false;
+  for (const rows of tables) { col = null; for (const r of rows) {
+    const keys = r.map(hk), after = i => r.slice(i + 1).find(x => x && !/:\s*$/.test(x)) || ''; let head = false;
+    keys.forEach((k, i) => { if (!/:\s*$/.test(r[i] || '')) return;
+      if (k === 'productno') { cur = { p: after(i) }; col = null; seen = head = true; } else if (k === 'commonproductno') { cur.common = after(i); head = true; } else if (k === 'quantity') { cur.plan = after(i); head = true; } else if (k === 'planissuedate') { date = isDate(after(i)); head = true; } });
+    if (head) continue;
+    const f = findHeader([r], KIT); if (f.col.w !== undefined && f.col.l !== undefined && f.col.ta !== undefined) { col = f.col; continue; }
+    if (!col || !cur.p || !r[col.w] || num(r[col.l]) === null) continue;
+    out.push(F.map(k => k === 'p' || k === 'common' || k === 'plan' ? cur[k] || '' : r[col[k]] || ''));
+  } }
+  return seen && out.length ? { rows: out, col: Object.fromEntries(F.map((k, i) => [k, i])), date } : null;
+}
+async function importKit(files) { for (const f of files) await importKitOne(f); }
+async function importKitOne(file) {
+  const tables = []; for (const get of await readTables(file)) tables.push(await get());
+  const rep = flattenReport(tables);
+  if (rep) {                                                // one report = one product: add it, keep the others
+    const k = buildKit(rep.rows, rep.col); if (k.noQty) throw new Fail(h`الكمية مش موجودة في رأس القايمة. البيانات القديمة زي ما هي.`);
+    const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size, skipped: k.skipped, noQty: 0, kept: 0, first: k.first, last: k.last, lack: [], report: true, date: rep.date };
+    await tx(['kit', 'meta'], t => { k.docs.forEach(d => t.objectStore('kit').put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
+    k.docs.forEach((d, p) => S.kit.set(p, d)); S.meta.kitSum = sum; reindex(); recount(); return;
+  }
+  const { rows, hd } = await pickTable(file, KIT, KIT_NAME, ['p', 'plan', 'w', 'l', 'ta', 'tb']), k = buildKit(rows, hd.col);
+  if (!k.n) throw new Fail(h`صف العناوين موجود بس مفيش ولا صف بيانات. البيانات القديمة زي ما هي.`);
+  // Keep products that are on a trolley now but absent from the new file.
+  let kept = 0; for (const t of S.trolleys.values()) for (const c of t.codes) if (!k.docs.has(c.p) && S.kit.has(c.p)) { k.docs.set(c.p, Object.assign(bare(S.kit.get(c.p)), { kept: true })); kept++; }
+  const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size - kept, skipped: k.skipped, noQty: k.noQty, kept, first: k.first, last: k.last, lack: Object.keys(KIT_NAME).filter(f => hd.col[f] === undefined).map(f => KIT_NAME[f]) };
+  await tx(['kit', 'meta'], t => { const s = t.objectStore('kit'); s.clear(); k.docs.forEach(d => s.put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
+  S.kit = k.docs; S.meta.kitSum = sum; reindex(); recount();
+}
+async function importMls(file) {
+  const { rows, hd } = await pickTable(file, MLS, MLS_NAME, ['s', 'bq', 'p']), c = hd.col, g = (r, f) => c[f] === undefined ? '' : (r[c[f]] ?? '').trim();
+  // Columns that can tell where a job runs, so Komax / screen / kapa work can be labelled.
+  const mach = hd.keys.map((k, i) => /mach|process|work|station|line|type|group|area|remark|desc|wire/.test(k) && i !== c.st ? i : -1).filter(i => i >= 0);
+  const jobs = new Map(), st = {}, bq = {}; let n = 0, skipped = 0;
+  for (const r of rows) {
+    const s = keyOf(g(r, 's')); if (!s) { skipped++; continue; } n++;
+    let j = jobs.get(s);
+    if (!j) { let dt = g(r, 'dt'); const dn = num(dt); if (dn > 30000 && dn < 80000) dt = new Date(Math.round((dn - 25569) * 864e5)).toISOString().slice(0, 16).replace('T', ' ');
+      jobs.set(s, j = { s, n: 0, bq: [], p: codeKey(g(r, 'p')), ps: uniq(g(r, 'list').split(',').map(codeKey).filter(Boolean)), tw: !!g(r, 'wB') || /twist/i.test(g(r, 'ty')), common: g(r, 'common'), pq: num(g(r, 'pq')), aq: num(g(r, 'aq')), dt, wA: g(r, 'wA'), lA: g(r, 'lA'), tA: g(r, 'tA'), sA: g(r, 'sA'), tB: g(r, 'tB'), sB: g(r, 'sB'), sC: g(r, 'sC'), sD: g(r, 'sD'), wB: g(r, 'wB'), lB: g(r, 'lB'), m: uniq(mach.map(i => (r[i] || '').toUpperCase()).filter(Boolean)).join(' ') }); }
+    if (!j.n) { if (!j.ps.length && j.p) j.ps = [j.p]; const X = [['ta', 'tb'], ['aa', 'ab'], ['ba', 'bb']].map(x => x.map(f => g(r, f))); j.pairs = (j.tw ? X : [X[1]]).filter(x => x[0] && x[1]); if (j.tw && j.pairs.length < 3) j.pairs = []; ['wA', 'wB', 'common'].forEach(f => { j[f] = j[f].replace(/\s+/g, ' ').trim(); }); if (!j.pairs.length) delete j.pairs; if (X[0][0] && X[0][1]) j.twp = X[0]; }
+    j.n++; j.st = g(r, 'st') || j.st || ''; const b = num(g(r, 'bq')); if (b > 0 && !j.bq.includes(b)) j.bq.push(b);
+    const sn = g(r, 'st') || '—', bn = b > 0 ? String(b) : '—'; (st[sn] = st[sn] || { rows: 0, jobs: new Set() }).rows++; st[sn].jobs.add(s); bq[bn] = (bq[bn] || 0) + 1;
+  }
+  if (!n) throw new Fail(h`صف العناوين موجود بس مفيش ولا صف بيانات. البيانات القديمة زي ما هي.`);
+  const sum = { file: file.name, ts: Date.now(), rows: n, jobs: jobs.size, products: uniq([...jobs.values()].map(j => j.p).filter(Boolean)).length, skipped, codes: uniq([...jobs.values()].flatMap(j => j.ps)).length, cols: hd.names.filter(Boolean).length, st: Object.entries(st).map(([k, v]) => [k, v.rows, v.jobs.size]).sort((a, b) => b[1] - a[1]), bq: Object.entries(bq).sort((a, b) => b[1] - a[1]), lack: Object.keys(MLS_NAME).filter(f => c[f] === undefined).map(f => MLS_NAME[f]) };
+  await tx(['jobs', 'meta'], t => { const s = t.objectStore('jobs'); s.clear(); jobs.forEach(j => s.put(j)); t.objectStore('meta').put({ k: 'mlsSum', v: sum }); });
+  S.jobs = jobs; S.meta.mlsSum = sum; reindex();
+}
+// Built-in layout: a placeholder so the app works before the real list is loaded. Ranges are allowed.
+const DEFAULT_LAYOUT = `trolley,zone,capacity
+1-45,Back Door,10
+46-90,IP CHR,10
+91-150,SUB,10
+151-180,Weld,10
+181-220,Splice,10
+221-255,APL,10
+256-300,Floor,10`;
+function parseLayout(text) {
+  const rows = parseTable(text), hd = findHeader(rows, { no: ['trolley', 'trolleyno', 'trolleynumber', 'number', 'no', 'رقمالترولي', 'الترولي', 'ترولي'], zone: ['zone', 'line', 'المنطقة', 'الخط'], cap: ['capacity', 'cap', 'السعة'] });
+  const c = hd.n >= 2 ? hd.col : { no: 0, zone: 1, cap: 2 }, list = [], bad = [], seen = new Set();
+  (hd.n >= 2 ? rows.slice(hd.at + 1) : rows).forEach(r => {
+    const a = latin(r[c.no] || '').trim(), zone = (r[c.zone] || '').trim(), cap = num(r[c.cap]), m = /^(\d+)\s*[-–]\s*(\d+)$/.exec(a), nos = [];
+    if (m && +m[2] >= +m[1] && m[2] - m[1] < 5000) for (let i = +m[1]; i <= +m[2]; i++) nos.push(String(i)); else if (/\d/.test(a) && !m) nos.push(trKey((/(?:trolley|ترولي)\D*(\d+)/i.exec(a) || [])[1] || a));
+    if (!nos.length || !zone) { bad.push(r.join(',')); return; }
+    nos.forEach(no => { if (!seen.has(no)) { seen.add(no); list.push({ no, zone, cap: cap > 0 ? cap : null }); } });
+  });
+  return { list, bad };
+}
+async function saveLayout(text, isDefault) {
+  const { list, bad } = parseLayout(text);
+  if (!list.length) throw new Fail(h`مفيش ولا سطر مفهوم. كل سطر لازم يكون: رقم الترولي، المنطقة، السعة. التوزيع القديم زي ما هو.`);
+  const sum = { ts: Date.now(), n: list.length, bad: bad.slice(0, 5), badN: bad.length, isDefault: !!isDefault };
+  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'); s.clear(); list.forEach(x => s.put(x)); t.objectStore('meta').put({ k: 'layoutSum', v: sum }); });
+  S.layout = new Map(list.map(x => [x.no, x])); S.meta.layoutSum = sum;
+}
+
+/* ===== 5. Ticket parser =====
+   No fixed layout is assumed. Order of trust for every field:
+   taught = a rule saved on the Test screen; data = the token exists in imported data;
+   label = the token carries its own label (Q:50); shape = a guess, shown as a guess; mls = filled in from the MLS job. */
+const FIELDS = { product: 'الكود', job: 'رقم أمر الشغل MLS', serial: 'سيريال التيكت', seq: 'الترتيب', qty: 'الكمية Q', wire: 'السلك', wire2: 'السلك التاني', length: 'الطول', termA: 'ترمنال A', termB: 'ترمنال B', seal: 'السيل', endA: 'طرف A', endB: 'طرف B', end2A: 'طرف a', end2B: 'طرف b', gauge: 'المقاس G', pitch: 'PITCH', desc: 'الوصف', date: 'التاريخ', time: 'الوقت', other: 'قيم تانية' };
+const SRC = { taught: 'قاعدة محفوظة', data: 'موجود في البيانات', label: 'مكتوب جنبه اسمه', shape: 'تخمين من الشكل', mls: 'من تقرير MLS' };
+const TEACH = ['product', 'serial', 'seq', 'qty', 'wire', 'wire2', 'length', 'termA', 'termB', 'seal', 'endA', 'endB', 'gauge', 'desc', 'date', 'pitch'];
+const LABELS = { Q: 'qty', QTY: 'qty', QUANTITY: 'qty', L: 'length', LEN: 'length', LENGTH: 'length', SEQ: 'seq', SN: 'serial', SER: 'serial', SERIAL: 'serial', PITCH: 'pitch', P: 'product', PN: 'product', PROD: 'product', PRODUCT: 'product', W: 'wire', WIRE: 'wire', G: 'gauge', GAUGE: 'gauge', TA: 'termA', TB: 'termB' };
+const seqKey = v => { const m = /^\D*(\d+)(?:\s*\/\s*(\d+))?/.exec(v || ''); return m ? String(+m[1]) + (m[2] ? '/' + +m[2] : '') : keyOf(v); };
+// A printed code may be the product number or the common product number.
+function resolveProduct(v) {
+  const k = codeKey(v); if (!k) return [];
+  if (S.kit.has(k) || S.jobProducts.has(k)) return [k];
+  return S.commons.get(k) || ((S.prodLoose.get(loose(k)) || []).length === 1 ? S.prodLoose.get(loose(k)) : []);
+}
+function splitRaw(raw) {
+  const s = latin(raw).replace(/[\x1c-\x1f]/g, '|').trim(), sep = ['|', ';', ','].find(c => s.includes(c)) || (/\s/.test(s) ? ' ' : '');
+  const segs = sep === ' ' ? s.split(/\s+/) : sep ? s.split(sep).map(x => x.trim()) : [s], toks = [];
+  segs.forEach((g, seg) => g.split(/[|;,\s\x00-\x1f]+/).filter(Boolean).forEach(x => toks.push({ s: x, v: x, seg, role: null, src: null })));
+  return { s, sep, segs, toks, key: sep ? sep + '#' + segs.length : 'one#' + s.length };
+}
+function parseTicket(raw, ctx = []) {
+  const T = splitRaw(raw), { segs, toks } = T, F = T.F = {};
+  const mark = (i, role, src) => { toks[i].role = role; toks[i].src = src; };
+  const set = (role, v, src, idx = []) => { if (role === 'other') (F.other = F.other || { v: '', src }).v += (F.other.v ? ' · ' : '') + v; else F[role] = { v: String(v), src }; idx.forEach(i => mark(i, role, src)); };
+  const free = i => toks[i] && !toks[i].role;
+  const place = (a, b, v, src, i) => !F[a] ? set(a, v, src, [i]) : !F[b] && set(b, v, src, [i]);
+
+  // 1. Rules taught on the Test screen
+  const fm = S.formats.get(T.key);
+  if (fm) for (const r of fm.rules) {
+    if (r.role === 'auto' || segs[r.i] === undefined) continue;
+    let v = segs[r.i]; if (r.from) v = v.slice(r.from - 1, r.to || undefined); else v = v.replace(/^[A-Za-z]{1,10}[:=]\s*/, '');
+    if (r.role === 'qty' || r.role === 'length') v = (/\d+(?:[.,]\d+)?/.exec(v) || [''])[0];
+    toks.forEach((t, i) => { if (t.seg === r.i) mark(i, r.role, 'taught'); });
+    if (r.role !== 'ignore' && v.trim()) F[r.role] = { v: F[r.role] && F[r.role].src === 'taught' ? F[r.role].v + ' ' + v.trim() : v.trim(), src: 'taught' };
+  }
+  const isTerm = v => S.terms.has(termKey(v)) && termKey(v).length > 3;
+  // 2. Tokens that carry a label
+  for (let i = 0; i < toks.length; i++) {
+    if (!free(i)) continue;
+    if (/^[\/\\*-]$/.test(toks[i].s)) { mark(i, 'sep', 'label'); continue; }
+    if (/^G$/i.test(toks[i].s) && free(i + 1) && /^\d+\/\d+$/.test(toks[i + 1].s)) { set('gauge', toks[i + 1].s, 'label', [i, i + 1]); continue; }
+    const m = /^([A-Za-z]{1,10})[:=](.*)$/.exec(toks[i].s); if (!m) continue;
+    let lab = m[1], v = m[2]; const idx = [i];
+    if (!v && toks[i + 1] && free(i + 1) && !/[:=]/.test(toks[i + 1].s) && toks[i + 1].seg - toks[i].seg <= (T.sep === ' ' ? 1 : 0)) { v = toks[i + 1].s; idx.push(i + 1); }
+    toks[i].v = v || toks[i].s; if (!v) continue;
+    if (/^[AaBb]$/.test(lab)) {
+      const pair = /^(.+?)\/([ABab])[:=](.*)$/.exec(v), one = (l, x) => {
+        if (x[0] === '*') T.twist = true;
+        if (/^[AB]$/.test(l) && (isTerm(x) || /^\d{7,10}$/.test(x))) set('term' + l, x, 'label', idx);
+        else if (l === 'B' && /^\d{1,3}([.,]\d+)?$/.test(x)) set('other', l + '=' + x, 'label', idx);
+        else set((/[ab]/.test(l) ? 'end2' : 'end') + l.toUpperCase(), x, 'label', idx);
+      };
+      if (pair) { one(lab, pair[1]); one(pair[2], pair[3]); } else one(lab, v);
+      continue;
+    }
+    const role = LABELS[lab.toUpperCase()];
+    if (!role) { if (resolveProduct(v).length || S.jobs.has(keyOf(v)) || isTerm(v)) continue; set('other', lab + '=' + v, 'label', idx); continue; }
+    if (F[role] && F[role].src === 'taught') { idx.forEach(j => mark(j, role, 'label')); continue; }
+    if ((role === 'qty' || role === 'length') && num(v.replace(/[A-Za-z]+$/, '')) === null) { set('other', lab + '=' + v, 'label', idx); continue; }
+    if (role === 'wire') { let j = idx[idx.length - 1] + 1; while (j < toks.length && j - i < 5 && free(j) && toks[j].seg === toks[i].seg && T.sep !== ' ' && !/[:=]/.test(toks[j].s)) { v += ' ' + toks[j].s; idx.push(j++); } }
+    set(role, role === 'qty' || role === 'length' ? v.replace(/[A-Za-z]+$/, '') : v, 'label', idx);
+    if (role === 'pitch') T.twist = true;
+  }
+  // 3. Tokens that exist in the imported data
+  toks.forEach((t, i) => {
+    if (!free(i)) return; const k = keyOf(t.v), cut = /^(.+?)[-_:.](\d{1,4}(?:\/\d{1,4})?)$/.exec(k);
+    if (!F.job && S.jobs.has(k)) return set('job', k, 'data', [i]);
+    if (!F.job && cut && S.jobs.has(cut[1])) { set('job', cut[1], 'data', [i]); if (!F.seq) F.seq = { v: cut[2], src: 'data' }; return; }
+    if (!F.product && k.length > 3 && resolveProduct(k).length) { set('product', k, 'data', [i]); if (/^[A-Z]{1,2}$/.test((toks[i + 1] || {}).s) && /^\d{4}$/.test((toks[i + 2] || {}).s)) { mark(i + 1, 'product', 'data'); mark(i + 2, 'product', 'data'); } }
+  });
+  for (let n = 4; n > 0; n--) for (let i = 0; i + n <= toks.length; i++) {        // longest wire name first
+    if (F.wire2 || (F.wire && F.wire.src !== 'data')) break;
+    const part = toks.slice(i, i + n); if (part.some(t => t.role)) continue;
+    const text = part.map(t => t.v).join(' '); if (n === 1 && /^[\d.,\/]+$/.test(text)) continue;
+    const hit = S.wires.get(keyOf(text)) || (loose(text).length > 3 && S.wires.get('~' + loose(text)));
+    if (hit) set(F.wire ? 'wire2' : 'wire', hit.length === 1 ? hit[0] : text, 'data', part.map((_, j) => i + j));
+  }
+  toks.forEach((t, i) => { const k = termKey(t.v); if (!free(i) || !S.seals.has(k) || S.terms.has(k)) return; if (F.seal) { F.seal.v += ' / ' + k; mark(i, 'seal', 'data'); } else set('seal', k, 'data', [i]); });
+  toks.forEach((t, i) => { if (free(i) && isTerm(t.v)) place('termA', 'termB', termKey(t.v), 'data', i); });
+  toks.forEach((t, i) => { const k = keyOf(t.v); if (!free(i) || !S.ends.has(k)) return; if (k[0] === '*' || !(F.endA && F.endA.v[0] === '*')) place('endA', 'endB', k, 'data', i); else place('end2A', 'end2B', k, 'data', i); if (k[0] === '*') T.twist = true; });
+  // 4. Guesses from the look of the token, always labelled as guesses
+  for (let i = 0; i < toks.length; i++) {
+    if (!free(i)) continue; const t = toks[i], k = keyOf(t.v), nx = toks[i + 1] && free(i + 1) ? toks[i + 1].s : '', n2 = toks[i + 2] && free(i + 2) ? toks[i + 2].s : ''; let m;
+    if (/^\d{1,4}[.\/-]\d{1,2}[.\/-]\d{1,4}$/.test(k) || /^20\d\d(0[1-9]|1[0-2])([0-2]\d|3[01])$/.test(k)) { set('date', t.v, 'shape', [i]); continue; }
+    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(k)) { set('time', t.v, 'shape', [i]); continue; }
+    if (!F.seq && (m = /^(\d{1,4})\/(\d{1,4})$/.exec(k)) && +m[1] > 0 && +m[1] <= +m[2]) { set('seq', k, 'shape', [i]); continue; }
+    if (!F.seq && /^\d{1,4}$/.test(k) && toks[i + 1] && toks[i + 1].s === '/' && /^\d{1,4}$/.test((toks[i + 2] || {}).s) && free(i + 2) && +k > 0 && +k <= +toks[i + 2].s) { set('seq', k + '/' + toks[i + 2].s, 'shape', [i, i + 2]); continue; }
+    if (!F.qty && (m = /^Q(\d{1,5})$/.exec(k))) { set('qty', m[1], 'shape', [i]); continue; }
+    if (!F.product && (S.prodMasks.size ? S.prodMasks.has(mask(k)) : /^\d{5}-[A-Z]\d{4}$/.test(k))) { set('product', k, 'shape', [i]); continue; }
+    if (!F.serial && (S.serMasks.has(mask(k)) || (/^[A-Z0-9]{8,14}$/.test(k) && /[A-Z]/.test(k) && k.replace(/\D/g, '').length >= 5))) { set('serial', k, 'shape', [i]); continue; }
+    if (/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(k)) { if (F.desc) mark(i, 'desc', 'shape'); else set('desc', t.v, 'shape', [i]); continue; }
+    if ((!F.wire || (F.wire.src === 'shape' && !F.wire2)) && /^[A-Z]{3,}$/i.test(t.s) && /^\d+([.,]\d+)?$/.test(nx) && nx.length < 5) { const three = /^[A-Z]{1,2}$/i.test(n2); set(F.wire ? 'wire2' : 'wire', [t.s, nx, three ? n2 : ''].join(' ').trim(), 'shape', three ? [i, i + 1, i + 2] : [i, i + 1]); continue; }
+    if (/^\d{8}$/.test(k) && !F.termB) { place('termA', 'termB', k, 'shape', i); continue; }
+    if (/^[Z%&$][A-Z0-9]{2}$/.test(k) && !F.endB) { place('endA', 'endB', k, 'shape', i); continue; }
+    if (/^(M|U|B|PB)$/.test(t.s) && /^\d{1,3}([.,]\d+)?$/.test(nx)) { set('other', t.s + '=' + nx, 'shape', [i, i + 1]); continue; }
+    if (!F.length && /^\d+([.,]\d+)?MM$/.test(k)) set('length', k.slice(0, -2), 'shape', [i]);
+  }
+  // 5. Fill gaps from the MLS job
+  if (!F.job && F.serial && S.jobs.has(keyOf(F.serial.v))) F.job = { v: keyOf(F.serial.v), src: 'data' };
+  const j = T.job = F.job ? S.jobs.get(keyOf(F.job.v)) : null;
+  if (!F.serial && F.job) F.serial = { v: F.job.v, src: F.job.src };
+  const fill = (r, v) => { if (!F[r] && v) F[r] = { v, src: 'mls' }; };
+  if (j) { T.twist = !!j.tw; if (j.pairs) { const [x, y] = j.pairs; fill('endA', x[0]); fill('endB', x[1]); if (y) { fill('end2A', y[0]); fill('end2B', y[1]); } }
+    fill('product', j.ps.length === 1 ? j.ps[0] : j.ps.length ? j.ps.join(' / ') : j.p); fill('wire', j.wA); fill('wire2', j.wB); fill('length', j.lA); if (!F.termA && !F.termB) { fill('termA', termKey(j.tA)); fill('termB', termKey(j.tB)); } }
+  // 6. A bare number is the length only if exactly one free number is a length this product (and wire) really has
+  T.products = !F.product ? [] : F.product.src === 'mls' ? j.ps.slice() : resolveProduct(F.product.v);
+  if (j && T.products.length > 1) { const x = T.products.filter(p => j.ps.includes(p)); if (x.length) T.products = x; }   // family name printed: the job says which codes
+  if (F.product && !T.products.length) T.products = [codeKey(F.product.v)];
+  if (!F.length || F.length.src === 'mls') {
+    const scopeP = T.products.length ? T.products : ctx, wk = F.wire && loose(F.wire.v), ls = new Set();
+    scopeP.forEach(p => rowsOf(p).forEach(r => { if (!wk || r.wl === wk) ls.add(r.lk); }));
+    const hit = toks.map((t, i) => i).filter(i => free(i) && num(toks[i].v) !== null && ls.has(lenKey(toks[i].v)));
+    if (uniq(hit.map(i => lenKey(toks[i].v))).length === 1) set('length', lenKey(toks[hit[0]].v), 'data', hit);
+  }
+  if (F.wire2 && !j) T.twist = true;
+  // Quantity: Bundle_Qty of the job, else the printed Q, else unknown (never assumed)
+  const q = F.qty ? num(F.qty.v) : null;
+  if (j && j.bq.length === 1) { T.qty = j.bq[0]; T.qs = 'mls'; } else if (q > 0) { T.qty = q; T.qs = 'ticket'; } else { T.qty = null; T.qs = ''; }
+  T.dk = F.serial && F.seq ? keyOf(F.serial.v) + '#' + seqKey(F.seq.v) : '';
+  return T;
+}
+const fv = (T, f) => T.F[f] ? T.F[f].v : '';
+// Ticket shape used to store what the operator taught. Returns '' when the ticket is too poor to be learnt from.
+function shapeOf(T, product) {
+  const w = ['wire', 'wire2'].map(f => keyOf(fv(T, f))).filter(Boolean).sort().join('+'), l = lenKey(fv(T, 'length')), a = termKey(fv(T, 'termA')), b = termKey(fv(T, 'termB'));
+  const e = ['endA', 'endB', 'end2A', 'end2B'].map(f => keyOf(fv(T, f))).join('/');   // side codes separate leads that are otherwise identical
+  if (w && l && (a || b)) return ['A', product, w, l, a, b, e].join('|');
+  const rest = T.toks.filter(t => !['product', 'seq', 'qty', 'date', 'time', 'sep', 'ignore'].includes(t.role)).map(t => keyOf(t.v));
+  if (!rest.length || (!T.toks.some(t => !t.role) && !T.F.serial && !(w && l))) return '';
+  return ['R', product, ...rest].join('|');
+}
+
+/* ===== 6. Matching ===== */
+// Unique match on length + wire + terminal A or B. Several hits are narrowed only by the other terminal.
+const sameEnds = (r, x, y) => (r.ek === x && r.fk === y) || (r.ek === y && r.fk === x);
+// Side codes (a_side / b_side) name one exact kitting row. A twist ticket covers its two wires and the twist row.
+function matchRows(T, rows, p) {
+  rows = rows.filter(r => !r.out); const E = f => keyOf(fv(T, f)), one = (x, y) => { const c = x && y ? rows.filter(r => sameEnds(r, x, y)) : []; return c.length === 1 ? c[0] : null; };
+  if (T.twist) {
+    const j = T.job || S.twists.get(p + '|' + E('endA') + '|' + E('endB')); if (!j || !j.pairs || !j.tw) {
+      const x = (S.tws.get(p) || []).find(x => x.a && x.b && x.mark === E('endA') + ' / ' + E('endB')); return x ? { ids: [x.a, x.b, x.t].filter(Boolean).map(r => r.id) } : { ids: null, why: 'twist' };
+    }
+    const [t, a, b] = j.pairs.map(x => one(keyOf(x[0]), keyOf(x[1]))); return a && b ? { ids: [a, b, t].filter(Boolean).map(r => r.id) } : { ids: null, why: 'twist' };
+  }
+  const e = one(E('endA'), E('endB')), m = attrMatch(T, rows);
+  if (!e) return { ids: m.hit && [m.hit.id], why: m.why };
+  const l = lenKey(fv(T, 'length')), w = loose(fv(T, 'wire')), t = ['termA', 'termB'].map(f => termKey(fv(T, f))).filter(Boolean);
+  // Side codes and the printed details must not contradict each other.
+  if ((l && l !== e.lk) || (w && w !== e.wl) || (t.length && (e.ak || e.bk) && !t.some(x => x === e.ak || x === e.bk))) return { ids: null, why: 'clash' };
+  return { ids: [e.id] };
+}
+function attrMatch(T, rows) {
+  const l = lenKey(fv(T, 'length')), ws = ['wire', 'wire2'].map(f => fv(T, f)).filter(Boolean), a = termKey(fv(T, 'termA')), b = termKey(fv(T, 'termB'));
+  if (!l || !ws.length || !(a || b)) return { hit: null, why: 'lack' };
+  const base = rows.filter(r => !r.out && r.lk === l); let c = base.filter(r => ws.some(w => r.wk === keyOf(w)));
+  if (!c.length) c = base.filter(r => ws.some(w => r.wl === loose(w)));
+  const has = (r, x) => x && (r.ak === x || r.bk === x);
+  c = c.filter(r => has(r, a) || has(r, b));
+  for (const f of [r => has(r, a) && has(r, b), r => r.ak === a && r.bk === b]) { if (c.length < 2) break; const d = c.filter(f); if (d.length) c = d; }
+  return c.length === 1 ? { hit: c[0] } : { hit: null, why: c.length ? 'many' : 'none' };
+}
+const WHY = { noTrolley: 'مفيش ترولي مفتوح', trolleyClosed: 'الترولي مقفول', noCodes: 'مفيش كود مفتوح على الترولي', product: 'الكود مش على الترولي ده', codeClosed: 'الكود مقفول على الترولي ده', dup: 'التيكت اتمسح قبل كده', scope: 'شغل خارج نطاق CST', lack: 'بيانات التيكت مش كفاية للمطابقة', many: 'أكتر من صف بنفس المواصفات', none: 'مفيش صف بنفس المواصفات', noQty: 'الكمية مش معروفة', twist: 'تيكت تويست محتاج تحديد صفوفه', clash: 'أطراف التيكت مش راكبة على السلك أو الطول في القايمة', noProduct: 'الكود مش باين من التيكت', back: 'رجعت من صف', discard: 'استبعدها المستخدم' };
+const RES = { ok: 'مقبول', over: 'مقبول - زيادة', unmatched: 'غير مطابق', dup: 'مكرر', rejected: 'مرفوض', out: 'خارج النطاق', discard: 'مستبعد' };
+const codesNames = t => t.codes.filter(c => !c.closed).map((c, i) => [i ? '، ' : '', L(c.p)]);
+// Pure decision: nothing is stored here, so the Test screen can show the same answer.
+function decide(raw) {
+  const t = cur(), open = t ? t.codes.filter(c => !c.closed).map(c => c.p) : [], T = parseTicket(raw, open), F = T.F, v = { T, rows: [], p: T.products.length === 1 ? T.products[0] : '' };
+  const end = (res, why, msg) => Object.assign(v, { res, why, msg });
+  if (!t) return end('rejected', 'noTrolley', h`امسح الترولي الأول، وبعدين امسح الليدات.`);
+  if (t.status === 'closed') return end('rejected', 'trolleyClosed', h`ترولي ${L(t.no)} مقفول. افتحه تاني من شاشة الترولي.`);
+  if (!open.length) return end('rejected', 'noCodes', h`ترولي ${L(t.no)} مفيهوش كود مفتوح. ضيف كود الأول.`);
+  const d = T.dk && S.dup.get(T.dk);
+  if (d) return end('dup', 'dup', h`التيكت ${L(fv(T, 'serial'))} رقم ${L(fv(T, 'seq'))} اتمسح قبل كده على ترولي ${L(d.tr)} يوم ${L(fmt(d.ts))}${d.res === 'unmatched' ? '، وهو مستني في قايمة غير المطابق' : ''}.`);
+  // A stored mapping can also tell the product when the ticket does not carry it.
+  const map = [v.p || fv(T, 'product'), ''].map(p => shapeOf(T, p)).filter(Boolean).map(k => S.maps.get(k)).find(m => m && m.rows.every(id => S.rowById.has(id)) && (!T.products.length || T.products.includes(S.rowById.get(m.rows[0]).p)));
+  let cand = T.products; if (!cand.length && map) { cand = [S.rowById.get(map.rows[0]).p]; v.p = cand[0]; }
+  if (cand.length) {
+    const on = cand.filter(p => open.includes(p));
+    if (!on.length) {
+      const p = cand.join(' / '), shut = t.codes.find(c => cand.includes(c.p));
+      if (shut) { v.p = shut.p; return end('rejected', 'codeClosed', h`الكود ${L(shut.p)} مقفول على ترولي ${L(t.no)}. افتحه تاني لو لسه بتحط فيه.`); }
+      const where = [...S.trolleys.values()].filter(x => x.status === 'open' && x.codes.some(c => !c.closed && cand.includes(c.p))).map(x => x.no), com = (S.kit.get(cand[0]) || {}).common || S.jobProducts.get(cand[0]) || '', known = S.kit.has(cand[0]) || S.jobProducts.has(cand[0]);
+      v.p = p; return end('rejected', 'product', h`الليد ده بتاع كود ${L(p)}${com && h` (${L(com)})`}، مش بتاع ترولي ${L(t.no)}.${where.length ? h` الكود ده مفتوح على ترولي ${L(where.slice(0, 3).join(', '))}.` : ''}${!known && ' الكود مش موجود في البيانات المستوردة.'}${F.product && F.product.src === 'shape' && ' الكود متخمّن من شكله: لو غلط صلّحه من شاشة الاختبار.'}`);
+    }
+    cand = on; if (on.length === 1) v.p = on[0];
+  }
+  if ((T.job && T.job.out) || (T.qty && nums(scope().out).includes(T.qty))) return end('out', 'scope', h`${T.qty ? h`ربطة ${L(T.qty)}` : 'أمر الشغل ده'} مش من شغل CST. اتعدّت لوحدها وما اتحسبتش على الترولي.`);
+  const m = map && map.rows.every(id => { const p = S.rowById.get(id).p; return open.includes(p); }) ? { hit: map.rows, map } : (() => {
+    const all = (cand.length ? cand : open).map(p => matchRows(T, rowsOf(p), p)), hits = all.filter(x => x.ids);
+    if (!hits.length) return { hit: null, why: (all.find(x => x.why !== 'none') || all[0]).why };
+    if (hits.length > 1 && !cand.length) return { hit: null, why: 'many' };
+    // One MLS job feeds several codes: fill the first code on this trolley that still needs the lead.
+    return { hit: (hits.find(x => !willOver(t, x.ids, T.qty || 1)) || hits.find(x => x.ids.some(id => { const r = S.rowById.get(id); return (bucket(loadKey(t)).rows.get(id) || 0) < (reqOf(r, codeOf(t, r.p)) ?? Infinity); })) || hits[0]).ids };
+  })();
+  if (!m.hit) return end('unmatched', !cand.length && m.why === 'lack' ? 'noProduct' : m.why, h`${WHY[!cand.length && m.why === 'lack' ? 'noProduct' : m.why]}. اتحطت في قايمة غير المطابق.`);
+  v.p = S.rowById.get(m.hit[0]).p;
+  if (!T.qty) { v.hint = m.hit; return end('unmatched', 'noQty', h`الصف معروف بس الكمية مش مكتوبة. اكتبها من قايمة غير المطابق.`); }
+  v.rows = m.hit; v.map = m.map; v.via = m.map ? 'map' : 'attr';
+  return end(willOver(t, v.rows, T.qty) ? 'over' : 'ok', '', null);
+}
+const codeOf = (t, p) => t.codes.find(c => c.p === p);
+const willOver = (t, ids, q) => ids.some(id => { const r = S.rowById.get(id), req = reqOf(r, codeOf(t, r.p)); return req !== null && (bucket(loadKey(t)).rows.get(id) || 0) + q > req; });
+const rowText = r => r ? [r.w, r.l, r.ta || '-', r.tb || '-'].join(' | ') : '';
+
+/* Store one scan. The green light is shown only after the data is committed. */
+async function commit(raw, v) {
+  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw };
+  let m = null; if (v.map) m = Object.assign({}, v.map, { n: v.map.n + 1, last: sc.ts });
+  await tx(['scans', 'maps'], x => { const q = x.objectStore('scans').add(sc); q.onsuccess = () => { sc.id = q.result; }; if (m) x.objectStore('maps').put(m); });
+  if (m) S.maps.set(m.k, m); S.scans.push(sc); count(sc); tell(); return sc;
+}
+// Replace a stored scan with a changed copy (database first, memory second).
+async function change(pairs, map) {
+  const next = pairs.map(([a, b]) => Object.assign({}, a, b));
+  await tx(['scans', 'maps'], x => { next.forEach(s => x.objectStore('scans').put(s)); if (map) x.objectStore('maps').put(map); });
+  pairs.forEach(([a, b]) => { count(a, -1); Object.assign(a, b); count(a); }); if (map) S.maps.set(map.k, map); tell();
+}
+// Assign a waiting scan to a row, remember its shape, and settle other waiting scans of the same shape.
+async function assign(sc, ids, qty) {
+  const t = S.trolleys.get(sc.tr), T = parseTicket(sc.raw, t.codes.map(c => c.p)), p = S.rowById.get(ids[0]).p, own = T.products.length === 1 ? T.products[0] : fv(T, 'product'), k = shapeOf(T, own);
+  const pairs = [[sc, { rows: ids, qty, qs: sc.qty === qty ? sc.qs : 'hand', p, res: willOver(t, ids, qty) ? 'over' : 'ok', why: '', via: 'hand' }]];
+  let map = k ? { k, rows: ids, n: 0, ts: Date.now(), last: null, p, w: fv(T, 'wire'), l: fv(T, 'length'), a: fv(T, 'termA'), b: fv(T, 'termB'), raw: k[0] === 'R' ? sc.raw : '' } : null, add = qty;
+  if (map) for (const o of bucket(sc.tr + '#' + sc.load).pend) {
+    if (o === sc || !o.qty || o.why === 'back') continue; const O = parseTicket(o.raw, t.codes.map(c => c.p));
+    if (shapeOf(O, O.products.length === 1 ? O.products[0] : fv(O, 'product')) !== k) continue;
+    pairs.push([o, { rows: ids, p, res: willOver(t, ids, add + o.qty) ? 'over' : 'ok', why: '', via: 'map' }]); add += o.qty; map.n++;
+  }
+  await change(pairs, map); return { learned: !!map, more: pairs.length - 1 };
+}
+
+/* ===== 7. Interface plumbing ===== */
+const V = { route: '', arg: '', res: null, code: '', filter: '', missOnly: false, zone: '', liveOnly: false, qAll: false, qSel: null, qFilter: '', qTwin: [], qTwist: false, add: null, tRaw: null, teach: null, tHist: [], msg: {}, kb: false, last: [] };
+const main = $('#main'), dlg = $('#dlg');
+let toastT = 0;
+function toast(html, ms = 4500) { const t = $('#toast'); put(t, html); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); }
+let ac = null;
+const unlock = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (_) {} };
+addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+function beep() {
+  try { if (navigator.vibrate) navigator.vibrate(250); } catch (_) {}
+  try { unlock(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.setValueAtTime(520, t); o.frequency.setValueAtTime(260, t + .13); g.gain.setValueAtTime(.35, t); g.gain.setValueAtTime(0, t + .32); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .33); } catch (_) {}
+}
+// Dialog: focus goes to the box itself, so an Enter from the scanner can never press a button.
+let dlgDone = null;
+function ask(html, yes = 'تمام', no = 'رجوع', danger) {
+  if (dlgDone) dlgDone(null);
+  put(dlg, h`${html}<div class="row" style="margin-top:12px"><button type="button" class="big ${danger ? 'dan' : 'pri'}" data-dlg="1">${yes}</button>${no && h`<button type="button" class="big" data-dlg="0">${no}</button>`}</div>`);
+  if (!dlg.open) dlg.showModal(); const f = $('input', dlg); (f || dlg).focus();
+  return new Promise(ok => { dlgDone = r => { dlgDone = null; const i = $('input', dlg), v = i ? i.value : ''; if (dlg.open) dlg.close(); ok(r ? (i ? v : true) : null); keepFocus(); }; });
+}
+dlg.addEventListener('click', e => { const b = e.target.closest('[data-dlg]'); if (b && dlgDone) dlgDone(b.dataset.dlg === '1'); });
+dlg.addEventListener('cancel', e => { e.preventDefault(); if (dlgDone) dlgDone(null); });
+dlg.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); if (dlgDone) dlgDone(true); } });
+
+const camWhy = () => !window.isSecureContext ? 'الصفحة مفتوحة من غير HTTPS والمتصفح قافل الكاميرا' : !('BarcodeDetector' in window) ? 'المتصفح ده مفيهوش قارئ باركود' : !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'المتصفح مش سامح بالكاميرا' : V.camDead || '';
+const camNote = () => { const no = camWhy(); return no && h`<p class="note" style="margin:4px 0 0">الكاميرا مش متاحة: ${no}. استخدم قارئ الباركود أو زرار «كتابة».</p>`; };
+const scanbar = (ph, note = true) => { const no = camWhy(); return h`<form class="scanbar" data-scan autocomplete="off"><input class="scan" id="scan" aria-label="${ph}" placeholder="${ph}" inputmode="${V.kb ? 'text' : 'none'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+<button type="button" data-act="kb" aria-pressed="${String(V.kb)}">كتابة</button><button type="button" data-act="cam" ${no ? 'disabled' : ''}>كاميرا</button></form>${note && camNote()}`; };
+function keepFocus() {
+  const i = $('input.scan', main); if (!i || dlg.open) return; const a = document.activeElement;
+  if (a && a !== i && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; i.focus({ preventScroll: true });
+}
+main.addEventListener('focusout', () => setTimeout(keepFocus, 120));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepFocus(); });
+addEventListener('focus', () => setTimeout(keepFocus, 60));
+
+// A scanner types very fast. Catch a burst that lands outside the scan field.
+let burst = { s: '', at: 0, base: '', t0: 0 };
+const isBurst = b => b.s.length >= 6 && performance.now() - b.at < 150 && b.at - b.t0 < b.s.length * 35 + 60;
+document.addEventListener('keydown', e => {
+  const el = e.target, field = /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  if (el.matches && el.matches('input.scan')) { if (e.key === 'Tab' && el.value) { e.preventDefault(); submitScan(el); } return; }
+  if (field) return;
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const now = performance.now(); if (now - burst.at > 150) burst = { s: '', at: now, base: '', t0: now }; burst.s += e.key; burst.at = now;
+    const i = $('input.scan', main); if (i && !dlg.open) i.focus({ preventScroll: true }); else if (e.key === ' ' && burst.s.length > 1) e.preventDefault();
+  } else if (e.key === 'Enter' && isBurst(burst)) { e.preventDefault(); burst.s = ''; toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
+}, true);
+let fburst = { base: '', at: 0, t0: 0, n: 0 };
+main.addEventListener('beforeinput', e => { const el = e.target; if (!el.dataset || el.dataset.live === undefined) return; const now = performance.now(); if (now - fburst.at > 150) fburst = { base: el.value, at: now, t0: now }; });
+main.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset || el.dataset.live === undefined) return; fburst.at = performance.now(); clearTimeout(el._t);
+  el._t = setTimeout(() => live(el.dataset.live, el.value), 180);
+});
+main.addEventListener('keydown', e => {
+  const el = e.target; if (e.key !== 'Enter' || !el.dataset || el.dataset.live === undefined) return; e.preventDefault();
+  const typed = el.value.startsWith(fburst.base) ? el.value.slice(fburst.base.length) : el.value;
+  if (isBurst({ s: typed, at: fburst.at, t0: fburst.t0 })) { clearTimeout(el._t); el.value = fburst.base; if (V.route === 'scan') onScan(typed); else toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
+  else el.blur();
+});
+function submitScan(i) { const raw = i.value; i.value = ''; if (raw.trim()) onScan(raw); }
+main.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.scan !== undefined) submitScan($('input', e.target)); });
+let queue = Promise.resolve();
+const onScan = raw => { queue = queue.then(() => routeScan(raw)).catch(e => { console.error(e); toast(dbErr(e), 9000); beep(); }); return queue; };
+async function routeScan(raw) {
+  $('#toast').hidden = true;
+  if (V.route === 'scan') return doScan(raw);
+  if (V.route === 'trolley') return openByPayload(raw);
+  if (V.route === 'add') return findCode(raw);
+  if (V.route === 'test') { V.tRaw = raw; V.teach = null; V.tHist = [raw, ...V.tHist.filter(x => x !== raw)].slice(0, 8); return render(); }
+}
+// Camera: one ticket per tap, so the barcode and the QR of the same ticket are not counted twice.
+async function camera() {
+  let stream = null, stop = false;
+  try {
+    const f = await BarcodeDetector.getSupportedFormats(); if (!f.length) throw Object.assign(new Error(), { name: 'NoFormats' });
+    const det = new BarcodeDetector({ formats: f });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } });
+    const done = ask(h`<h2>وجّه الكاميرا على الباركود</h2><video playsinline muted autoplay></video>`, 'قفل الكاميرا', ''); done.then(() => { stop = true; });
+    const v = $('video', dlg); v.srcObject = stream; v.play().catch(() => {});
+    while (!stop) {
+      const c = v.readyState > 1 ? await det.detect(v) : [];
+      if (c.length && !stop) { const best = c.map(x => x.rawValue).sort((a, b) => b.length - a.length)[0]; if (dlgDone) dlgDone(true); if (best) onScan(best); break; }
+      await new Promise(r => setTimeout(r, 120));
+    }
+  } catch (e) {
+    if (dlgDone) dlgDone(null);
+    const why = { NotAllowedError: 'مفيش إذن للكاميرا. اسمح بيها من إعدادات المتصفح', NotFoundError: 'مفيش كاميرا على الجهاز', NoFormats: 'قارئ الباركود مش شغال على الجهاز ده' }[e.name] || 'الكاميرا مش راضية تفتح';
+    if (e.name === 'NoFormats' || e.name === 'NotFoundError') { V.camDead = why; render(); } ask(h`<h2>الكاميرا مش متاحة</h2><p>${why}. استخدم قارئ الباركود أو زرار «كتابة».</p>`, 'تمام', '');
+  } finally { if (stream) stream.getTracks().forEach(t => t.stop()); }
+}
+const go = (r, a) => { const x = '#/' + r + (a ? '/' + encodeURIComponent(a) : ''); if (location.hash === x) render(); else location.hash = x; };
+addEventListener('hashchange', () => { readRoute(); render(); scrollTo(0, 0); });
+function readRoute() {
+  const [r, a] = location.hash.replace(/^#\/?/, '').split('/'); let arg = ''; try { arg = decodeURIComponent(a || ''); } catch (_) {}
+  V.route = VIEWS[r] ? r : S.kit.size ? 'trolley' : 'test'; V.arg = arg; V.res = null; V.msg = {}; V.qSel = null; V.qTwin = []; if (V.route !== 'add') V.add = null;
+}
+function render() {
+  const t = cur(); put(main, VIEWS[V.route]());
+  put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
+  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${n}${x > 0 && h`<em>${x}</em>`}</button>`;
+  put($('#nav'), h`${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
+  if (V.route === 'setup') storageBox();
+  keepFocus();
+}
+if (chan) chan.onmessage = () => { queue = queue.then(loadAll).then(() => { if (!main.contains(document.activeElement) || !/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) || (document.activeElement.matches('.scan') && !document.activeElement.value)) render(); }).catch(() => {}); };
+
+/* ===== 8. Screens ===== */
+const pctBar = p => h`<div class="pb"><i style="width:${p || 0}%"></i></div>`;
+const frac = (a, b) => L(`${n0(a)} / ${n0(b)}`);
+function rowHtml(r, t, code, act) {
+  const g = t ? bucket(loadKey(t)).rows.get(r.id) || 0 : 0, q = reqOf(r, code), done = q !== null && g >= q, over = q !== null && g > q;
+  const cls = r.out ? 'out' : done ? 'done' + (over ? ' over' : '') : g ? 'part' : 'miss', st = r.out ? 'خارج النطاق' : over ? `زيادة ${n0(g - q)}` : done ? 'كامل' : q === null ? 'المطلوب مش معروف' : `ناقص ${n0(q - g)}`;
+  return h`<button type="button" class="kr ${cls}" data-act="${act}" data-id="${r.id}"><span class="i" aria-hidden="true">${r.out ? '–' : done ? '✓' : '!'}</span><span class="m"><span class="w">${twTag(r)}${L(r.w || '-')}<span>طول ${L(r.l || '-')}</span></span>${isTwistRow(r) ? h`<span class="e">${r.tw.x.a ? 'صف التويست نفسه' : 'صف تويست، السلكتين مش معروفين من MLS'}</span>` : endsHtml(r, r.tw && r.tw.i === 1 ? 'CD' : 'AB')}<span class="e">${(r.as || r.bs) && h`<span>${L((r.as || '-') + ' / ' + (r.bs || '-'))}</span>`}${r.sub && L(r.sub)}</span></span><span class="q">${L(`${n0(g)} / ${q === null ? '?' : n0(q)}`)}<small>${st}</small></span></button>`;
+}
+const isTwistRow = r => !!r.tw && r.tw.i === 2;
+const twTag = r => r.tw && h`<span class="tw">★${r.tw.x.n}</span>`;
+// Terminal and seal of both ends, always in the same columns, so the operator sees which side takes a seal.
+const sealCell = (r, k) => r[k] ? h`<span class="seal">${L(r[k])}</span>` : h`<span class="noseal">${r.sk ? 'من غير' : 'مش معروف'}</span>`;
+const endsHtml = (r, N) => h`<span class="ends"><i>ترمنال</i><i></i><i>سيل</i><b>${N[0]}</b>${L(r.ta || '-')}${sealCell(r, 'sa')}<b>${N[1]}</b>${L(r.tb || '-')}${sealCell(r, 'sb')}</span>`;
+const sealWord = (r, k) => r[k] || (r.sk ? 'من غير سيل' : 'مش معروف');
+const fold = s => latin(s).toUpperCase().replace(/\s+/g, ' ').trim();
+const rowHit = (r, f) => { const x = fold([r.w, r.l, r.ta, r.tb, r.as, r.bs, r.cc, r.cg, r.sub, r.sa, r.sb].join(' ')); return f.split(' ').every(w => x.includes(w)); };
+const errBox = k => V.msg[k] || '';
+const VIEWS = {};
+
+/* ----- Trolley ----- */
+VIEWS.trolley = () => {
+  const t = cur();
+  return h`<h1>الترولي</h1><div class="card">${scanbar('رقم الترولي')}</div>${errBox('tr')}${!S.kit.size && h`<div class="warn">لسه مفيش قايمة تجهيز متحملة. استوردها من <button type="button" data-go="setup">الإعداد</button></div>`}
+  ${!t ? h`<div class="info">امسح الـ QR اللي على الترولي، أو دوس «كتابة» واكتب رقمه.</div>` : trolleyCard(t)}`;
+};
+function trolleyCard(t) {
+  const s = trolleyStat(t), lay = S.layout.get(t.no), cap = lay && lay.cap, closed = t.status === 'closed';
+  return h`<div class="card"><h1>ترولي ${L(t.no)} ${closed ? h`<span class="tag r">مقفول</span>` : h`<span class="tag g">مفتوح</span>`}</h1>
+  <dl class="kv"><dt>المنطقة</dt><dd>${L(zoneOf(t.no))}</dd><dt>الأكواد</dt><dd>${L(cap ? `${t.codes.length} / ${cap}` : t.codes.length)}</dd>${s.pct !== null && h`<dt>الإجمالي</dt><dd>${frac(s.got, s.req)} (${L(s.pct + '%')})</dd>`}</dl>
+  ${cap && t.codes.length > cap && h`<div class="warn">عدد الأكواد أكتر من سعة الترولي.</div>`}
+  ${closed ? h`<div class="row"><button type="button" class="big pri" data-act="reopen">افتح الترولي تاني</button><button type="button" class="big" data-act="newload">ابدأ حمولة جديدة</button></div><p class="note" style="margin-top:8px">«افتح تاني» بيكمّل على نفس العدّ. «حمولة جديدة» بتبدأ من صفر والسجل القديم بيفضل محفوظ.</p>`
+    : h`<div class="row"><button type="button" class="big pri" data-go="scan" ${t.codes.some(c => !c.closed) ? '' : 'disabled'}>ابدأ المسح</button><button type="button" class="big" data-go="add">ضيف كود</button></div>`}</div>
+  ${s.codes.length ? h`<button type="button" class="wide big" style="margin-bottom:12px" data-go="totals">إجمالي المطلوب على الترولي</button><div class="card"><h2>الأكواد على الترولي</h2>${s.codes.map(({ c, s: x }) => h`<div class="code"><h2>${L(c.p)} ${c.closed && h`<span class="tag">مقفول</span>`} ${x.rows && !x.miss ? h`<span class="tag g">كامل ✓</span>` : ''}</h2>${(S.kit.get(c.p) || {}).common && h`<p class="note">${L(S.kit.get(c.p).common)}</p>`}
+    ${x.rows || x.outRows ? h`${pctBar(x.pct)}<dl class="kv"><dt>ممسوح / مطلوب</dt><dd>${frac(x.got, x.req)}</dd><dt>النسبة</dt><dd>${x.pct === null ? '—' : L(x.pct + '%')}</dd><dt>صفوف ناقصة</dt><dd>${L(n0(x.miss))} من ${L(n0(x.rows))}</dd>${(S.tws.get(c.p) || []).length > 0 && h`<dt>تويستات</dt><dd>${L(S.tws.get(c.p).length)}</dd>`}${x.outRows > 0 && h`<dt>خارج النطاق</dt><dd>${L(n0(x.outRows))}</dd>`}</dl>` : h`<div class="err">صفوف الكود ده مش موجودة في البيانات. استورد القايمة تاني أو الزق صفوفه.</div>`}
+    ${!closed && h`<div class="row"><button type="button" data-act="codeToggle" data-id="${c.p}">${c.closed ? 'افتح الكود' : 'اقفل الكود'}</button>${!usedCode(t, c.p) && h`<button type="button" class="dan" data-act="codeDel" data-id="${c.p}">شيل الكود</button>`}</div>`}</div>`)}</div>` : !closed && h`<div class="info">الترولي فاضي. ضيف كود علشان تبدأ المسح.</div>`}
+  ${!closed && h`<button type="button" class="wide big dan" data-act="closeTr">اقفل الترولي</button>`}`;
+}
+const usedCode = (t, p) => S.scans.some(s => s.tr === t.no && s.load === t.load && s.p === p && ['ok', 'over', 'unmatched'].includes(s.res));
+async function saveTr(t) { await tx(['trolleys'], x => { x.objectStore('trolleys').put(t); }); S.trolleys.set(t.no, t); tell(); }
+const clone = x => JSON.parse(JSON.stringify(x));
+function trolleyFrom(raw, strict) {
+  const s = latin(raw).trim(), al = (S.meta.alias || {})[s]; if (al) return al;
+  const m = /(?:trol+e?y|ترول+ي|عربي?ة)\D{0,12}(\d{1,5})(?!\d)/i.exec(s); if (m) return trKey(m[1]);
+  if (S.layout.has(trKey(s)) || S.trolleys.has(trKey(s))) return trKey(s);
+  if (strict) return null; const d = /^[A-Za-z]{0,3}[\s\-_:#]*(\d{1,5})$/.exec(s); return d ? trKey(d[1]) : null;
+}
+async function openByPayload(raw) {
+  V.msg = {}; let no = trolleyFrom(raw);
+  if (!no) {
+    const a = await ask(h`<h2>الرمز ده مش معروف</h2><pre class="raw">${raw}</pre><label for="aq">ده بتاع ترولي رقم كام؟ هيتحفظ وما يسألش تاني.</label><input id="aq" class="ltr" inputmode="numeric" autocomplete="off">`, 'احفظ وافتح');
+    if (!a) return; no = /\d/.test(a) && a.trim().length < 7 ? trKey(a) : null; if (!no) return toast(h`رقم الترولي مش مظبوط.`);
+    if (!S.layout.has(no) && !await ask(h`<h2>ترولي ${L(no)} مش في التوزيع</h2><p>اتأكد من الرقم. تفتحه من غير منطقة؟</p>`, 'افتحه')) return;
+    await setMeta('alias', Object.assign({}, S.meta.alias, { [latin(raw).trim()]: no }));
+  } else if (!S.layout.has(no) && !S.trolleys.has(no) && !await ask(h`<h2>ترولي ${L(no)} مش في التوزيع</h2><p>اتأكد من الرقم. تفتحه من غير منطقة؟</p>`, 'افتحه')) return;
+  await openTrolley(no); if (V.route === 'trolley') render(); else go('trolley');
+}
+async function openTrolley(no) {
+  if (!S.trolleys.has(no)) await saveTr({ no, load: 1, status: 'open', codes: [], openedAt: Date.now() });
+  await setMeta('cur', no); V.code = ''; V.filter = ''; V.missOnly = false; V.last = [];
+}
+
+/* ----- Add code ----- */
+VIEWS.add = () => {
+  const t = cur(); if (!t || t.status === 'closed') return h`<h1>إضافة كود</h1><div class="err">افتح ترولي الأول.</div><button type="button" class="big pri wide" data-go="trolley">شاشة الترولي</button>`;
+  const a = V.add || {}, d = a.p && S.kit.get(a.p), on = a.p && codeOf(t, a.p);
+  let box = '';
+  if (d) {
+    const rows = d.rows, q = rows.map(r => r.req).filter(x => x !== null), lo = Math.min(...q), hi = Math.max(...q), noQ = rows.length - q.length, out = rows.filter(r => r.out).length, other = [...S.trolleys.values()].filter(x => x !== t && x.status === 'open' && x.codes.some(c => c.p === a.p && !c.closed)).map(x => x.no);
+    box = h`<div class="card"><h1>${L(d.p)}</h1><dl class="kv"><dt>الاسم المشترك</dt><dd>${d.common ? L(d.common) : '—'}</dd><dt>كمية الخطة</dt><dd>${q.length ? L(lo === hi ? n0(lo) : `${n0(lo)} – ${n0(hi)}`) : 'مش موجودة'}</dd><dt>صفوف التجهيز</dt><dd>${L(n0(rows.length))}</dd>${out > 0 && h`<dt>خارج النطاق</dt><dd>${L(n0(out))} (مش هتتحسب)</dd>`}</dl>
+    ${other.length > 0 && h`<div class="warn">الكود ده مفتوح كمان على ترولي ${L(other.join(', '))}. كل ترولي بيتحسب لوحده.</div>`}${d.kept && h`<div class="warn">الكود ده مش موجود في آخر ملف متستورد. دي صفوف الملف اللي قبله.</div>`}
+    ${on ? h`<div class="info">الكود ده موجود على الترولي أصلاً.</div>` : h`${noQ > 0 && h`<label for="planq">فيه ${L(noQ)} صف من غير كمية. اكتب كمية الخطة:</label><input id="planq" class="ltr" inputmode="numeric">`}<button type="button" class="big pri wide" data-act="addOk">ضيف الكود على ترولي ${L(t.no)}</button>`}</div>`;
+  } else if (a.list) box = h`<div class="card"><h2>${a.exact ? 'الاسم المشترك ده ليه أكتر من كود. اختار:' : 'أقرب أكواد. اختار:'}</h2><div class="list">${a.list.map(p => h`<button type="button" class="kr" style="grid-template-columns:1fr auto" data-act="pickCode" data-id="${p}"><span class="m"><span class="w">${L(p)}</span><span class="e">${L(S.kit.get(p).common || '-')}</span></span><span class="q">${L(rowsOf(p).length)}<small>صف</small></span></button>`)}</div></div>`;
+  else if (a.typed) box = h`<div class="card"><div class="warn">الكود ${L(a.typed)} مش موجود في قايمة التجهيز المتحملة${S.jobProducts.has(a.typed) ? '، بس موجود في تقرير MLS' : ''}.</div><h2>الزق صفوفه من Excel</h2><p class="note">انسخ الصفوف <b>مع صف العناوين</b>. الأعمدة المطلوبة: ${L('wire, length, terminal_a, terminal_b')}، ومعاها ${L('plan_qty')} لو موجودة.</p>
+    <label for="paste">الصفوف</label><textarea id="paste" dir="ltr">${a.text || ''}</textarea>${errBox('paste')}<button type="button" class="big pri wide" style="margin-top:8px" data-act="paste">اقرا الصفوف</button></div>`;
+  return h`<h1>إضافة كود لترولي ${L(t.no)}</h1><div class="card">${scanbar('رقم الكود')}</div>${box}<button type="button" class="wide" data-go="trolley">رجوع للترولي</button>`;
+};
+function findCode(raw) {
+  V.msg = {}; const T = splitRaw(raw), k = keyOf(raw), kit = v => resolveProduct(v).filter(p => S.kit.has(p));
+  let l = kit(k); if (!l.length) for (const t of T.toks) { l = kit(t.v.replace(/^[A-Za-z]{1,10}[:=]/, '')); if (l.length) break; }
+  if (l.length === 1) V.add = { p: l[0] }; else if (l.length > 1) V.add = { list: l, exact: true };
+  else { const q = loose(k), near = q.length > 2 ? [...S.kit.values()].filter(d => loose(d.p).includes(q) || loose(d.common).includes(q)).slice(0, 20).map(d => d.p) : []; V.add = near.length ? { list: near } : { typed: k }; }
+  render();
+}
+
+/* ----- Scan ----- */
+VIEWS.scan = () => {
+  const t = cur(), open = t && t.status === 'open';
+  if (t && !t.codes.some(c => c.p === V.code)) V.code = ((t.codes.find(c => !c.closed) || t.codes[0]) || {}).p || '';
+  return h`<div class="stick"><div id="ban">${banHtml()}</div>${scanbar('امسح تيكت', false)}<div id="res">${resHtml()}</div></div><div id="cnt">${cntHtml()}</div><div id="chips">${chipsHtml()}</div>
+  ${!t ? h`<div class="info">امسح الترولي الأول، وبعدين امسح الليدات.</div><button type="button" class="big pri wide" data-go="trolley">افتح ترولي</button>` : !t.codes.length ? h`<div class="info">الترولي مفيهوش أكواد.</div><button type="button" class="big pri wide" data-go="add">ضيف كود</button>` : h`
+  <div class="row" style="margin-bottom:8px"><input class="ltr" data-live="rows" aria-label="فلترة الصفوف" placeholder="فلتر الصفوف" value="${V.filter}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" data-act="missOnly" aria-pressed="${String(V.missOnly)}">${V.missOnly ? 'اعرض كل الصفوف' : 'الناقص بس'}</button></div><div class="list" id="rows">${rowsHtml()}</div>`}${camNote()}`;
+};
+const isBad = r => !!r && ['rejected', 'dup', 'fail'].includes(r.res);
+const banHtml = () => isBad(V.res) ? h`<div class="banner" role="alert">${V.res.msg}</div>` : '';
+// The scan input itself is never rebuilt between scans, so a fast second scan cannot lose characters.
+const showRes = () => { put($('#ban'), banHtml()); put($('#res'), resHtml()); };
+function resHtml() {
+  const r = V.res, t = cur(), bad = isBad(r);
+  return h`<div class="res ${!r ? '' : bad ? 'bad' : ['ok', 'over', 'tr'].includes(r.res) ? 'ok' : r.res === 'unmatched' ? 'ask' : ''}" ${bad ? '' : new Safe('role="status"')}>${!r ? h`<b>${t && t.status === 'open' ? 'جاهز' : 'مفيش ترولي'}</b><span>${t ? h`ترولي ${L(t.no)}` : 'امسح الترولي الأول'}</span>` : h`<b>${r.title}</b><span>${r.sub}</span>`}</div>`;
+}
+function cntHtml() {
+  const t = cur(); if (!t) return ''; const s = trolleyStat(t);
+  return h`<div class="cnt"><div class="t"><b>${n0(s.done)}</b>صف كامل</div><div class="r"><b>${n0(s.miss)}</b>صف ناقص</div><div class="a"><b>${n0(s.pend)}</b>غير مطابق</div><div><b>${n0(s.dup)}</b>مكرر</div><div><b>${n0(s.rej)}</b>مرفوض</div></div>${s.out > 0 && h`<p class="note">خارج النطاق (اتعدّت وما اتحسبتش): ${L(s.out)}</p>`}`;
+}
+function chipsHtml() {
+  const t = cur(); if (!t || !t.codes.length) return '';
+  return h`<div class="chips">${t.codes.map(c => { const s = codeStat(t, c); return h`<button type="button" data-act="code" data-id="${c.p}" aria-pressed="${String(c.p === V.code)}">${L(c.p)}<span>${s.rows && !s.miss ? '✓ كامل' : s.pct === null ? '—' : L(s.pct + '%')}</span>${c.closed && ' (مقفول)'}</button>`; })}</div>`;
+}
+function rowsHtml() {
+  const t = cur(), c = codeOf(t, V.code), f = fold(V.filter), b = bucket(loadKey(t));
+  const list = viewOf(V.code).filter(r => (!f || rowHit(r, f)) && (!V.missOnly || (!r.out && !((b.rows.get(r.id) || 0) >= (reqOf(r, c) ?? Infinity)))));
+  return list.length ? list.map(r => rowHtml(r, t, c, 'rowInfo')) : h`<p style="padding:14px;margin:0">${V.missOnly && !f ? 'مفيش صفوف ناقصة في الكود ده.' : 'مفيش صفوف بالفلتر ده.'}</p>`;
+}
+async function doScan(raw) {
+  const t0 = performance.now(), tn = trolleyFrom(raw, true);
+  if (tn && S.trolleys.has(tn) || tn && !cur()) { await openTrolley(tn); const t = cur(); if (t.status === 'closed' || !t.codes.length) return go('trolley'); V.res = { res: 'tr', title: h`ترولي ${L(tn)}`, sub: 'اتفتح. امسح الليدات.' }; return render(); }
+  if (tn) return openByPayload(raw);
+  const v = decide(raw); let old = V.code;
+  try { await commit(raw, v); } catch (e) { V.res = { res: 'fail', title: 'ما اتسجلتش', sub: 'امسحها تاني بعد حل المشكلة.', msg: dbErr(e) }; showRes(); keepFocus(); beep(); return; }
+  const t = cur(), T = v.T, good = v.res === 'ok' || v.res === 'over', q = T.qty;
+  let title = { ok: h`تمام ${L('+' + q)}`, over: h`زيادة ${L('+' + q)}`, unmatched: 'محتاجة تحديد', dup: 'مكررة', rejected: 'مرفوضة', out: 'خارج النطاق' }[v.res], sub = v.msg;
+  if (good) {
+    V.code = v.p; V.last = v.rows; const r = S.rowById.get(v.rows[0]), g = bucket(loadKey(t)).rows.get(r.id), rq = reqOf(r, codeOf(t, r.p));
+    const twin = v.res === 'over' && rowsOf(r.p).find(x => x !== r && !x.out && x.wk === r.wk && x.lk === r.lk && x.ak === r.ak && x.bk === r.bk && (bucket(loadKey(t)).rows.get(x.id) || 0) < (reqOf(x, codeOf(t, r.p)) ?? Infinity));
+    const st = T.job && T.job.st && !/complete/i.test(T.job.st) ? h` · حالة الشغل في MLS: ${L(T.job.st)}` : '', pq = T.F.qty ? num(T.F.qty.v) : null, diff = T.qs === 'mls' && pq && pq !== q ? h` · انتبه: المكتوب على التيكت ${L('Q ' + pq)}` : '', odd = !nums(scope().usual).includes(q) ? h` · مقاس ربطة مش معتاد` : '';
+    sub = h`${t.codes.length > 1 && h`${L(r.p)} · `}${v.rows.length > 1 && h`تويست على ${L(v.rows.length)} صفوف · `}${L(r.w)} · طول ${L(r.l)} · ${L(`${n0(g)} / ${rq === null ? '?' : n0(rq)}`)}${v.res === 'over' ? ' · مقبولة بس أكتر من المطلوب' : rq !== null && g >= rq ? ' · الصف كمل ✓' : ''}${twin && h` · فيه صف تاني بنفس المواصفات لسه ناقص: دوس على الصف لو عايز تنقلها`}${!T.dk && ' · مفيش سيريال وترتيب في التيكت، فالتكرار ما اتراجعش'}${diff}${odd}${st}`;
+  }
+  V.res = { res: v.res, title, sub: ['dup', 'rejected'].includes(v.res) ? 'ما اتحسبتش على الترولي' : sub, msg: v.msg };
+  // Touch only what changed: the list may hold 550 rows.
+  if (V.route === 'scan') {
+    showRes(); put($('#cnt'), cntHtml()); put($('#chips'), chipsHtml());
+    const box = $('#rows');
+    if (box && good) {
+      if (old !== V.code) put(box, rowsHtml());
+      box.querySelectorAll('.last').forEach(x => x.classList.remove('last'));
+      for (const id of v.rows) { const el = box.querySelector(`[data-id="${CSS.escape(id)}"]`); if (!el) continue; const tmp = document.createElement('div'); put(tmp, rowHtml(S.rowById.get(id), t, codeOf(t, V.code), 'rowInfo')); const nw = tmp.firstElementChild; nw.classList.add('last'); el.replaceWith(nw); if (V.missOnly && nw.classList.contains('done')) nw.remove(); }
+    }
+    navBadge(); keepFocus();
+  }
+  if (['dup', 'rejected'].includes(v.res)) beep();
+  V.ms = performance.now() - t0;
+}
+function navBadge() { const t = cur(), b = $('[data-go=queue]', $('#nav')), n = t ? bucket(loadKey(t)).pend.size : 0; put(b, h`غير مطابق${n > 0 && h`<em>${n}</em>`}`); }
+// Row details: which tickets were counted on it, and a way to undo a wrong assignment.
+async function rowInfo(id) {
+  const t = cur(), r = S.rowById.get(id), list = S.scans.filter(s => s.tr === t.no && s.load === t.load && s.rows.includes(id) && (s.res === 'ok' || s.res === 'over'));
+  const p = ask(h`<h2>${twTag(r)} ${L(r.w)} · طول ${L(r.l)}</h2><dl class="kv">${r.tw && h`<dt>تويست</dt><dd>★${r.tw.x.n} ${L(r.tw.x.mark)}</dd>`}<dt>ترمنال A</dt><dd>${L(r.ta || '-')}</dd><dt>ترمنال B</dt><dd>${L(r.tb || '-')}</dd><dt>سيل A</dt><dd>${r.sa ? L(r.sa) : sealWord(r, 'sa')}</dd><dt>سيل B</dt><dd>${r.sb ? L(r.sb) : sealWord(r, 'sb')}</dd><dt>الأطراف</dt><dd>${L((r.as || '-') + ' / ' + (r.bs || '-'))}</dd><dt>${L('ccvc')}</dt><dd>${L(r.cc || '-')}</dd><dt>${L('ckt_grp')}</dt><dd>${L(r.cg || '-')}</dd><dt>${L('sub_assy')}</dt><dd>${L(r.sub || '-')}</dd></dl>
+  <h2>التيكتات المحسوبة على الصف</h2>${list.length ? list.map(s => h`<div class="code"><p>${L(s.serial || s.raw.slice(0, 40))} ${s.seq && L(s.seq)} · ${L('+' + s.qty)}<br><span class="note">${L(fmt(s.ts))}</span></p>${t.status === 'open' && h`<button type="button" class="wide" data-back="${s.id}">رجّعها لغير المطابق</button>`}</div>`) : h`<p>لسه مفيش.</p>`}`, 'قفل', '');
+  dlg.onclick = async e => { const b = e.target.closest('[data-back]'); if (!b) return; const s = S.scans.find(x => x.id === +b.dataset.back); if (dlgDone) dlgDone(null); if (!s) return; await guard(async () => { await change([[s, { res: 'unmatched', why: 'back', rows: [], via: '' }]]); V.res = null; render(); toast(h`رجعت لقايمة غير المطابق.`); }); };
+  await p; dlg.onclick = null;
+}
+
+/* ----- Unmatched queue ----- */
+VIEWS.queue = () => {
+  const t = cur(), allP = [...S.trolleys.values()].flatMap(x => [...bucket(loadKey(x)).pend]).sort((a, b) => b.ts - a.ts), mine = t ? allP.filter(s => s.tr === t.no) : [], list = V.qAll || !t ? allP : mine;
+  const sel = V.qSel && allP.find(s => s.id === V.qSel); if (sel) return queueOne(sel);
+  const maps = [...S.maps.values()].sort((a, b) => b.n - a.n);
+  return h`<h1>غير المطابق</h1><p class="note">دي مسحات محتاجة تختار صفها مرة واحدة، والتطبيق هيفتكر النوع ده بعد كده.</p>
+  ${t && h`<div class="chips"><button type="button" data-act="qAll" data-id="" aria-pressed="${String(!V.qAll)}">ترولي ${L(t.no)}: ${L(mine.length)}</button><button type="button" data-act="qAll" data-id="1" aria-pressed="${String(V.qAll)}">كل التروليات: ${L(allP.length)}</button></div>`}
+  ${list.length ? h`<div class="list">${list.slice(0, 200).map(s => { const T = parseTicket(s.raw, [s.p]); return h`<button type="button" class="kr" style="grid-template-columns:1fr auto" data-act="qSel" data-id="${s.id}"><span class="m"><span class="w">${s.p ? L(s.p) : 'الكود مش معروف'} ${s.qty ? L('+' + s.qty) : ''}</span><span class="e">${L([fv(T, 'wire'), fv(T, 'length'), fv(T, 'termA'), fv(T, 'termB')].filter(Boolean).join(' · ') || s.raw.slice(0, 60))}</span><span class="e">ترولي ${L(s.tr)} · ${WHY[s.why] || ''}</span></span><span class="tag a">حدد</span></button>`; })}</div>${list.length > 200 && h`<p class="note">ظاهر أول 200 بس.</p>`}` : h`<div class="good">مفيش مسحات مستنية.</div>`}
+  <div class="card" style="margin-top:14px"><h2>اللي التطبيق اتعلمه (${L(maps.length)})</h2>${maps.length ? maps.slice(0, 100).map(m => h`<div class="code"><p><b>${L(m.raw || [m.p, m.w, m.l, m.a, m.b].filter(Boolean).join(' · '))}</b></p><p class="note">الصف: ${m.rows.map((id, i) => h`${i > 0 && ' + '}${S.rowById.has(id) ? L(rowText(S.rowById.get(id))) : 'صف مش موجود في آخر قايمة'}`)}</p><div class="row" style="align-items:center"><span class="tag">اتستخدم ${L(m.n)} مرة</span><button type="button" class="dan" data-act="mapDel" data-id="${m.k}">انسى القاعدة</button></div></div>`) : h`<p class="note">لسه مفيش.</p>`}</div>`;
+};
+const factList = (T, only) => h`<dl class="kv">${Object.keys(FIELDS).filter(f => T.F[f] && (!only || only.includes(f))).map(f => h`<dt>${FIELDS[f]}</dt><dd>${L(T.F[f].v)}</dd>`)}</dl>`;
+function queueOne(s) {
+  const t = S.trolleys.get(s.tr), T = parseTicket(s.raw, t.codes.map(c => c.p));
+  return h`<h1>حدد صف التيكت</h1><div class="card"><p>ترولي ${L(s.tr)} · ${L(fmt(s.ts))}<br><span class="tag a">${WHY[s.why] || ''}</span></p>${factList(T)}<pre class="raw">${s.raw}</pre>
+  ${!s.qty && h`<label for="qq">الكمية (مش مكتوبة في التيكت)</label><input id="qq" class="ltr" inputmode="numeric" value="${V.qQty || ''}">`}
+  <div class="row"><button type="button" class="dan" data-act="qDrop">استبعد المسحة</button><button type="button" data-act="qBack">رجوع للقايمة</button></div></div>
+  ${T.twist && h`<div class="info">ده تيكت تويست. لو بيغطي أكتر من صف (السلكين وصف التويست)، اختارهم مع بعض. <button type="button" class="wide" data-act="qTwist" aria-pressed="${String(V.qTwist)}">${V.qTwist ? 'صف واحد بس' : 'التيكت ده على أكتر من صف'}</button>${V.qTwist && h`<button type="button" class="wide pri" style="margin-top:8px" data-act="qTwinOk" ${V.qTwin.length ? '' : 'disabled'}>احسبها على الصفوف المختارة: ${L(V.qTwin.length)}</button>`}</div>`}
+  <input class="ltr" data-live="queue" aria-label="دور في الصفوف" placeholder="دور في الصفوف" value="${V.qFilter}" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="note" style="margin-top:6px">الأقرب للتيكت فوق. دوسة واحدة بتحدد الصف.</p><div class="list" id="qrows">${queueRows(s, T)}</div>`;
+}
+function queueRows(s, T) {
+  const t = S.trolleys.get(s.tr), on = t.codes.map(c => c.p); T = T || parseTicket(s.raw, on);
+  const ps = T.products.filter(p => on.includes(p)), f = fold(V.qFilter), l = lenKey(fv(T, 'length')), ws = ['wire', 'wire2'].map(x => loose(fv(T, x))).filter(Boolean), tm = ['termA', 'termB'].map(x => termKey(fv(T, x))).filter(Boolean), ends = ['endA', 'endB', 'end2A', 'end2B'].map(x => keyOf(fv(T, x))).filter(Boolean), free = T.toks.filter(x => !x.role).map(x => keyOf(x.v));
+  const score = r => (l && r.lk === l ? 4 : 0) + (ws.includes(r.wl) ? 3 : 0) + tm.filter(x => r.ak === x || r.bk === x).length * 2 + ends.filter(e => e === r.ek || e === r.fk).length * 3 + free.filter(x => x && (x === r.lk || x === r.ak || x === r.bk)).length + (s.hint && s.hint.includes(r.id) ? 9 : 0);
+  const rows = (ps.length ? ps : on).flatMap(rowsOf).filter(r => !r.out && (!f || rowHit(r, f))).map(r => [score(r), r]).sort((a, b) => b[0] - a[0]);
+  return rows.length ? h`${rows.slice(0, 60).map(([, r]) => { const x = rowHtml(r, t, codeOf(t, r.p), 'assign'); return V.qTwin.includes(r.id) ? new Safe(x.s.replace('class="kr', 'class="last kr')) : x; })}${rows.length > 60 && h`<p class="note" style="padding:10px;margin:0">فيه ${L(rows.length - 60)} صف كمان. ضيّق البحث.</p>`}` : h`<p style="padding:14px;margin:0">مفيش صفوف بالبحث ده.</p>`;
+}
+
+/* ----- Finish ----- */
+const missingOf = t => trolleyStat(t).codes.flatMap(({ c }) => viewOf(c.p).filter(r => !r.out).map(r => ({ r, c, g: bucket(loadKey(t)).rows.get(r.id) || 0, q: reqOf(r, c) })).filter(x => x.q === null || x.g < x.q));
+function finishBody(t, act) {
+  const s = trolleyStat(t), miss = missingOf(t), ok = s.rows > 0 && !s.miss && s.codes.every(x => x.s.rows || x.s.outRows);
+  return h`<div class="head" style="background:${ok ? 'var(--teal)' : s.rows ? 'var(--red)' : 'var(--slate)'}">${ok ? 'كامل' : s.rows ? h`ناقص ${L(n0(s.miss))}` : t.codes.length ? 'مفيش صفوف' : 'مفيش أكواد'}<small>ترولي ${L(t.no)} · ${L(zoneOf(t.no))}${s.miss > 0 && ' · عدد الصفوف اللي لسه ما كملتش'}</small></div>
+  ${s.pend > 0 && h`<div class="warn">فيه ${L(s.pend)} مسحة لسه ما اتحددتش. ممكن تكون من الناقص. ${act && h`<button type="button" data-go="queue">حددها</button>`}</div>`}${s.outRows > 0 && h`<div class="info">${L(s.outRows)} صف خارج نطاق CST ما دخلوش في الحساب.</div>`}${s.lost > 0 && h`<div class="warn">فيه مسحات على ${L(s.lost)} صف مش موجودين في آخر قايمة مستوردة، فما بتتحسبش.</div>`}
+  <div class="card"><h2>الأعداد</h2><dl class="kv"><dt>ممسوح / مطلوب</dt><dd>${frac(s.got, s.req)}${s.pct !== null && h` (${L(s.pct + '%')})`}</dd><dt>صفوف كاملة</dt><dd>${L(n0(s.done))} من ${L(n0(s.rows))}</dd><dt>صفوف فيها زيادة</dt><dd>${L(s.over)}</dd><dt>غير مطابق</dt><dd>${L(s.pend)}</dd><dt>مكرر</dt><dd>${L(s.dup)}</dd><dt>مرفوض</dt><dd>${L(s.rej)}</dd><dt>خارج النطاق</dt><dd>${L(s.out)}</dd></dl></div>
+  ${act && h`<div class="card"><h2>تصدير</h2><div class="row"><button type="button" class="big" data-act="xlog">سجل المسح ${L('CSV')}</button><button type="button" class="big" data-act="xmiss" ${miss.length ? '' : 'disabled'}>الصفوف الناقصة ${L('CSV')}</button></div></div>`}
+  ${t.codes.map(c => { const l = miss.filter(x => x.c === c); return l.length > 0 && h`<h2>ناقص من ${L(c.p)}: ${L(n0(l.length))}</h2><div class="list" style="margin-bottom:12px">${l.map(x => rowHtml(x.r, t, c, act ? 'rowInfo' : 'none'))}</div>`; })}`;
+}
+VIEWS.finish = () => { const t = cur(); return !t ? h`<h1>الإنهاء</h1><div class="info">مفيش ترولي مفتوح.</div><button type="button" class="big pri wide" data-go="trolley">افتح ترولي</button>` : h`${finishBody(t, true)}${t.status === 'open' ? h`<button type="button" class="wide big dan" data-act="closeTr">اقفل الترولي</button>` : h`<div class="info">الترولي مقفول.</div>`}`; };
+// Excel turns 1/12 into a date and 6E000314 into a number; ="..." keeps such cells as text and also blocks formulas.
+function cell(v) {
+  let s = v === null || v === undefined ? '' : String(v);
+  if (typeof v !== 'number' && !/^\d{4}-\d\d-\d\d \d\d:/.test(s) && (/^\d+\s*[\/-]\s*\d+/.test(s) || /^\d+E\d+$/i.test(s) || /^\d{12,}$/.test(s) || /^0\d/.test(s) || /^[=+\-@\t\r]/.test(s))) s = s.length < 200 ? '="' + s.replace(/"/g, '""') + '"' : "'" + s;
+  return /[",;\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function saveCsv(name, rows) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  a.download = name + '-' + fmt(Date.now()).replace(/[: ]/g, '-') + '.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function exportLog(list, name) {
+  saveCsv(name, [['الوقت', 'الترولي', 'الكود', 'سيريال التيكت', 'الترتيب', 'الكمية', 'النتيجة', 'الصف المطابق', 'المسحة الخام', 'السبب', 'مصدر الكمية', 'طريقة المطابقة', 'رقم الحمولة'],
+    ...list.map(s => [fmt(s.ts), s.tr, s.p, s.serial, s.seq, s.qty || '', RES[s.res], s.rows.map(id => rowText(S.rowById.get(id)) || id).join(' + '), s.raw, WHY[s.why] || '', { mls: 'Bundle_Qty', ticket: 'Q', hand: 'يدوي' }[s.qs] || '', { attr: 'مواصفات', map: 'قاعدة محفوظة', hand: 'اختيار يدوي' }[s.via] || '', s.load || ''])]);
+}
+function exportMissing(t) {
+  saveCsv('missing-' + t.no, [['الترولي', 'المنطقة', 'الكود', 'تويست', 'السلك', 'الطول', 'ترمنال A', 'سيل A', 'ترمنال B', 'سيل B', 'طرف A', 'طرف B', 'المطلوب', 'الممسوح', 'الناقص'], ...missingOf(t).map(({ r, c, g, q }) => [t.no, zoneOf(t.no), c.p, r.tw ? 'T' + r.tw.x.n : '', r.w, r.l, r.ta, sealWord(r, 'sa'), r.tb, sealWord(r, 'sb'), r.as, r.bs, q ?? 'مش معروف', g, q === null ? 'مش معروف' : q - g])]);
+}
+
+/* ----- Total needed: one list, per circuit and per code ----- */
+// One line = one circuit; a twist is one line with two wires (ends A/B and C/D). Codes that share a line are added together.
+function totals() {
+  const t = cur(), all = V.tAll || !t || !t.codes.length, src = all ? [...S.kit.keys()].map(p => ({ p })) : t.codes, b = all ? null : bucket(loadKey(t)).rows, m = new Map(), per = new Map(); let noQty = 0, out = 0;
+  const rk = r => [r.ek, r.fk, r.wk, r.lk, r.ak, r.bk].join('|');
+  for (const c of src) { const o = { n: 0, q: 0, tw: 0 }; per.set(c.p, o);
+    for (const r of viewOf(c.p)) {
+      const x0 = r.tw && r.tw.x, pair = x0 && x0.a; if (pair && r !== x0.a) continue;            // the pair is added once
+      const mem = pair ? [x0.a, x0.b, x0.t].filter(Boolean) : [r]; if (mem.some(y => y.out)) { out++; continue; }
+      const qs = mem.map(y => reqOf(y, c)), q = qs.some(y => y === null) ? null : Math.max(...qs); if (q === null) noQty++;
+      const k = [S.kit.get(c.p).common || '', ...(pair ? [x0.mark, rk(x0.a), rk(x0.b)] : [rk(r)])].join('||'); let x = m.get(k);
+      if (!x) m.set(k, x = { r, r2: pair ? x0.b : null, tw: x0, q: 0, g: 0, per: new Map(), seal: {} });
+      x.q += q || 0; x.per.set(c.p, (x.per.get(c.p) || 0) + (q || 0)); if (b) x.g += Math.min(...mem.map(y => b.get(y.id) || 0));
+      (pair ? [x0.a, x0.b] : [r]).forEach((y, i) => { const s = x.seal[i] = x.seal[i] || { a: new Set(), b: new Set(), sk: true }; if (y.sa) s.a.add(y.sa); if (y.sb) s.b.add(y.sb); s.sk = s.sk && y.sk; });
+      o.n++; o.q += q || 0; if (x0) o.tw++;
+    } }
+  const list = [...m.values()]; list.forEach(x => { x.s = Object.values(x.seal).map(s => ({ sa: [...s.a].join(' / '), sb: [...s.b].join(' / '), sk: s.sk })); });
+  return { t, all, list, per, noQty, out, q: list.reduce((a, x) => a + x.q, 0), tw: list.filter(x => x.tw).length };
+}
+const wireBlock = (r, s, N) => h`<span class="w">${(r.as || r.bs) && L((r.as || '-') + ' / ' + (r.bs || '-'))}${L(r.w || '-')}<span>طول ${L(r.l || '-')}</span></span>${endsHtml(Object.assign({}, r, s), N)}`;
+function totalRows(T) {
+  const f = fold(V.tFilter || ''), hit = x => [x.r, x.r2].some((r, i) => r && rowHit(Object.assign({}, r, x.s[i]), f)), l = T.list.filter(x => (!V.tCode || x.per.has(V.tCode)) && (!V.tTw || x.tw) && (!f || hit(x)));
+  return l.length ? h`${l.slice(0, 300).map(x => h`<div class="kr tot"><span class="m">${x.tw && h`<span class="w"><span class="tw">★${x.tw.n}</span>تويست ${L(x.tw.mark)}</span>`}${x.tw && !x.r2 ? h`<span class="w">${L(x.r.w)}<span>طول ${L(x.r.l)}</span></span><span class="e">السلكتين مش معروفين من تقرير MLS</span>` : wireBlock(x.r, x.s[0], 'AB')}${x.r2 && wireBlock(x.r2, x.s[1], 'CD')}<span class="e">${[...x.per].map(([p, n]) => h`<span>${L(p)}: <b>${L(n0(n))}</b></span>`)}</span></span><span class="q">${L(n0(x.q))}<small>${T.all ? 'مطلوب' : h`ممسوح ${L(n0(x.g))}`}</small></span></div>`)}${l.length > 300 && h`<p class="note" style="padding:10px;margin:0">ظاهر أول 300 من ${L(n0(l.length))}. ضيّق الفلتر، أو صدّر الليستة كلها.</p>`}` : h`<p style="padding:14px;margin:0">مفيش حاجة بالفلتر ده.</p>`;
+}
+VIEWS.totals = () => {
+  if (!S.kit.size) return h`<h1>إجمالي المطلوب</h1><div class="info">لسه مفيش قايمة تجهيز متحملة.</div><button type="button" class="big pri wide" data-go="setup">الإعداد</button>`;
+  const T = totals(), t = T.t, noSeal = T.list.filter(x => !(x.tw && !x.r2) && x.s.some(s => !s.sk)).length; if (V.tCode && !T.per.has(V.tCode)) V.tCode = '';
+  return h`<h1>إجمالي المطلوب</h1><div class="chips">${t && t.codes.length > 0 && h`<button type="button" data-act="tAll" data-id="" aria-pressed="${String(!T.all)}">ترولي ${L(t.no)}</button>`}<button type="button" data-act="tAll" data-id="1" aria-pressed="${String(T.all)}">كل الأكواد: ${L(n0(S.kit.size))}</button></div>
+  <div class="card"><dl class="kv"><dt>إجمالي الكمية</dt><dd id="tQ">${L(n0(T.q))}</dd><dt>عدد السركتات</dt><dd id="tN">${L(n0(T.list.length))}</dd><dt>منهم تويست</dt><dd id="tT">${L(n0(T.tw))}</dd></dl><p class="note">التويستاية (السلكتين مع بعض) محسوبة قطعة واحدة.</p>
+  <details ${T.per.size < 11 ? 'open' : ''}><summary>إجمالي كل كود (${L(n0(T.per.size))})</summary><table><tr><th>الكود</th><th>سركتات</th><th>تويست</th><th>الكمية</th></tr>${[...T.per].map(([p, o]) => h`<tr><td>${L(p)}</td><td>${L(n0(o.n))}</td><td>${L(n0(o.tw))}</td><td><b>${L(n0(o.q))}</b></td></tr>`)}</table></details>
+  <button type="button" class="big pri wide" style="margin-top:10px" data-act="xtot">صدّر الليستة ${L('CSV')}</button></div>
+  ${T.noQty > 0 && h`<div class="warn">فيه ${L(T.noQty)} سطر من غير كمية، ومش داخلين في الإجمالي.</div>`}${T.out > 0 && h`<div class="info">${L(T.out)} سطر خارج نطاق CST مش داخلين في الإجمالي.</div>`}${noSeal > 0 && h`<div class="info">السيل مش معروف في ${L(n0(noSeal))} سطر علشان مالهمش أمر شغل في تقرير MLS المتحمل.</div>`}
+  <div class="row" style="margin-bottom:8px"><input class="ltr" data-live="totals" aria-label="فلترة الليستة" placeholder="فلتر الليستة" value="${V.tFilter || ''}" autocomplete="off" autocapitalize="off" spellcheck="false"><select data-change="tCode" aria-label="الكود"><option value="">كل الأكواد</option>${[...T.per.keys()].map(p => h`<option value="${p}" ${p === V.tCode ? 'selected' : ''}>${p}</option>`)}</select><button type="button" data-act="tTw" aria-pressed="${String(!!V.tTw)}">${V.tTw ? 'اعرض الكل' : 'التويست بس'}</button></div><div class="list" id="trows">${totalRows(T)}</div>`;
+};
+function exportTotals() {
+  const T = totals(), codes = [...T.per.keys()], side = (r, s) => r ? [r.as, r.bs, r.w, r.l, r.ta, sealWord(s, 'sa'), r.tb, sealWord(s, 'sb')] : Array(8).fill('');
+  const foot = (name, v, f) => [name, ...Array(17).fill(''), v, ...codes.map(p => f(T.per.get(p)))];
+  saveCsv('total-needed' + (T.all ? '-all' : '-' + T.t.no), [['تويست', 'طرف A', 'طرف B', 'السلك', 'الطول', 'ترمنال A', 'سيل A', 'ترمنال B', 'سيل B', 'طرف C', 'طرف D', 'السلك التاني', 'طول التاني', 'ترمنال C', 'سيل C', 'ترمنال D', 'سيل D', 'الاسم المشترك', 'إجمالي المطلوب', ...codes],
+    ...T.list.map(x => [x.tw ? 'T' + x.tw.n : '', ...side(x.r, x.s[0]), ...side(x.r2, x.s[1]), S.kit.get(x.r.p).common || '', x.q, ...codes.map(p => x.per.get(p) ?? '')]), foot('الإجمالي', T.q, o => o.q), foot('عدد التويستات', T.tw, o => o.tw)]);
+}
+
+/* ----- Supervisor board ----- */
+VIEWS.board = () => {
+  if (V.arg) { const t = S.trolleys.get(V.arg); return h`<button type="button" class="wide" data-go="board" style="margin-bottom:10px">رجوع للوحة</button>${t ? finishBody(t, false) : h`<div class="info">ترولي ${L(V.arg)} لسه ما اتفتحش.</div>`}`; }
+  const nos = uniq([...S.trolleys.keys(), ...S.layout.keys()]), zones = uniq([...S.layout.values()].map(x => x.zone)); if (nos.some(n => !S.layout.has(n))) zones.push('غير محدد');
+  const list = nos.filter(n => !V.zone || zoneOf(n) === V.zone).map(no => { const t = S.trolleys.get(no); return { no, t, s: t && trolleyStat(t) }; }).filter(x => !V.liveOnly || (x.t && x.t.codes.length));
+  const rank = x => x.t && x.t.codes.length ? (x.t.status === 'open' ? 0 : 1) : 2; list.sort((a, b) => rank(a) - rank(b) || a.no.localeCompare(b.no, 'en', { numeric: true }));
+  const act = list.filter(x => x.t && x.t.codes.length), full = act.filter(x => x.s.rows && !x.s.miss).length;
+  return h`<h1>لوحة المشرف</h1><div class="info">اللوحة دي بتعرض المسح اللي اتعمل على الجهاز والمتصفح ده بس.</div>${S.meta.layoutSum && !S.meta.layoutSum.isDefault ? '' : h`<div class="warn">المناطق ظاهرة من التوزيع الافتراضي، مش توزيع المصنع. استورد التوزيع من الإعداد.</div>`}
+  <div class="row" style="margin-bottom:10px"><select data-change="zone" aria-label="المنطقة"><option value="">كل المناطق</option>${zones.map(z => h`<option value="${z}" ${z === V.zone ? 'selected' : ''}>${z}</option>`)}</select><button type="button" data-act="liveOnly" aria-pressed="${String(V.liveOnly)}">${V.liveOnly ? 'اعرض كل التروليات' : 'اللي عليها شغل بس'}</button></div>
+  <p>تروليات: ${L(list.length)} · عليها شغل: ${L(act.length)} · كاملة: ${L(full)}</p>
+  <div class="grid">${list.map(({ no, t, s }) => t && t.codes.length ? h`<button type="button" class="card tr" style="margin:0" data-go="board" data-arg="${no}"><span class="t"><span>ترولي ${L(no)}</span><span>${s.pct === null ? '—' : L(s.pct + '%')}</span></span><span class="note">${L(zoneOf(no))}${t.status === 'closed' && ' · مقفول'}</span>${pctBar(s.pct)}<span>${t.codes.map((c, i) => [i ? '، ' : '', L(c.p)])}</span><br><span class="tag ${s.miss || !s.rows ? 'r' : 'g'}">${s.miss ? h`ناقص ${L(n0(s.miss))}` : s.rows ? 'كامل ✓' : 'مفيش صفوف'}</span> <span class="tag">مرفوض ${L(s.rej)}</span>${s.pend > 0 && h` <span class="tag a">غير مطابق ${L(s.pend)}</span>`}</button>` : h`<div class="card tr idle" style="margin:0"><span class="t"><span>ترولي ${L(no)}</span></span><span>${L(zoneOf(no))} · فاضي</span></div>`)}</div>`;
+};
+
+/* ----- Test screen ----- */
+const visible = s => [...s].map(c => c.charCodeAt(0) < 32 ? `<${c.charCodeAt(0)}>` : c).join('');
+VIEWS.test = () => {
+  const raw = V.tRaw; let body = h`<div class="info">امسح أي تيكت هنا. الشاشة دي بتعرض اللي القارئ بعته بالظبط، و<b>مش بتسجل حاجة</b> على أي ترولي.</div>`;
+  if (raw !== null) {
+    const t = cur(), v = decide(raw), T = v.T, fm = S.formats.get(T.key), roles = T.toks.map(x => x.role);
+    if (!V.teach) V.teach = fm && fm.rules.length ? clone(fm.rules) : T.segs.map((_, i) => ({ i, role: 'auto', from: '', to: '' }));
+    const sepName = { '|': '|', ';': ';', ',': ',', ' ': 'مسافة', '': 'مفيش' }[T.sep];
+    body = h`<div class="card"><h2>المسحة زي ما جت</h2><pre class="raw" id="rawBox">${visible(raw)}</pre><dl class="kv"><dt>الطول</dt><dd>${L(raw.length)} حرف</dd><dt>الفاصل</dt><dd>${L(sepName)}</dd><dt>عدد الأجزاء</dt><dd>${L(T.toks.length)}</dd></dl></div>
+    <div class="card"><h2>كل جزء واتفهم إيه</h2><table id="toks"><tr><th>#</th><th>الجزء</th><th>اتفهم إنه</th></tr>${T.toks.map((x, i) => h`<tr><td>${L(i + 1)}</td><td>${L(x.s)}</td><td>${x.role ? h`<b>${x.role === 'sep' ? 'فاصل' : x.role === 'ignore' ? 'متجاهل' : FIELDS[x.role]}</b><br><span class="note">${SRC[x.src]}</span>` : h`<span class="tag a">مش معروف</span>`}</td></tr>`)}</table></div>
+    <div class="card"><h2>خانات التيكت</h2><table id="fields"><tr><th>الخانة</th><th>القيمة</th><th>المصدر</th></tr>${Object.keys(FIELDS).map(f => h`<tr><td>${FIELDS[f]}</td><td>${T.F[f] ? L(T.F[f].v) : '—'}</td><td class="note">${T.F[f] ? SRC[T.F[f].src] : 'ما اتلقتش'}</td></tr>`)}</table>
+      <dl class="kv" style="margin-top:10px"><dt>كمية المسحة</dt><dd>${T.qty ? h`${L(T.qty)} (${T.qs === 'mls' ? h`من ${L('Bundle_Qty')}` : h`من ${L('Q')} على التيكت`})` : 'مش معروفة'}</dd><dt>أمر الشغل</dt><dd>${T.job ? h`${L(T.job.s)} · ${L(T.job.st || '-')}` : S.jobs.size ? 'مش موجود في تقرير MLS' : 'تقرير MLS مش متحمل'}</dd><dt>كشف التكرار</dt><dd>${T.dk ? L(T.dk) : 'مش ممكن: محتاج سيريال وترتيب'}</dd></dl></div>
+    <div class="card"><h2>لو اتمسح دلوقتي على ${t ? h`ترولي ${L(t.no)}` : 'شاشة المسح'}</h2><p id="verdict"><b>${RES[v.res]}</b>${v.rows.length > 0 && h`: ${v.rows.map(id => L(rowText(S.rowById.get(id))))}`}${v.msg && h`<br>${v.msg}`}</p><p class="note">تجربة بس، مش متسجلة.</p></div>
+    <div class="card"><h2>علّم القارئ</h2><p class="note">لو خانة غلط، حدد كل جزء بيمثّل إيه واحفظ. القاعدة بتتطبق على كل مسحة ${T.sep ? h`بنفس الفاصل وعدد الأجزاء (${L(T.segs.length)})` : h`من غير فاصل وطولها ${L(T.s.length)} حرف`}. «من» و«إلى» لو الخانة جزء من النص بس.</p>
+      <div>${V.teach.map((r, n) => h`<div class="teach"><div class="s">${T.segs.length > 1 && h`${L(r.i + 1)}. `}${L(T.segs[r.i] ? (r.from ? T.segs[r.i].slice(r.from - 1, r.to || undefined) : T.segs[r.i]) : '(فاضي)')}</div><select data-teach="${n}" data-k="role" aria-label="الخانة">${[['auto', 'تلقائي'], ['ignore', 'تجاهل'], ...TEACH.map(f => [f, FIELDS[f]])].map(([k, x]) => h`<option value="${k}" ${k === r.role ? 'selected' : ''}>${x}</option>`)}</select><input data-teach="${n}" data-k="from" inputmode="numeric" placeholder="من" aria-label="من حرف" value="${r.from}"><input data-teach="${n}" data-k="to" inputmode="numeric" placeholder="إلى" aria-label="إلى حرف" value="${r.to}"><button type="button" class="s" data-act="teachMore" data-id="${n}">خانة تانية من نفس الجزء</button></div>`)}</div>
+      <div class="row" style="margin-top:10px"><button type="button" class="pri" data-act="teachSave">احفظ القاعدة</button>${fm && h`<button type="button" class="dan" data-act="teachDel">امسح القاعدة</button>`}</div></div>`;
+  }
+  return h`<h1>شاشة الاختبار</h1><div class="card">${scanbar('امسح تيكت')}</div>${!S.kit.size && !S.jobs.size && h`<div class="warn">لسه مفيش بيانات مستوردة، فالقراية دي تخمين من شكل النص. بعد الاستيراد هتبقى أدق. <button type="button" data-go="setup">افتح الإعداد</button></div>`}${body}
+  ${V.tHist.length > 1 && h`<div class="card"><h2>آخر مسحات اختبار</h2>${V.tHist.map((x, i) => h`<button type="button" class="wide" style="margin-bottom:6px;justify-content:start" data-act="tHist" data-id="${i}">${L(x.slice(0, 80))}</button>`)}</div>`}
+  ${V.ms && h`<p class="note">آخر مسحة على ترولي خدت ${L(Math.round(V.ms) + ' ms')}</p>`}`;
+};
+
+/* ----- Setup ----- */
+const lineCard = (t, x) => x && h`<h2>${t}</h2><dl class="kv">${Object.keys(KIT_NAME).map(f => h`<dt>${L(KIT_NAME[f])}</dt><dd>${x[f] ? L(x[f]) : '—'}</dd>`)}</dl>`;
+const srcLine = s => h`<p class="note">الملف: ${L(s.file)} · ${L(fmt(s.ts))}</p>`;
+VIEWS.setup = () => {
+  const k = S.meta.kitSum, m = S.meta.mlsSum, l = S.meta.layoutSum, sc = scope(), inS = nums(sc.usual), outS = nums(sc.out), kitOut = [...S.rowById.values()].filter(r => r.out).length, jobOut = [...S.jobs.values()].filter(j => j.out).length, pasted = [...S.kit.values()].filter(d => d.pasted).length;
+  return h`<h1>الإعداد</h1>
+  <div class="card"><h2>١. قايمة التجهيز</h2><p>قايمة MLS: ${L('XLS / XLSX / CSV')}. لو القايمة مطبوعة لكود واحد، بتتضاف على اللي موجود، وتقدر تختار كذا ملف مرة واحدة.</p><label class="btn wide file" for="fk">اختار الملف</label><input type="file" class="vh" id="fk" data-file="kit" multiple accept=".xls,.csv,.tsv,.txt,.xlsx,text/csv">${errBox('kit')}
+  ${k ? h`${srcLine(k)}<dl class="kv"><dt>منتجات</dt><dd id="kP">${L(n0(k.products))}</dd><dt>صفوف</dt><dd id="kR">${L(n0(k.rows))}</dd>${k.report && h`<dt>تاريخ الخطة</dt><dd>${L(k.date || '—')}</dd><dt>كل الأكواد المتحملة</dt><dd id="kAll">${L(n0(S.kit.size))}</dd>`}${k.skipped > 0 && h`<dt>صفوف اتسابت (ناقصها الكود أو السلك)</dt><dd>${L(n0(k.skipped))}</dd>`}${k.noQty > 0 && h`<dt>صفوف من غير كمية</dt><dd>${L(n0(k.noQty))}</dd>`}${kitOut > 0 && h`<dt>خارج النطاق</dt><dd>${L(n0(kitOut))}</dd>`}${pasted > 0 && h`<dt>أكواد ملزوقة يدوي</dt><dd>${L(pasted)}</dd>`}</dl>
+  ${k.kept > 0 && h`<div class="warn">${L(k.kept)} كود شغالين على تروليات ومش في الملف الجديد. سبنا صفوفهم القديمة.</div>`}${k.lack.length > 0 && h`<div class="warn">أعمدة مش موجودة في الملف: ${L(k.lack.join(', '))}</div>`}<div class="info">راجع أول وآخر صف على القايمة الورق:</div>${lineCard('أول صف', k.first)}${lineCard('آخر صف', k.last)}` : h`<p class="note">لسه ما اتستوردتش.</p>`}</div>
+  <div class="card"><h2>٢. تقرير MLS</h2><p>ملف ${L('XLS / XLSX / CSV / TSV')}</p><label class="btn wide file" for="fm">اختار الملف</label><input type="file" class="vh" id="fm" data-file="mls" accept=".xls,.csv,.tsv,.txt,.xlsx,text/csv">${errBox('mls')}
+  ${m ? h`${srcLine(m)}<dl class="kv"><dt>صفوف</dt><dd id="mR">${L(n0(m.rows))}</dd><dt>أوامر شغل</dt><dd id="mJ">${L(n0(m.jobs))}</dd><dt>منتجات</dt><dd id="mP">${L(n0(m.products))}</dd>${m.codes > 0 && h`<dt>أكواد داخلة في الأوامر</dt><dd id="mC">${L(n0(m.codes))}</dd>`}<dt>أعمدة</dt><dd>${L(m.cols)}</dd>${m.skipped > 0 && h`<dt>صفوف من غير سيريال اتسابت</dt><dd>${L(m.skipped)}</dd>`}</dl>${m.lack.length > 0 && h`<div class="warn">أعمدة مش موجودة في الملف: ${L(m.lack.join(', '))}</div>`}
+  <h2>حسب الحالة</h2><table id="mSt"><tr><th>الحالة</th><th>صفوف</th><th>أوامر</th></tr>${m.st.map(([s, r, j]) => h`<tr><td>${L(s)}</td><td>${L(n0(r))}</td><td>${L(n0(j))}</td></tr>`)}</table>
+  <h2 style="margin-top:12px">حسب مقاس الربطة</h2><table><tr><th>${L('Bundle_Qty')}</th><th>صفوف</th><th>النطاق</th></tr>${m.bq.map(([b, r]) => h`<tr><td>${L(b)}</td><td>${L(n0(r))}</td><td>${outS.includes(+b) ? h`<span class="tag r">خارج النطاق</span>` : inS.includes(+b) ? h`<span class="tag g">CST</span>` : h`<span class="tag a">مقاس تاني، بيتحسب</span>`}</td></tr>`)}</table>${jobOut > 0 && h`<p class="note" style="margin-top:8px">أوامر خارج النطاق: ${L(n0(jobOut))}. بتتعدّ لوحدها وما بتتحسبش على الترولي.</p>`}` : h`<p class="note">لسه ما اتستوردش. من غيره الكمية بتتاخد من ${L('Q')} اللي على التيكت.</p>`}</div>
+  <div class="card"><h2>٣. توزيع التروليات</h2>${!l || l.isDefault ? h`<div class="warn">ده توزيع افتراضي للتجربة، مش توزيع المصنع. حط التوزيع الحقيقي.</div>` : h`<p>${L(n0(l.n))} ترولي · ${L(fmt(l.ts))}</p>`}${l && l.badN > 0 && h`<div class="warn">${L(l.badN)} سطر مش مفهوم واتساب: ${L(l.bad.join(' ⏎ '))}</div>`}
+  <p class="note">المناطق: ${uniq([...S.layout.values()].map(x => x.zone)).map((z, i) => [i ? '، ' : '', L(z), ' (', L([...S.layout.values()].filter(x => x.zone === z).length), ')'])}</p><p>ملف ${L('CSV')}</p><label class="btn wide file" for="fl">اختار الملف</label><input type="file" class="vh" id="fl" data-file="layout" accept=".csv,.tsv,.txt,text/csv">
+  <label for="lt">أو الزق هنا: رقم الترولي، المنطقة، السعة. النطاق ${L('1-45')} مسموح.</label><textarea id="lt" dir="ltr">${V.layText ?? (l && !l.isDefault ? 'trolley,zone,capacity\n' + [...S.layout.values()].map(x => [x.no, x.zone, x.cap ?? ''].join(',')).join('\n') : DEFAULT_LAYOUT)}</textarea>${errBox('layout')}<div class="row" style="margin-top:8px"><button type="button" class="pri" data-act="laySave">احفظ التوزيع</button><button type="button" data-act="layDef">رجّع الافتراضي</button></div></div>
+  <div class="card"><h2>٤. نطاق الشغل</h2><label for="sU">مقاسات الربط المعتادة في CST</label><input id="sU" class="ltr" value="${sc.usual}"><label for="sO">مقاسات خارج النطاق</label><input id="sO" class="ltr" value="${sc.out}"><label for="sW">كلمات بتحدد شغل خارج النطاق (Komax / سكرين / كابا)</label><input id="sW" class="ltr" value="${sc.words}"><p class="note" style="margin-top:6px">أي صف أو أمر شغل فيه كلمة من دول بيتعدّ لوحده ومش بيدخل في الناقص.</p>${errBox('scope')}<button type="button" class="pri wide" data-act="scopeSave">احفظ النطاق</button></div>
+  <div class="card"><h2>٥. التخزين</h2><div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>`;
+};
+async function storageBox() {
+  const size = o => { try { return JSON.stringify(o).length; } catch (_) { return 0; } }, parts = [['قايمة التجهيز', S.rowById.size, size([...S.kit.values()].map(bare))], ['أوامر MLS', S.jobs.size, size([...S.jobs.values()])], ['المسحات', S.scans.length, size(S.scans)], ['التروليات', S.trolleys.size, size([...S.trolleys.values()])], ['اللي اتعلمه', S.maps.size, size([...S.maps.values()])]];
+  const own = parts.reduce((a, p) => a + p[2], 0); let e = null, kept = null;
+  try { if (navigator.storage && navigator.storage.estimate) e = await navigator.storage.estimate(); if (navigator.storage && navigator.storage.persisted) kept = await navigator.storage.persisted(); } catch (_) {}
+  const use = e && e.quota ? e.usage / e.quota : null, box = $('#stg'); if (!box) return;
+  put(box, h`<table><tr><th>البيانات</th><th>العدد</th><th>الحجم تقريباً</th></tr>${parts.map(p => h`<tr><td>${p[0]}</td><td>${L(n0(p[1]))}</td><td>${L(mb(p[2]))}</td></tr>`)}</table>
+  <dl class="kv" style="margin-top:10px"><dt>إجمالي بياناتك تقريباً</dt><dd>${L(mb(own))}</dd>${use !== null && h`<dt>المستخدم على القرص</dt><dd>${L(mb(e.usage))}</dd><dt>المسموح من المتصفح</dt><dd>${L(mb(e.quota))} (${L((use * 100).toFixed(1) + '%')})</dd>`}</dl>
+  ${use === null ? h`<div class="${own > 4e7 ? 'err' : 'info'}">${own > 4e7 ? 'البيانات كبرت أوي. صدّر السجل وامسح القديم. ' : ''}المتصفح مش بيقول الحد الأقصى${!window.isSecureContext ? ' علشان الصفحة من غير HTTPS' : ''}. لو التخزين اتملى التطبيق هيقولك ساعتها.</div>` : use > .8 ? h`<div class="err">التخزين قرب يتملى. صدّر السجل وامسح بيانات المسح القديمة دلوقتي.</div>` : h`<div class="good">المساحة كافية.</div>`}
+  ${kept !== true && h`<div class="warn">المتصفح ممكن يمسح البيانات لوحده لو المساحة ضاقت أو التطبيق ما اتفتحش كام يوم (خصوصاً Safari). صدّر السجل كل وردية.</div>`}`);
+}
+VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
+
+/* ===== 9. Actions ===== */
+async function guard(fn) { try { await fn(); } catch (e) { console.error(e); toast(e instanceof Fail ? e.html : dbErr(e), 9000); beep(); } }
+function live(k, v) {
+  if (k === 'rows') { V.filter = v; put($('#rows'), rowsHtml()); }
+  if (k === 'totals') { V.tFilter = v; put($('#trows'), totalRows(totals())); }
+  if (k === 'queue') { V.qFilter = v; const s = S.scans.find(x => x.id === V.qSel); if (s) put($('#qrows'), queueRows(s)); }
+}
+const ACT = {
+  kb() { V.kb = !V.kb; const i = $('input.scan', main); i.inputMode = V.kb ? 'text' : 'none'; $('[data-act=kb]', main).setAttribute('aria-pressed', V.kb); i.blur(); i.focus(); },
+  cam: camera, none() {},
+  async codeToggle(p) {
+    const t = clone(cur()), c = codeOf(t, p), s = codeStat(cur(), c);
+    if (!c.closed && s.miss && !await ask(h`<h2>الكود ${L(p)} لسه ناقص ${L(n0(s.miss))} صف</h2><p>لو قفلته، أي ليد بتاعه هيترفض لحد ما تفتحه تاني.</p>`, 'اقفل الكود', 'رجوع', true)) return;
+    c.closed = !c.closed; await saveTr(t); render();
+  },
+  async codeDel(p) { const t = clone(cur()); if (!await ask(h`<h2>تشيل الكود ${L(p)} من الترولي؟</h2><p>لسه ما اتمسحش عليه حاجة.</p>`, 'شيله', 'رجوع', true)) return; t.codes = t.codes.filter(c => c.p !== p); await saveTr(t); render(); },
+  async closeTr() {
+    const t = clone(cur()), s = trolleyStat(cur());
+    if (!await ask(h`<h2>تقفل ترولي ${L(t.no)}؟</h2><p>${s.miss ? h`لسه ناقص ${L(n0(s.miss))} صف.` : s.rows ? 'كل الصفوف كاملة.' : 'الترولي مفيهوش صفوف.'}${s.pend > 0 && h` وفيه ${L(s.pend)} مسحة ما اتحددتش.`}</p>`, 'اقفل الترولي', 'رجوع', true)) return;
+    t.status = 'closed'; t.closedAt = Date.now(); await saveTr(t); V.res = null; if (V.route === 'trolley') render(); else go('trolley');
+  },
+  async reopen() { const t = clone(cur()); t.status = 'open'; await saveTr(t); render(); },
+  async newload() { const t = clone(cur()), n = bucket(loadKey(t)).pend.size; if (!await ask(h`<h2>حمولة جديدة على ترولي ${L(t.no)}؟</h2><p>الأكواد هتتشال من على الترولي والعدّ هيبدأ من صفر. السجل القديم محفوظ.${n > 0 && h` فيه ${L(n)} مسحة ما اتحددتش ومش هتقدر تحددها بعد كده.`}</p>`, 'ابدأ')) return; Object.assign(t, { load: t.load + 1, codes: [], status: 'open', openedAt: Date.now() }); await saveTr(t); render(); },
+  pickCode(p) { V.add = { p }; render(); },
+  async addOk() {
+    const t = clone(cur()), i = $('#planq'), c = { p: V.add.p, plan: null, closed: false, at: Date.now() };
+    if (i) { const q = num(i.value); if (!(q > 0)) { toast(h`اكتب كمية الخطة الأول.`); return i.focus(); } c.plan = q; }
+    if (codeOf(t, c.p)) return; t.codes.push(c); await saveTr(t); V.code = c.p; V.add = null; go('trolley'); toast(h`الكود ${L(c.p)} اتضاف على ترولي ${L(t.no)}.`);
+  },
+  async paste() {
+    const text = $('#paste').value, p = V.add.typed; V.add.text = text; V.msg = {};
+    const fail = m => { V.msg.paste = h`<div class="err" style="margin-top:8px">${m}</div>`; render(); };
+    if (!text.trim()) return fail('مفيش صفوف ملزوقة.');
+    let rows = parseTable(text, text.includes('\t') ? '\t' : undefined), hd = findHeader(rows, KIT), col = hd.col; const need = ['w', 'l', 'ta', 'tb'].filter(f => col[f] === undefined);
+    if (need.length) return fail(h`مش لاقي الأعمدة: ${L(need.map(f => KIT_NAME[f]).join(', '))}. انسخ الصفوف مع صف العناوين.`);
+    rows = rows.slice(hd.at + 1); const k = buildKit(rows, col, p), mine = k.docs.get(p) || [...k.docs.values()].find(d => loose(d.p) === loose(p));
+    if (!mine) return fail(k.n ? h`الصفوف دي بتاعة كود ${L([...k.docs.keys()].slice(0, 3).join(', '))} مش ${L(p)}.` : 'مفيش ولا صف فيه بيانات.');
+    const d = Object.assign(mine, { pasted: true }); await tx(['kit'], x => { x.objectStore('kit').put(bare(d)); });
+    S.kit.set(d.p, d); reindex(); recount(); tell(); V.add = { p: d.p }; render(); toast(h`اتقرا ${L(d.rows.length)} صف. راجع وأكّد الإضافة.`);
+  },
+  code(p) { V.code = p; put($('#chips'), chipsHtml()); put($('#rows'), rowsHtml()); },
+  tAll(x) { V.tAll = !!x; render(); }, xtot: exportTotals, tTw() { V.tTw = !V.tTw; render(); },
+  missOnly() { V.missOnly = !V.missOnly; render(); },
+  rowInfo,
+  qAll(x) { V.qAll = !!x; render(); },
+  qSel(id) { V.qSel = +id; V.qFilter = ''; V.qTwin = []; V.qTwist = false; V.qQty = ''; render(); scrollTo(0, 0); },
+  qBack() { V.qSel = null; render(); },
+  qTwist() { V.qTwist = !V.qTwist; V.qTwin = []; V.qQty = ($('#qq') || {}).value; render(); },
+  async qDrop() { const s = S.scans.find(x => x.id === V.qSel); if (!await ask(h`<h2>تستبعد المسحة دي؟</h2><p>هتفضل في السجل بس مش هتتحسب.</p>`, 'استبعدها', 'رجوع', true)) return; await change([[s, { res: 'discard', why: 'discard' }]]); V.qSel = null; render(); },
+  qTwinOk() { return ACT.assign(null); },
+  async assign(id) {
+    const s = S.scans.find(x => x.id === V.qSel); if (!s || s.res !== 'unmatched') return; let q = s.qty;
+    if (V.qTwist && id) { V.qQty = ($('#qq') || {}).value; V.qTwin = V.qTwin.includes(id) ? V.qTwin.filter(x => x !== id) : [...V.qTwin, id]; return render(); }
+    if (!q) { const i = $('#qq'); q = num(i.value); if (!(q > 0) || q % 1) { toast(h`اكتب الكمية الأول.`); scrollTo(0, 0); return i.focus(); } V.qQty = i.value; }
+    const ids = V.qTwist ? V.qTwin : [id]; if (!ids.length) return;
+    V.qSel = null; V.qTwin = []; const r = await assign(s, ids, q); render();
+    toast(h`اتحسبت ${L('+' + q)}. ${r.learned ? 'أي تيكت من نفس النوع هيتطابق لوحده.' : 'التيكت مفيهوش تفاصيل كفاية، فما اتحفظتش قاعدة.'}${r.more > 0 && h` واتطابق معاه ${L(r.more)} مستنيين.`}`, 6000);
+  },
+  async mapDel(k) { if (!await ask(h`<h2>تنسى القاعدة دي؟</h2><p>المسحات القديمة مش هتتغير. اللي جاي من النوع ده هيرجع لقايمة غير المطابق.</p>`, 'انساها', 'رجوع', true)) return; await tx(['maps'], x => { x.objectStore('maps').delete(k); }); S.maps.delete(k); tell(); render(); },
+  xlog() { const t = cur(); exportLog(S.scans.filter(s => s.tr === t.no && s.load === t.load), 'scan-log-' + t.no); },
+  xmiss() { exportMissing(cur()); }, xall() { if (!S.scans.length) return toast(h`مفيش مسحات لسه.`); exportLog(S.scans, 'scan-log-all'); },
+  liveOnly() { V.liveOnly = !V.liveOnly; render(); },
+  tHist(i) { V.tRaw = V.tHist[+i]; V.teach = null; render(); scrollTo(0, 0); },
+  teachMore(n) { V.teach.splice(+n + 1, 0, { i: V.teach[+n].i, role: 'auto', from: '', to: '' }); render(); },
+  async teachSave() {
+    const rules = V.teach.map(r => ({ i: r.i, role: r.role, from: num(r.from) || '', to: num(r.to) || '' })), f = { k: splitRaw(V.tRaw).key, rules };
+    if (rules.every(r => r.role === 'auto')) return toast(h`حدد خانة واحدة على الأقل.`);
+    await tx(['formats'], x => { x.objectStore('formats').put(f); }); S.formats.set(f.k, f); V.teach = null; tell(); render(); toast(h`القاعدة اتحفظت واتطبقت.`); scrollTo(0, 0);
+  },
+  async teachDel() { const k = splitRaw(V.tRaw).key; await tx(['formats'], x => { x.objectStore('formats').delete(k); }); S.formats.delete(k); V.teach = null; tell(); render(); toast(h`القاعدة اتمسحت.`); },
+  async laySave() { await importWith('layout', () => saveLayout($('#lt').value)); },
+  async layDef() { if (await ask(h`<h2>ترجّع التوزيع الافتراضي؟</h2><p>التوزيع اللي عندك هيتمسح.</p>`, 'رجّعه', 'رجوع', true)) await importWith('layout', () => saveLayout(DEFAULT_LAYOUT, true)); },
+  async scopeSave() { await setMeta('scope', { usual: $('#sU').value, out: $('#sO').value, words: $('#sW').value }); reindex(); tell(); render(); toast(h`النطاق اتحفظ.`); },
+  async wipe() {
+    if (!await ask(h`<h2>تمسح كل بيانات المسح؟</h2><p>هيتمسح: ${L(n0(S.scans.length))} مسحة وكل التروليات المفتوحة. القوايم والقواعد المحفوظة هتفضل. كشف التكرار مش هيعرف التيكتات القديمة.</p><p><b>صدّر السجل الأول، مفيش رجوع.</b></p>`, 'امسح نهائي', 'رجوع', true)) return;
+    await tx(['scans', 'trolleys', 'meta'], x => { x.objectStore('scans').clear(); x.objectStore('trolleys').clear(); x.objectStore('meta').delete('cur'); }); S.scans = []; S.trolleys.clear(); delete S.meta.cur; recount(); tell(); render(); toast(h`بيانات المسح اتمسحت.`);
+  },
+};
+async function importWith(k, fn) {
+  V.msg = {}; if (k === 'layout') V.layText = $('#lt').value;
+  try { await fn(); if (k === 'layout') V.layText = null; V.msg[k] = h`<div class="good" style="margin-top:8px">${k === 'layout' ? 'التوزيع اتحفظ.' : 'الاستيراد تم.'}</div>`; tell(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
+  catch (e) { console.warn(e); V.msg[k] = h`<div class="err" role="alert" style="margin-top:8px"><b>الاستيراد فشل.</b> ${e instanceof Fail ? e.html : e instanceof DOMException ? dbErr(e) : h`الملف مش راضي يتقري. ${L(e.message)}`}</div>`; }
+  render(); const b = $(`[data-file=${k}]`); if (b) b.previousElementSibling.scrollIntoView({ block: 'center' });
+}
+main.addEventListener('change', async e => {
+  const el = e.target, d = el.dataset;
+  if (d.change === 'tCode') { V.tCode = el.value; put($('#trows'), totalRows(totals())); }
+  if (d.change === 'zone') { V.zone = el.value; render(); }
+  if (d.teach !== undefined) { V.teach[+d.teach][d.k] = el.value.trim(); }
+  if (d.file && el.files[0]) { const f = el.files[0], fs = [...el.files]; el.disabled = true; el.insertAdjacentHTML('afterend', '<p class="info">بيتقري… استنى ثواني.</p>'); await nextFrame(); await nextFrame(); await (queue = queue.then(() => importWith(d.file, async () => d.file === 'kit' ? importKit(fs) : d.file === 'mls' ? importMls(f) : saveLayout(decode(await f.arrayBuffer()))))); }
+});
+let busy = false;
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-go],[data-act]'); if (!b || b.disabled || dlg.contains(b)) return;
+  if (b.dataset.go) return go(b.dataset.go, b.dataset.arg);
+  if (busy) return; busy = true; await guard(() => ACT[b.dataset.act](b.dataset.id)); busy = false; setTimeout(keepFocus, 0);
+});
+
+/* ===== 10. Start ===== */
+(async () => {
+  try { await loadAll(); } catch (e) {
+    console.error(e); put(main, h`<div class="err"><h2>التطبيق مش قادر يفتح التخزين</h2><p>المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.</p><p>${L(e.message || e.name)}</p></div>`); return;
+  }
+  readRoute(); render();
+})();
+</script>
+</body>
+</html>
