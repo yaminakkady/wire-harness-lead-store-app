@@ -27,6 +27,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#12302d">
 <title>مخزن الليدات</title>
+<meta name="claude:search" content="Lead store trolley check for a wire-harness factory, in Arabic. Import a kitting list and an MLS report, open a trolley, scan batch tickets, and see what is still missing. Barcode scanning checklist with totals, twist pairs, seals and CSV export.">
 <link rel="icon" href="data:,">
 <style>
 :root{--ink:#12211f;--mute:#4c5f5b;--bg:#eef2f0;--card:#fff;--line:#c6d1cd;--bar:#12302d;
@@ -1110,9 +1111,13 @@ function cell(v) {
   if (typeof v !== 'number' && !/^\d{4}-\d\d-\d\d \d\d:/.test(s) && (/^\d+\s*[\/-]\s*\d+/.test(s) || /^\d+E\d+$/i.test(s) || /^\d{12,}$/.test(s) || /^0\d/.test(s) || /^[=+\-@\t\r]/.test(s))) s = s.length < 200 ? '="' + s.replace(/"/g, '""') + '"' : "'" + s;
   return /[",;\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
+const hosted = window.claude && typeof window.claude.use === 'function' ? window.claude.use('downloads').catch(() => null) : null;
 function saveCsv(name, rows) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
-  a.download = name + '-' + fmt(Date.now()).replace(/[: ]/g, '-') + '.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  const file = name + '-' + fmt(Date.now()).replace(/[: ]/g, '-') + '.csv', data = new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  // Opened as a claude.ai link: plain downloads are blocked there, the host saves the file instead.
+  if (hosted) { hosted.then(d => { if (!d) throw 0; return d.save({ filename: file, data }); }).then(() => toast('الملف اتحفظ.')).catch(() => toast('الملف ما اتحفظش. اللينك ده مش سامح بالتنزيل أو انت رفضته.', 7000)); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data);
+  a.download = file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 function exportLog(list, name) {
   saveCsv(name, [['الوقت', 'الترولي', 'الكود', 'سيريال التيكت', 'الترتيب', 'الكمية', 'النتيجة', 'الصف المطابق', 'المسحة الخام', 'السبب', 'مصدر الكمية', 'طريقة المطابقة', 'رقم الحمولة'],
@@ -1215,7 +1220,7 @@ VIEWS.setup = () => {
   <p class="note">المناطق: ${uniq([...S.layout.values()].map(x => x.zone)).map((z, i) => [i ? '، ' : '', L(z), ' (', L([...S.layout.values()].filter(x => x.zone === z).length), ')'])}</p><p>ملف ${L('CSV')}</p><label class="btn wide file" for="fl">اختار الملف</label><input type="file" class="vh" id="fl" data-file="layout" accept=".csv,.tsv,.txt,text/csv">
   <label for="lt">أو الزق هنا: رقم الترولي، المنطقة، السعة. النطاق ${L('1-45')} مسموح.</label><textarea id="lt" dir="ltr">${V.layText ?? (l && !l.isDefault ? 'trolley,zone,capacity\n' + [...S.layout.values()].map(x => [x.no, x.zone, x.cap ?? ''].join(',')).join('\n') : DEFAULT_LAYOUT)}</textarea>${errBox('layout')}<div class="row" style="margin-top:8px"><button type="button" class="pri" data-act="laySave">احفظ التوزيع</button><button type="button" data-act="layDef">رجّع الافتراضي</button></div></div>
   <div class="card"><h2>٤. نطاق الشغل</h2><label for="sU">مقاسات الربط المعتادة في CST</label><input id="sU" class="ltr" value="${sc.usual}"><label for="sO">مقاسات خارج النطاق</label><input id="sO" class="ltr" value="${sc.out}"><label for="sW">كلمات بتحدد شغل خارج النطاق (Komax / سكرين / كابا)</label><input id="sW" class="ltr" value="${sc.words}"><p class="note" style="margin-top:6px">أي صف أو أمر شغل فيه كلمة من دول بيتعدّ لوحده ومش بيدخل في الناقص.</p>${errBox('scope')}<button type="button" class="pri wide" data-act="scopeSave">احفظ النطاق</button></div>
-  <div class="card"><h2>٥. التخزين</h2><div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>`;
+  <div class="card"><h2>٥. التخزين</h2>${hosted && h`<div class="warn">انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.</div>`}<div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>`;
 };
 async function storageBox() {
   const size = o => { try { return JSON.stringify(o).length; } catch (_) { return 0; } }, parts = [['قايمة التجهيز', S.rowById.size, size([...S.kit.values()].map(bare))], ['أوامر MLS', S.jobs.size, size([...S.jobs.values()])], ['المسحات', S.scans.length, size(S.scans)], ['التروليات', S.trolleys.size, size([...S.trolleys.values()])], ['اللي اتعلمه', S.maps.size, size([...S.maps.values()])]];
