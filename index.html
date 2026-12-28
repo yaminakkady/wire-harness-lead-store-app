@@ -5,11 +5,12 @@
   WHAT IT IS
     Replaces pencil ticks on the paper kitting list. Scan a trolley, then scan each
     batch ticket; the app says what is still missing. Everything is stored in this
-    browser (IndexedDB). Computers that pick the same shared folder (Setup, Chrome or Edge, HTTPS)
-    work on the same data; without it, two devices do NOT see each other.
+    browser (IndexedDB). Devices linked to the same online database (Setup, secret link) or the
+    same shared folder (Setup, computer Chrome or Edge, HTTPS) work on the same data; without
+    one of them, two devices do NOT see each other. Unlinked, the page sends nothing out.
     English and Egyptian Arabic; a layout dashboard, a value stream map and user roles.
-    Sign-in: users are added inside the app, under Databases > Users. Accounts are
-    local to the device and organise the work; they are not server-grade security.
+    Sign-in: users are added inside the app, under Databases > Users. Accounts
+    organise the work; they are not server-grade security.
 
   HOW TO HOST IT
     Put this one file in any folder on the internal web server and open its address.
@@ -1013,7 +1014,7 @@ async function camera() {
   } finally { if (stream) stream.getTracks().forEach(t => t.stop()); }
 }
 const go = (r, a) => { const x = '#/' + r + (a ? '/' + encodeURIComponent(a) : ''); if (location.hash === x) render(); else location.hash = x; };
-addEventListener('hashchange', () => { readRoute(); render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { if (joinHash()) { const c = V.join; netJoin(c).catch(syFail); } readRoute(); render(); scrollTo(0, 0); });
 function readRoute() {
   const [r, a] = location.hash.replace(/^#\/?/, '').split('/'); let arg = ''; try { arg = decodeURIComponent(a || ''); } catch (_) {}
   V.route = VIEWS[r] ? r : 'home'; if (sheet.open) sheet.close(); V.fresh = true; V.arg = arg; V.res = null; V.msg = {}; V.qSel = null; V.qTwin = []; if (V.route !== 'add') V.add = null;
@@ -1344,7 +1345,7 @@ VIEWS.setup = () => {
   <p class="note">المناطق: ${uniq([...S.layout.values()].map(x => x.zone)).map((z, i) => [i ? '، ' : '', L(z), ' (', L([...S.layout.values()].filter(x => x.zone === z).length), ')'])}</p><p>ملف اللاي أوت ${L('XLSX / CSV')}</p><label class="btn wide file" for="fl">اختار الملف</label><input type="file" class="vh" id="fl" data-file="layout" accept=".xlsx,.csv,.tsv,.txt,text/csv">
   <label for="lt">أو الزق هنا: رقم الترولي، المنطقة، السعة. النطاق ${L('1-45')} مسموح.</label><textarea id="lt" dir="ltr">${V.layText ?? (l && !l.isDefault ? 'trolley,zone,capacity\n' + [...S.layout.values()].map(x => [x.no, x.zone, x.cap ?? ''].join(',')).join('\n') : DEFAULT_LAYOUT)}</textarea>${errBox('layout')}<div class="row" style="margin-top:8px"><button type="button" class="pri" data-act="laySave">احفظ التوزيع</button><button type="button" data-act="layDef">رجّع الافتراضي</button></div></div>
   <div class="card"><h2>٤. نطاق الشغل</h2><label for="sU">مقاسات الربط المعتادة في CST</label><input id="sU" class="ltr" value="${sc.usual}"><label for="sO">مقاسات خارج النطاق</label><input id="sO" class="ltr" value="${sc.out}"><label for="sW">كلمات بتحدد شغل خارج النطاق (Komax / سكرين / كابا)</label><input id="sW" class="ltr" value="${sc.words}"><p class="note" style="margin-top:6px">أي صف أو أمر شغل فيه كلمة من دول بيتعدّ لوحده ومش بيدخل في الناقص.</p>${errBox('scope')}<button type="button" class="pri wide" data-act="scopeSave">احفظ النطاق</button></div>
-  <div class="card"><h2>٥. التخزين</h2>${hosted && h`<div class="warn">انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.</div>`}<div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>${syReady && syCard()}`;
+  <div class="card"><h2>٥. التخزين</h2>${hosted && h`<div class="warn">انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.</div>`}<div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>${syCard()}`;
 };
 async function storageBox() {
   const size = o => { try { return JSON.stringify(o).length; } catch (_) { return 0; } }, parts = [['قايمة التجهيز', S.rowById.size, size([...S.kit.values()].map(bare))], ['أوامر MLS', S.jobs.size, size([...S.jobs.values()])], ['المسحات', S.scans.length, size(S.scans)], ['التروليات', S.trolleys.size, size([...S.trolleys.values()])], ['داتابيز التروليات', S.reg.size, size([...S.reg.values()])], ['داتابيز البلان', S.plans.size, size([...S.plans.values()])], ['اللي اتعلمه', S.maps.size, size([...S.maps.values()])]];
@@ -1602,7 +1603,7 @@ const ACT = {
   async layDef() { if (await ask(h`<h2>ترجّع التوزيع الافتراضي؟</h2><p>التوزيع اللي عندك هيتمسح.</p>`, 'رجّعه', 'رجوع', true)) await importWith('layout', () => saveLayout(DEFAULT_LAYOUT, true)); },
   async scopeSave() { await setMeta('scope', { usual: $('#sU').value, out: $('#sO').value, words: $('#sW').value }); reindex(); tell(); render(); toast(h`النطاق اتحفظ.`); },
   async wipe() {
-    if (!await ask(h`<h2>تمسح كل بيانات المسح؟</h2><p>هيتمسح: ${L(n0(S.scans.length))} مسحة وكل التروليات المفتوحة وسجل التسليم والمواعيد. القوايم والقواعد المحفوظة هتفضل. كشف التكرار مش هيعرف التيكتات القديمة.</p><p><b>صدّر السجل الأول، مفيش رجوع.</b></p>`, 'امسح نهائي', 'رجوع', true)) return;
+    if (!await ask(h`<h2>تمسح كل بيانات المسح؟</h2><p>هيتمسح: ${L(n0(S.scans.length))} مسحة وكل التروليات المفتوحة وسجل التسليم والمواعيد. القوايم والقواعد المحفوظة هتفضل. كشف التكرار مش هيعرف التيكتات القديمة.</p>${linked() && h`<p><b>ده هيمسحها من كل الأجهزة المتوصلة، مش الجهاز ده بس.</b></p>`}<p><b>صدّر السجل الأول، مفيش رجوع.</b></p>`, 'امسح نهائي', 'رجوع', true)) return;
     await tx(['scans', 'trolleys', 'meta', 'deliv'], x => { x.objectStore('deliv').clear(); x.objectStore('meta').delete('due'); x.objectStore('scans').clear(); x.objectStore('trolleys').clear(); x.objectStore('meta').delete('cur'); }); S.scans = []; S.trolleys.clear(); S.deliv.clear(); delete S.meta.cur; delete S.meta.due; recount(); tell(); render(); toast(h`بيانات المسح اتمسحت.`);
   },
 };
@@ -1791,7 +1792,7 @@ VIEWS.map = () => {
   ${D.pjs.length ? h`<h2>البروجكتات</h2><div class="pjc">${D.pjs.map(x => h`<div class="card"><div class="hd"><span>${x.k === '-' ? 'من غير بروجكت' : L(x.k)}</span><span>${L(x.pct + '%')}</span></div>${two(x.pct, x.del)}<p class="note">اتملى ${L(x.pct + '%')} · اتسلّم ${L(x.del + '%')} · فاضل ${L((100 - x.del) + '%')}${x.cut && h`<br>القص: ${frac(x.cut[1], x.cut[0])} (${L(Math.floor(100 * x.cut[1] / x.cut[0]) + '%')})`}</p>${(V.pjo === x.k ? x.ders : x.ders.slice(0, 6)).map(d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.done && h`<span class="tag g">اتسلّم</span>`}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}</button>`)}${x.ders.length > 6 && h`<button type="button" class="wide" style="margin-top:8px" data-act="mPj" data-id="${x.k}">${V.pjo === x.k ? 'اعرض أقل' : h`اعرض الكل (${L(x.ders.length)})`}</button>`}</div>`)}</div>` : h`<div class="info">لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.</div>`}
   ${D.todo.length > 0 && h`<div class="card" id="todo"><h2>الأكواد الناقصة: ${L(D.todo.length)}</h2><p class="note">الترتيب: المتأخر، بعده اللي ميعاده الشيفت ده، بعده الأقرب إنه يخلص.</p>${D.todo.slice(0, n).map(todoRow)}${D.todo.length > n && h`<button type="button" class="wide" style="margin-top:8px" data-act="mAll">اعرض الكل (${L(D.todo.length)})</button>`}<button type="button" class="wide pri" style="margin-top:8px" data-act="todoX">صدّر الأكواد الناقصة ${L('CSV')}</button></div>`}
   <details class="card"><summary>الملف والشيفتات</summary><p>ملف اللاي أوت ${L('XLSX / CSV')}</p><label class="btn wide file" for="fl2">اختار ملف اللاي أوت</label><input type="file" class="vh" id="fl2" data-file="layout" accept=".xlsx,.csv,.tsv,.txt"><label for="shf">بداية كل شيفت</label><input id="shf" class="ltr" value="${S.meta.shift || '07:00, 15:00, 23:00'}"><button type="button" class="wide" style="margin-top:8px" data-act="shiftSave">احفظ الشيفتات</button></details>
-  <p class="note">النسبة بعدد الليدات لو كل الأكواد ليها قايمة تجهيز، وإلا كل كود بيتحسب زي التاني. البيانات على الجهاز ده بس.</p>`;
+  <p class="note">النسبة بعدد الليدات لو كل الأكواد ليها قايمة تجهيز، وإلا كل كود بيتحسب زي التاني.</p><p class="note">${whereNote()}</p>`;
 };
 
 /* ----- Trolley and code panels ----- */
@@ -1904,7 +1905,7 @@ Object.assign(ACT, {
 /* ===== 9f. Users. Kept on this device; this keeps honest people in their own role, it is not server security ===== */
 // Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work.
 const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
-const NEED = { dirPick: 2, dirOff: 2, users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, trAdd: 2, szSave: 2, gapFix: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
+const NEED = { dirPick: 2, dirOff: 2, netGo: 2, netCopy: 2, netOff: 2, users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, trAdd: 2, szSave: 2, gapFix: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
 const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
 const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
 let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
@@ -1939,7 +1940,7 @@ function loginScreen() {
   ${must ? h`<p>أهلاً ${L(must.name || must.u)}. دي أول مرة تدخل، فاختار باسورد جديد ليك انت بس.</p>${pwIn('lp', 'الباسورد الجديد', 'new-password')}${pwIn('lq', 'الباسورد تاني', 'new-password')}`
     : h`${inU('lu', 'اليوزر نيم', V.lu || '')}${pwIn('lp', 'الباسورد')}`}
   <button class="big pri wide" style="margin-top:14px">${must ? 'احفظ وادخل' : 'ادخل'}</button>${must && h`<button type="button" class="big wide" style="margin-top:10px" data-act="lSwap">رجوع لتسجيل الدخول</button>`}
-  <p class="note" style="margin-top:12px">الحسابات محفوظة على الجهاز ده بس.</p></form>`);
+  <p class="note" style="margin-top:12px">${linked() ? 'الحسابات مشتركة بين كل الأجهزة المتوصلة.' : 'الحسابات محفوظة على الجهاز ده بس.'}</p></form>`);
 }
 const INVITE = ['010e381d20d7d6977d28c712b87653e147da9a8cd07c26c40719cfffb6cf44ff'];
 // Devices where the prepared account was already created with the first role get the right one, once.
@@ -1963,11 +1964,11 @@ VIEWS.me = () => { const x = me(); return h`<h1>حسابي</h1><div class="card"
 const roleSel = (id, r) => h`<label for="${id}">الوظيفة</label><select id="${id}">${Object.keys(ROLES).filter(k => k !== 'dev' || isDev()).map(k => h`<option value="${k}" ${k === r ? 'selected' : ''}>${ROLES[k][0]}</option>`)}</select>`;
 VIEWS.users = () => {
   const e = V.uSel && S.users.get(V.uSel), l = [...S.users.values()].sort((a, b) => (b.role === 'dev') - (a.role === 'dev') || ulv(b) - ulv(a) || a.u.localeCompare(b.u));
-  return h`<h1>المستخدمين</h1><p class="note">الحسابات محفوظة على الجهاز ده بس. لازم تتعمل على كل جهاز. الدخول بينظّم الشغل، مش حماية قوية للبيانات.</p>
+  return h`<h1>المستخدمين</h1><p class="note">${linked() ? 'الحسابات مشتركة بين كل الأجهزة المتوصلة.' : 'الحسابات محفوظة على الجهاز ده بس. لازم تتعمل على كل جهاز.'} الدخول بينظّم الشغل، مش حماية قوية للبيانات.</p>
   <div class="card"><h2>مستخدم جديد</h2><div class="row"><div><label for="nu">اليوزر نيم</label><input id="nu" class="ltr" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div><label for="nn">الاسم</label><input id="nn" autocomplete="off"></div></div>${roleSel('nr', 'lsop')}<label for="np">باسورد أول مرة</label><input id="np" class="ltr" autocomplete="off" value="123"><p class="note">أول ما يدخل، التطبيق هيطلب منه يعمل باسورد خاص بيه.</p><button type="button" class="wide pri big" data-act="uAdd">ضيف المستخدم</button></div>
   ${e && h`<div class="card" id="uE" style="border-color:var(--teal)"><h2>${L(e.u)}</h2><label for="en">الاسم</label><input id="en" autocomplete="off" value="${e.name}">${roleSel('er', e.role)}${isDev() && e.role !== 'dev' && h`<label for="ea">الصلاحية</label><select id="ea"><option value="">حسب الوظيفة</option><option value="1" ${e.all ? 'selected' : ''}>كل حاجة</option></select>`}<label for="eo">الحالة</label><select id="eo"><option value="">شغال</option><option value="1" ${e.off ? 'selected' : ''}>موقوف</option></select><div class="row" style="margin-top:12px"><button type="button" class="pri" data-act="uSave">احفظ</button><button type="button" data-act="uReset">صفّر الباسورد</button><button type="button" class="dan" data-act="uDel">امسح الحساب</button></div></div>`}
   <details class="card"><summary>صلاحيات الوظايف</summary><p class="note">كل مستوى فيه اللي قبله.</p>${Object.keys(ROLES).filter(r => r !== 'dev').map(r => h`<label for="lv-${r}">${ROLES[r][0]}</label><select id="lv-${r}">${LV.map((x, i) => h`<option value="${i}" ${lvl(r) === i ? 'selected' : ''}>${x}</option>`)}</select>`)}<button type="button" class="wide pri" style="margin-top:12px" data-act="lvSave">احفظ الصلاحيات</button></details>
-  ${isDev() && h`<div class="card"><h2>البرنامج كله</h2><p class="note">الديفلوبر بس اللي يقدر يقفله ويشغّله. ده على الجهاز ده بس.</p><button type="button" class="wide big ${S.meta.shut ? 'pri' : 'dan'}" data-act="shut">${S.meta.shut ? 'شغّل البرنامج' : 'اقفل البرنامج'}</button></div>`}<h2>كل المستخدمين: ${L(l.length)}</h2><div class="list">${l.map(x => h`<button type="button" class="rg dv" data-act="uSel" data-id="${x.u}" aria-pressed="${String(V.uSel === x.u)}"><b>${L(x.u)}</b><span>${x.name && h`${L(x.name)} · `}${ROLES[x.role][0]}${x.all && h` · كل الصلاحيات`}</span><span class="tag ${x.off ? 'r' : x.must ? 'a' : 'g'}">${x.off ? 'موقوف' : x.must ? 'لسه ما دخلش' : 'شغال'}</span></button>`)}</div>`;
+  ${isDev() && h`<div class="card"><h2>البرنامج كله</h2><p class="note">الديفلوبر بس اللي يقدر يقفله ويشغّله. ${linked() ? 'ده على كل الأجهزة المتوصلة.' : 'ده على الجهاز ده بس.'}</p><button type="button" class="wide big ${S.meta.shut ? 'pri' : 'dan'}" data-act="shut">${S.meta.shut ? 'شغّل البرنامج' : 'اقفل البرنامج'}</button></div>`}<h2>كل المستخدمين: ${L(l.length)}</h2><div class="list">${l.map(x => h`<button type="button" class="rg dv" data-act="uSel" data-id="${x.u}" aria-pressed="${String(V.uSel === x.u)}"><b>${L(x.u)}</b><span>${x.name && h`${L(x.name)} · `}${ROLES[x.role][0]}${x.all && h` · كل الصلاحيات`}</span><span class="tag ${x.off ? 'r' : x.must ? 'a' : 'g'}">${x.off ? 'موقوف' : x.must ? 'لسه ما دخلش' : 'شغال'}</span></button>`)}</div>`;
 };
 // Someone must always be able to manage the others.
 const lastBoss = u => ![...S.users.values()].some(x => x.u !== u && !x.off && !x.must && ulv(x) === 3);
@@ -2271,12 +2272,20 @@ document.addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.open && !dlg.open) { hidePick(); if (V.big) ACT.big(); } });
 Object.assign(ACT, { big() { V.big = !V.big; V.lv = ''; V.lz = 0; redraw(); }, mStep(d) { const l = layOf().items.filter(i => i.t === 't').map(i => i.no), i = l.indexOf(V.sh.no); if (l.length) ACT.mOpen(l[(i + (+d) + l.length) % l.length]); } });
 
-const syReady = false;   // the shared-folder card stays hidden until it is tested
 
-/* ===== 11. Shared folder: every computer that picks the same folder works on the same data ===== */
+/* ===== 11. Shared data: an online database, or a folder. Every device linked to the same one works on the same data ===== */
 // Each device appends its own changes to its own files, so two computers never write the same file.
 // The newest change to a record wins; a change is {t: stamp, s: store, o: p(ut) d(elete) c(lear), k: key, v: record}.
-const LOCAL = new Set(['cur', 'dir', 'dev', 'regDef', 'joined']), LITE = { trolleys: 'trolleys', reg: 'reg', deliv: 'deliv', users: 'users', maps: 'maps', formats: 'formats', plans: 'plans' };
+const LOCAL = new Set(['cur', 'dir', 'net', 'dev', 'regDef', 'joined']), LITE = { trolleys: 'trolleys', reg: 'reg', deliv: 'deliv', users: 'users', maps: 'maps', formats: 'formats', plans: 'plans' };
+// The online database only answers to its private link code. The key below is public by design and opens nothing alone.
+const NET = { url: 'https://nepirnugkuwgtswptywv.supabase.co/rest/v1/rpc/', key: 'sb_publishable_I-NiiOOYtVIMt_F2_Ad-FA_lHnWKuwi' };
+const isNet = () => !!S.meta.net, linked = () => !!(S.meta.net || S.meta.dir);
+async function rpc(fn, args) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 25000); let r, j;
+  try { r = await fetch(NET.url + fn, { method: 'POST', signal: c.signal, cache: 'no-store', headers: { apikey: NET.key, 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ p_code: S.meta.net }, args)) }); j = await r.text(); j = j ? JSON.parse(j) : null; }
+  catch (e) { throw new Fail(h`مفيش اتصال بالإنترنت أو السيرفر مش بيرد.`); } finally { clearTimeout(t); }
+  if (!r.ok) throw new Fail(j && j.message === 'bad_code' ? h`لينك الداتابيز مش صح أو اتقفل.` : j && j.message === 'full' ? h`الداتابيز الأونلاين اتملت.` : h`السيرفر رجّع خطأ ${L(r.status)}.`); return j;
+}
 const canDir = () => 'showDirectoryPicker' in window, dirOk = { mode: 'readwrite' }, pause = n => new Promise(r => setTimeout(r, n));
 const newFile = () => 'ls_' + S.meta.dev + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jsonl';
 const raw = (stores, fn) => tx(stores, fn, 'readwrite', true, true);
@@ -2286,37 +2295,48 @@ const note = (l, ver, clr) => { l.o === 'c' ? clr.set(l.s, l.t) : ver.set(kk(l),
 const slim = l => ({ t: l.t });
 const lines = txt => txt.split('\n').filter(Boolean).map(x => JSON.parse(x)).filter(l => STORES[l.s] && l.s !== 'out' && !(l.s === 'meta' && LOCAL.has(l.k)));
 async function dirList() { const l = []; for await (const [n, x] of S.meta.dir.entries()) if (x.kind === 'file' && /^ls_\w+\.jsonl$/.test(n)) l.push([n, x]); return l; }
+// Files that are new since the last look (all of them when full). after() marks them as read.
+async function pull(full) {
+  const got = []; if (isNet()) { let r = full ? 0 : SY.rev; for (;;) { const p = await rpc('ls_pull', { p_since: r }); p.rows.forEach(x => got.push({ n: x.n, ls: lines(x.b) })); r = p.rev; if (!p.more) break; } return { got, after() { SY.rev = r; } }; }
+  const seen = new Map();
+  for (const [n, x] of await dirList()) { if (!full && n === SY.name) continue; try { const f = await x.getFile(), id = f.size + '|' + f.lastModified; if (!full && SY.seen.get(n) === id) continue; got.push({ n, ls: lines(await f.text()) }); seen.set(n, id); } catch (e) { if (full || !(e instanceof SyntaxError || e.name === 'NotFoundError' || e.name === 'NotReadableError')) throw e; } }
+  return { got, after() { if (full) SY.seen = seen; else seen.forEach((v, k) => SY.seen.set(k, v)); } };
+}
 async function readAll() {
   for (let a = 0; ; a++) try {
-    const r = { ver: new Map(), clr: new Map(), seen: new Map(), own: [], ownN: 0, files: 0 };
-    for (const [n, x] of await dirList()) { const f = await x.getFile(), ls = lines(await f.text()); r.files++; r.seen.set(n, f.size + '|' + f.lastModified); if (n.startsWith('ls_' + S.meta.dev + '_')) { r.own.push(n); r.ownN += ls.length; } ls.forEach(l => { if (newer(l, r.ver, r.clr)) note(l, r.ver, r.clr); }); }
+    const r = { ver: new Map(), clr: new Map(), own: [], files: 0 }, p = await pull(true); r.after = p.after;
+    for (const { n, ls } of p.got) { r.files++; if (n.startsWith('ls_' + S.meta.dev + '_')) r.own.push(n); ls.forEach(l => { if (newer(l, r.ver, r.clr)) note(l, r.ver, r.clr); }); }
     return r;
   } catch (e) { if (a > 3 || !(e.name === 'NotFoundError' || e instanceof SyntaxError || e.name === 'NotReadableError')) throw e; await pause(400); }   // a file was being replaced: read again
 }
-async function writeFile(name, text) { const w = await (await S.meta.dir.getFileHandle(name, { create: true })).createWritable(); try { await w.write(text); await w.close(); } catch (e) { try { await w.abort(); } catch (_) {} throw e; } }
+async function writeFile(name, text) { if (isNet()) return rpc('ls_put', { p_name: name, p_body: text }); const w = await (await S.meta.dir.getFileHandle(name, { create: true })).createWritable(); try { await w.write(text); await w.close(); } catch (e) { try { await w.abort(); } catch (_) {} throw e; } }
+async function dropFiles(l) { if (isNet()) return rpc('ls_del', { p_names: l }); for (const n of l) await S.meta.dir.removeEntry(n).catch(() => {}); }
 // Rebuild this device from the folder plus its own changes that have not been sent yet.
 async function syStart() {
-  const r = await readAll(); if (!r.files && S.meta.joined) throw new Fail(h`الفولدر فاضي أو اتمسح. بياناتك لسه على الجهاز ده.`);
+  const r = await readAll(); if (!r.files && S.meta.joined) throw new Fail(isNet() ? h`الداتابيز الأونلاين فاضية أو اتمسحت. بياناتك لسه على الجهاز ده.` : h`الفولدر فاضي أو اتمسح. بياناتك لسه على الجهاز ده.`);
   const names = Object.keys(STORES);
   await raw(names, t => { const q = t.objectStore('out').getAll(); q.onsuccess = () => {
     q.result.forEach(o => o.l.forEach(l => { if (newer(l, r.ver, r.clr)) note(l, r.ver, r.clr); }));
     names.forEach(n => { if (n !== 'out') t.objectStore(n).clear(); }); LOCAL.forEach(k => { if (S.meta[k] !== undefined && !(k === 'dir' && SY.nosave)) t.objectStore('meta').put({ k, v: S.meta[k] }); });
     r.ver.forEach(l => { if (l.o === 'p' && l.t > (r.clr.get(l.s) || '')) t.objectStore(l.s).put(l.v); });
   }; });
-  const keep = r.own.length > 6 ? [...r.ver.values()].filter(l => l.t.endsWith('_' + S.meta.dev) && l.t > (r.clr.get(l.s) || '')) : null;
-  const dir = S.meta.dir; SY.ver = new Map([...r.ver].map(([k, l]) => [k, slim(l)])); SY.clr = r.clr; SY.seen = r.seen; SY.name = newFile(); SY.text = ''; await loadAll(); S.meta.dir = dir; SY.st = 'ok'; SY.err = ''; SY.at = Date.now();
+  const keep = r.own.length > (isNet() ? 60 : 6) ? [...r.ver.values()].filter(l => l.t.endsWith('_' + S.meta.dev) && l.t > (r.clr.get(l.s) || '')) : null;
+  const dir = S.meta.dir, net = S.meta.net; SY.ver = new Map([...r.ver].map(([k, l]) => [k, slim(l)])); SY.clr = r.clr; r.after(); SY.name = newFile(); SY.text = ''; await loadAll(); if (dir) S.meta.dir = dir; if (net) S.meta.net = net; SY.st = 'ok'; SY.err = ''; SY.at = Date.now();
   await flush();
   // Tidy this device's own files: write what still counts first, then remove the old ones.
-  if (keep && SY.st === 'ok') { const c = [...r.clr].filter(([, t]) => t.endsWith('_' + S.meta.dev)).map(([s, t]) => ({ t, s, o: 'c' })); await writeFile(newFile(), [...c, ...keep].map(l => JSON.stringify(l)).join('\n') + '\n'); for (const n of r.own) await dir.removeEntry(n).catch(() => {}); }
+  if (keep && SY.st === 'ok') { const c = [...r.clr].filter(([, t]) => t.endsWith('_' + S.meta.dev)).map(([s, t]) => ({ t, s, o: 'c' })); let t = ''; for (const l of [...c, ...keep]) { t += JSON.stringify(l) + '\n'; if (t.length > 6e5) { await writeFile(newFile(), t); t = ''; } } if (t) await writeFile(newFile(), t); await dropFiles(r.own); }
 }
 const syFail = e => { console.error(e); SY.st = 'err'; SY.err = e instanceof Fail ? e.html : (e && e.name) || 'error'; syDraw(); };
 async function flush() {
   if (SY.st !== 'ok' || SY.fl) return; SY.fl = true;
   try {
-    for (const o of await all('out')) {
-      o.l.forEach(l => { if (newer(l, SY.ver, SY.clr)) note(l.o === 'c' ? l : Object.assign(slim(l), { s: l.s, k: l.k, o: l.o }), SY.ver, SY.clr); });
-      const text = SY.text + o.l.map(l => JSON.stringify(l)).join('\n') + '\n'; await writeFile(SY.name, text); SY.text = text; await raw(['out'], t => { t.objectStore('out').delete(o.i); });
-      if (text.length > 3e5) { SY.name = newFile(); SY.text = ''; }
+    const q = await all('out');
+    // Entries go out together, up to about half a megabyte a file. Online, every batch is its own small file, so others fetch only what is new.
+    while (q.length) {
+      const ids = [], l0 = []; let size = SY.text.length, add = ''; do { const o = q.shift(), x = o.l.map(l => JSON.stringify(l)).join('\n') + '\n'; ids.push(o.i); l0.push(...o.l); add += x; size += x.length; } while (q.length && size < 5e5);
+      l0.forEach(l => { if (newer(l, SY.ver, SY.clr)) note(l.o === 'c' ? l : Object.assign(slim(l), { s: l.s, k: l.k, o: l.o }), SY.ver, SY.clr); });
+      const text = SY.text + add; await writeFile(SY.name, text); SY.text = text; await raw(['out'], t => { ids.forEach(i => t.objectStore('out').delete(i)); });
+      if (isNet() || text.length > 3e5) { SY.name = newFile(); SY.text = ''; }
     }
     SY.at = Date.now();
   } catch (e) { syFail(e); } finally { SY.fl = false; }
@@ -2325,9 +2345,9 @@ let flT; const syPush = () => { clearTimeout(flT); flT = setTimeout(flush, 300);
 async function syPoll() {
   if (!['ok', 'err'].includes(SY.st) || SY.po) return; SY.po = true;
   try {
-    if (SY.st === 'err') { if (!SY.name) return await syStart().then(() => { syDraw(); render(); }); await dirList(); SY.st = 'ok'; SY.err = ''; }
-    const got = []; for (const [n, x] of await dirList()) { if (n === SY.name) continue; try { const f = await x.getFile(), id = f.size + '|' + f.lastModified; if (SY.seen.get(n) === id) continue; lines(await f.text()).forEach(l => got.push(l)); SY.seen.set(n, id); } catch (e) { if (!(e instanceof SyntaxError || e.name === 'NotFoundError' || e.name === 'NotReadableError')) throw e; } }
-    if (got.length) { queue = queue.then(() => syApply(got)).catch(syFail); await queue; }
+    if (SY.st === 'err') { if (!SY.name) return await syStart().then(() => { syDraw(); render(); }); if (!isNet()) await dirList(); }
+    const p = await pull(false), got = p.got.flatMap(x => x.ls); if (SY.st === 'err') { SY.st = 'ok'; SY.err = ''; }
+    if (got.length) { let bad = null; queue = queue.then(() => syApply(got)).catch(e => { bad = e; }); await queue; if (bad) throw bad; } p.after();
     if (SY.st === 'ok') { await flush(); if (SY.st === 'ok') SY.at = Date.now(); }
   } catch (e) { syFail(e); } finally { SY.po = false; }
   syDraw(); if (SY.dirty) syShow();
@@ -2341,7 +2361,7 @@ async function syApply(got) {
   if (names.every(n => LITE[n] || n === 'scans')) {
     win.forEach(l => { if (l.s === 'scans') { const i = S.scans.findIndex(x => x.id === l.k); if (i >= 0) l.o === 'p' ? S.scans[i] = l.v : S.scans.splice(i, 1); else if (l.o === 'p') S.scans.push(l.v); } else l.o === 'p' ? S[l.s].set(l.k, l.v) : S[l.s].delete(l.k); });
     if (names.includes('scans')) { S.scans.sort((a, b) => a.id - b.id); recount(); }
-  } else { const d = S.meta.dir; await loadAll(); S.meta.dir = d; }
+  } else { const d = S.meta.dir, n = S.meta.net; await loadAll(); if (d) S.meta.dir = d; if (n) S.meta.net = n; }
   SY.dirty = true;
 }
 // Never redraw under someone who is typing, editing the layout or reading a window.
@@ -2350,33 +2370,61 @@ function syShow() {
   if (!me() && $('#lu') && ($('#lu').value || $('#lp').value)) return; SY.dirty = false; render();
 }
 function syDraw() {
-  const b = $('#sy'); b.hidden = !['ask', 'err'].includes(SY.st); if (!b.hidden) put(b, SY.st === 'ask' ? h`<span>الفولدر المشترك محتاج إذن. شغلك بيتحفظ على الجهاز لحد ما توصّله.</span><button type="button" data-act="dirGo">وصّل الفولدر</button>` : h`<span>الفولدر المشترك مش متاح. شغلك محفوظ على الجهاز وهيتبعت أول ما يرجع. ${typeof SY.err === 'string' ? L(SY.err) : SY.err}</span><button type="button" data-act="dirGo">جرّب تاني</button>`);
-  const c = $('#syc'); if (c) put(c, syState());
+  const b = $('#sy'); b.hidden = !['ask', 'err'].includes(SY.st); if (!b.hidden) put(b, SY.st === 'ask' ? h`<span>الفولدر المشترك محتاج إذن. شغلك بيتحفظ على الجهاز لحد ما توصّله.</span><button type="button" data-act="dirGo">وصّل الفولدر</button>` : h`<span>${isNet() ? 'الداتابيز الأونلاين مش متاحة.' : 'الفولدر المشترك مش متاح.'} شغلك محفوظ على الجهاز وهيتبعت أول ما يرجع. ${typeof SY.err === 'string' ? L(SY.err) : SY.err}</span><button type="button" data-act="dirGo">جرّب تاني</button>`);
+  const c = $('#syc'); if (c) put(c, syState()); const n = $('#syn'); if (n) put(n, netState());
 }
-const syState = () => SY.st === 'off' ? h`<p>البيانات على الجهاز ده بس.</p>` : h`<dl class="kv"><dt>الفولدر</dt><dd>${L(S.meta.dir ? S.meta.dir.name : '-')}</dd><dt>الحالة</dt><dd>${SY.st === 'ok' ? 'متوصل' : SY.st === 'ask' ? 'محتاج إذن' : 'مش متاح'}</dd>${SY.at > 0 && h`<dt>آخر تحديث</dt><dd>${L(new Date(SY.at).toTimeString().slice(0, 8))}</dd>`}</dl>`;
-const syCard = () => h`<div class="card"><h2>٦. الفولدر المشترك</h2><p class="note">اختار فولدر على الجهاز أو على سيرفر المصنع. كل كمبيوتر يختار نفس الفولدر بيشتغل على نفس البيانات والمستخدمين.</p><div id="syc">${syState()}</div>
-  ${canDir() ? h`<button type="button" class="wide pri" data-act="dirPick">${SY.st === 'off' ? 'اختار الفولدر' : 'غيّر الفولدر'}</button>${SY.st !== 'off' && h`<button type="button" class="wide" style="margin-top:8px" data-act="dirOff">افصل الفولدر</button>`}<p class="note">أي حد يقدر يفتح الفولدر ده يقدر يقرا البيانات. خلّي صلاحياته من الـ IT للي محتاجينه بس.</p>` : h`<div class="warn">المتصفح ده مش بيسمح للموقع يفتح فولدر. افتحه من Chrome أو Edge على الكمبيوتر، ومن لينك HTTPS.</div>`}</div>`;
-async function syBoot() { if (!S.meta.dir) return; SY.on = true; try { if (await S.meta.dir.queryPermission(dirOk) !== 'granted') { SY.st = 'ask'; return syDraw(); } await syStart(); render(); } catch (e) { syFail(e); } syDraw(); }
+const stRow = () => h`<dt>الحالة</dt><dd>${SY.st === 'ok' ? 'متوصل' : SY.st === 'ask' ? 'محتاج إذن' : 'مش متاح'}</dd>${SY.at > 0 && h`<dt>آخر تحديث</dt><dd>${L(new Date(SY.at).toTimeString().slice(0, 8))}</dd>`}`;
+const netState = () => !isNet() ? h`<p>مش متوصلة على الجهاز ده.</p>` : h`<dl class="kv">${stRow()}</dl>`;
+const whereNote = () => isNet() ? 'البيانات مشتركة على الداتابيز الأونلاين.' : S.meta.dir ? 'البيانات مشتركة على الفولدر.' : 'البيانات على الجهاز ده بس.';
+const joinUrl = () => location.origin + location.pathname + '#/join/' + S.meta.net;
+const netCard = () => h`<div class="card" id="netC"><h2>٦. الداتابيز الأونلاين</h2><p class="note">كل موبايل أو كمبيوتر يفتح اللينك السري بيشتغل على نفس البيانات والمستخدمين، من أي مكان فيه إنترنت.</p><div id="syn">${netState()}</div>
+  ${isNet() ? h`<button type="button" class="wide pri" data-act="netCopy">انسخ اللينك السري</button><button type="button" class="wide" style="margin-top:8px" data-act="netOff">افصل الجهاز ده</button><p class="note">اللي معاه اللينك السري يقدر يوصل للبيانات. ابعته للي محتاجينه بس.</p>` : h`<label for="nlk">اللينك السري</label><input id="nlk" class="ltr" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="wide pri" style="margin-top:8px" data-act="netGo">وصّل الداتابيز</button>`}</div>`;
+const syState = () => !S.meta.dir ? h`<p>مفيش فولدر متوصل.</p>` : h`<dl class="kv"><dt>الفولدر</dt><dd>${L(S.meta.dir ? S.meta.dir.name : '-')}</dd>${stRow()}</dl>`;
+const syCard = () => h`${netCard()}<div class="card"><h2>٧. الفولدر المشترك</h2><p class="note">اختار فولدر على الجهاز أو على سيرفر المصنع. كل كمبيوتر يختار نفس الفولدر بيشتغل على نفس البيانات والمستخدمين.</p><div id="syc">${syState()}</div>
+  ${isNet() ? h`<div class="info">الجهاز ده متوصل بالداتابيز الأونلاين. علشان تستخدم فولدر، افصلها الأول.</div>` : canDir() ? h`<button type="button" class="wide pri" data-act="dirPick">${!S.meta.dir ? 'اختار الفولدر' : 'غيّر الفولدر'}</button>${S.meta.dir && h`<button type="button" class="wide" style="margin-top:8px" data-act="dirOff">افصل الفولدر</button>`}<p class="note">أي حد يقدر يفتح الفولدر ده يقدر يقرا البيانات. خلّي صلاحياته من الـ IT للي محتاجينه بس.</p>` : h`<div class="warn">المتصفح ده مش بيسمح للموقع يفتح فولدر. افتحه من Chrome أو Edge على الكمبيوتر، ومن لينك HTTPS.</div>`}</div>`;
+// Link this device: take what is already there, or send this device's data when there is nothing yet.
+async function seedOrTake(full) {
+  const names = Object.keys(STORES).filter(n => n !== 'out');
+  if (full) await raw(['out'], t => { t.objectStore('out').clear(); });
+  else { const data = await Promise.all(names.map(all)), ls = []; names.forEach((s, i) => data[i].forEach(v => { const k = v[STORES[s].keyPath]; if (!(s === 'meta' && LOCAL.has(k))) ls.push({ t: stamp(), s, o: 'p', k, v }); })); await raw(['out'], t => { const o = t.objectStore('out'); o.clear(); for (let i = 0; i < ls.length; i += 400) o.add({ l: ls.slice(i, i + 400) }); }); }
+  await syStart(); if (SY.st === 'ok') { S.meta.joined = 1; await raw(['meta'], t => { t.objectStore('meta').put({ k: 'joined', v: 1 }); }); } if (full) { setWho(''); V.must = ''; V.lu = ''; } render(); syDraw();
+}
+const needDev = async () => { if (!S.meta.dev) { S.meta.dev = hex(crypto.getRandomValues(new Uint8Array(5))); await raw(['meta'], t => { t.objectStore('meta').put({ k: 'dev', v: S.meta.dev }); }); } };
+async function netJoin(code) {
+  if (S.meta.net === code) { V.join = ''; toast(h`الجهاز ده متوصل بالداتابيز دي أصلاً.`); return; } if (S.meta.dir) { V.join = ''; toast(h`افصل الفولدر المشترك الأول.`); return; }
+  await needDev(); const was = S.meta.net; let r; S.meta.net = code; try { r = await readAll(); } catch (e) { was ? S.meta.net = was : delete S.meta.net; V.join = ''; await ask(h`<h2>مقدرناش نوصّل الداتابيز</h2><p>${e instanceof Fail ? e.html : L(e.name)}</p>`, 'تمام', ''); return; }
+  const back = () => { was ? S.meta.net = was : delete S.meta.net; }, full = r.ver.size > 0, mine = S.users.size > 0 || S.scans.length > 0 || S.trolleys.size > 0 || S.rowById.size > 0;
+  if (!full && !isDev()) { back(); V.join = code; await ask(h`<h2>الداتابيز لسه فاضية</h2><p>افتح اللينك ده الأول من الجهاز اللي عليه البيانات، وادخل بحساب الديفلوبر.</p>`, 'تمام', ''); return; }
+  V.join = ''; if ((!full || mine) && !await ask(full ? h`<h2>توصّل الجهاز ده بالداتابيز الأونلاين؟</h2><p>الجهاز ده هيشتغل على البيانات المشتركة، <b>والبيانات اللي على الجهاز ده دلوقتي هتتشال</b>. بعدها ادخل بيوزر من الداتابيز المشتركة.</p>` : h`<h2>ترفع بيانات الجهاز ده؟</h2><p>كل البيانات والمستخدمين اللي على الجهاز ده هيترفعوا أونلاين، ويبقوا الأساس لكل الأجهزة.</p>`, full ? 'وصّل' : 'ارفع', 'رجوع', full)) return back();
+  SY.on = true; SY.name = ''; delete S.meta.joined; await raw(['meta'], t => { t.objectStore('meta').put({ k: 'net', v: code }); t.objectStore('meta').delete('joined'); });
+  toast(h`بيتوصّل، استنى لحظة…`, 20000); try { await (queue = queue.then(() => seedOrTake(full))); if (SY.st === 'ok') toast(h`الداتابيز الأونلاين اتوصّلت.`); } catch (e) { queue = Promise.resolve(); syFail(e); }
+}
+// #/join/<code>: the code is taken out of the address at once. It is never sent anywhere except to the database.
+const linkOf = x => (/#\/join\/([\w-]{16,})/.exec(x) || /^\s*([\w-]{16,})\s*$/.exec(x) || [])[1] || '';
+function joinHash() { const c = linkOf(location.hash); if (!c) return false; history.replaceState(null, '', location.pathname + '#/home'); V.join = c; return true; }
+async function syBoot() { if (V.join) { const c = V.join; if (S.meta.net !== c) { setTimeout(() => netJoin(c).catch(syFail), 50); } else V.join = ''; } if (S.meta.net) { SY.on = true; try { await syStart(); render(); } catch (e) { syFail(e); } return syDraw(); }
+  if (!S.meta.dir) return; SY.on = true; try { if (await S.meta.dir.queryPermission(dirOk) !== 'granted') { SY.st = 'ask'; return syDraw(); } await syStart(); render(); } catch (e) { syFail(e); } syDraw(); }
 Object.assign(ACT, {
-  async dirGo() { try { if (await S.meta.dir.requestPermission(dirOk) !== 'granted') { SY.st = 'ask'; return syDraw(); } await (queue = queue.then(syStart)); render(); } catch (e) { queue = Promise.resolve(); syFail(e); } syDraw(); },
+  async netGo() { const c = linkOf($('#nlk').value); if (!c) { toast(h`اللينك السري مش مظبوط.`); return; } await netJoin(c); },
+  async netCopy() { const ok = await copyText(joinUrl()); if (!ok) ask(h`<h2>اللينك السري</h2><p style="overflow-wrap:anywhere">${L(joinUrl())}</p>`, 'تمام', ''); else toast(h`اللينك السري اتنسخ.`); },
+  async netOff() { if (!await ask(h`<h2>تفصل الجهاز ده؟</h2><p>البيانات هتفضل أونلاين ونسخة منها على الجهاز ده، بس مش هيتحدّثوا مع بعض.</p>`, 'افصل الجهاز ده', 'رجوع', true)) return; await flush(); await unlink(); },
+  async dirGo() { if (isNet()) { SY.st = 'err'; return syPoll(); } try { if (await S.meta.dir.requestPermission(dirOk) !== 'granted') { SY.st = 'ask'; return syDraw(); } await (queue = queue.then(syStart)); render(); } catch (e) { queue = Promise.resolve(); syFail(e); } syDraw(); },
   async dirPick() {
     let d; try { d = await showDirectoryPicker({ mode: 'readwrite', id: 'leadstore' }); } catch (e) { if (e.name !== 'AbortError') toast(h`المتصفح ما قدرش يفتح الفولدر: ${L(e.name)}`, 9000); return; }
-    const was = S.meta.dir; if (!S.meta.dev) { S.meta.dev = hex(crypto.getRandomValues(new Uint8Array(5))); await raw(['meta'], t => { t.objectStore('meta').put({ k: 'dev', v: S.meta.dev }); }); }
+    const was = S.meta.dir; await needDev();
     S.meta.dir = d; let r; try { r = await readAll(); } catch (e) { S.meta.dir = was; toast(h`مقدرناش نقرا الفولدر: ${L(e.name)}`, 9000); return; }
     const full = r.ver.size > 0, fine = await ask(full ? h`<h2>الفولدر ده فيه بيانات</h2><p>الجهاز ده هيشتغل على بيانات الفولدر، <b>والبيانات اللي على الجهاز ده دلوقتي هتتشال</b>. بعدها ادخل بيوزر من اللي في الفولدر.</p>` : h`<h2>الفولدر ده فاضي</h2><p>هننسخ فيه كل البيانات والمستخدمين اللي على الجهاز ده، ويبقى هو الأساس لكل الأجهزة.</p>`, full ? 'استخدم بيانات الفولدر' : 'ابدأ', 'رجوع', full);
     if (!fine) { S.meta.dir = was; if (!was) delete S.meta.dir; return; }
     SY.on = true; SY.nosave = false; delete S.meta.joined; SY.name = '';
     try { await raw(['meta'], t => { t.objectStore('meta').put({ k: 'dir', v: d }); }); } catch (_) { SY.nosave = true; }
     try {
-      const names = Object.keys(STORES).filter(n => n !== 'out');
-      if (full) await raw(['out'], t => { t.objectStore('out').clear(); });
-      else { const data = await Promise.all(names.map(all)), ls = []; names.forEach((s, i) => data[i].forEach(v => { const k = v[STORES[s].keyPath]; if (!(s === 'meta' && LOCAL.has(k))) ls.push({ t: stamp(), s, o: 'p', k, v }); })); await raw(['out'], t => { const o = t.objectStore('out'); o.clear(); for (let i = 0; i < ls.length; i += 400) o.add({ l: ls.slice(i, i + 400) }); }); }
-      await syStart(); S.meta.joined = 1; await raw(['meta'], t => { t.objectStore('meta').put({ k: 'joined', v: 1 }); });
-      if (full) { setWho(''); V.must = ''; V.lu = ''; } render(); syDraw(); toast(SY.nosave ? h`الفولدر اتوصّل، بس المتصفح مش هيفتكره المرة الجاية.` : h`الفولدر اتوصّل.`);
-    } catch (e) { syFail(e); }
+      await (queue = queue.then(() => seedOrTake(full))); toast(SY.nosave ? h`الفولدر اتوصّل، بس المتصفح مش هيفتكره المرة الجاية.` : h`الفولدر اتوصّل.`);
+    } catch (e) { queue = Promise.resolve(); syFail(e); }
   },
-  async dirOff() { if (!await ask(h`<h2>تفصل الفولدر؟</h2><p>البيانات هتفضل في الفولدر ونسخة منها على الجهاز ده، بس مش هيتحدّثوا مع بعض.</p>`, 'افصل الفولدر', 'رجوع', true)) return; await flush(); SY.on = false; SY.st = 'off'; delete S.meta.dir; delete S.meta.joined; await raw(['meta', 'out'], t => { t.objectStore('meta').delete('dir'); t.objectStore('meta').delete('joined'); t.objectStore('out').clear(); }); syDraw(); render(); }
+  async dirOff() { if (!await ask(h`<h2>تفصل الفولدر؟</h2><p>البيانات هتفضل في الفولدر ونسخة منها على الجهاز ده، بس مش هيتحدّثوا مع بعض.</p>`, 'افصل الفولدر', 'رجوع', true)) return; await flush(); await unlink(); }
 });
+async function unlink() { SY.on = false; SY.st = 'off'; SY.at = 0; ['dir', 'net', 'joined'].forEach(k => { delete S.meta[k]; }); await raw(['meta', 'out'], t => { ['dir', 'net', 'joined'].forEach(k => t.objectStore('meta').delete(k)); t.objectStore('out').clear(); }); syDraw(); render(); }
+setInterval(() => { if (V.join && isDev() && !dlg.open) { const c = V.join; V.join = ''; netJoin(c).catch(syFail); } }, 1000);
 setInterval(() => { if (!document.hidden) syPoll(); }, 4000);
 document.addEventListener('visibilitychange', () => { document.hidden ? flush() : syPoll(); });
 /* ===== 9g. English text, keyed by the Arabic source ===== */
@@ -3451,14 +3499,61 @@ const EN = {
 "هننسخ فيه كل البيانات والمستخدمين اللي على الجهاز ده، ويبقى هو الأساس لكل الأجهزة.":"All data and users on this device will be copied into it, and it becomes the source for every device.",
 "والبيانات اللي على الجهاز ده دلوقتي هتتشال":"and the data on this device now will be removed",
 "وصّل الفولدر":"Connect the folder",
-"٦. الفولدر المشترك":"6. Shared folder"
+"٦. الفولدر المشترك":"6. Shared folder",
+". بعدها ادخل بيوزر من الداتابيز المشتركة.":". Then sign in with a user from the shared database.",
+"ارفع":"Upload",
+"افتح اللينك ده الأول من الجهاز اللي عليه البيانات، وادخل بحساب الديفلوبر.":"Open this link first on the device that has the data, and sign in as the developer.",
+"افصل الجهاز ده":"Disconnect this device",
+"افصل الفولدر المشترك الأول.":"Disconnect the shared folder first.",
+"البيانات مشتركة على الداتابيز الأونلاين.":"Data is shared in the online database.",
+"البيانات مشتركة على الفولدر.":"Data is shared in the folder.",
+"البيانات هتفضل أونلاين ونسخة منها على الجهاز ده، بس مش هيتحدّثوا مع بعض.":"The data stays online and a copy stays on this device, but they will no longer update each other.",
+"الجهاز ده متوصل بالداتابيز الأونلاين. علشان تستخدم فولدر، افصلها الأول.":"This device is connected to the online database. To use a folder, disconnect it first.",
+"الجهاز ده متوصل بالداتابيز دي أصلاً.":"This device is already connected to this database.",
+"الجهاز ده هيشتغل على البيانات المشتركة،":"This device will work on the shared data,",
+"الحسابات محفوظة على الجهاز ده بس. لازم تتعمل على كل جهاز.":"Accounts are saved on this device only. They must be created on every device.",
+"الحسابات مشتركة بين كل الأجهزة المتوصلة.":"Accounts are shared by all connected devices.",
+"الداتابيز الأونلاين اتملت.":"The online database is full.",
+"الداتابيز الأونلاين اتوصّلت.":"Online database connected.",
+"الداتابيز الأونلاين فاضية أو اتمسحت. بياناتك لسه على الجهاز ده.":"The online database is empty or was cleared. Your data is still on this device.",
+"الداتابيز الأونلاين مش متاحة.":"The online database is not reachable.",
+"الداتابيز لسه فاضية":"The database is still empty",
+"الدخول بينظّم الشغل، مش حماية قوية للبيانات.":"Sign-in organises the work. It is not strong protection for the data.",
+"الديفلوبر بس اللي يقدر يقفله ويشغّله.":"Only the developer can close it and open it.",
+"السيرفر رجّع خطأ":"The server returned error",
+"الفولدر المشترك مش متاح.":"The shared folder is not reachable.",
+"اللي معاه اللينك السري يقدر يوصل للبيانات. ابعته للي محتاجينه بس.":"Whoever has the secret link can reach the data. Send it only to people who need it.",
+"اللينك السري":"Secret link",
+"اللينك السري اتنسخ.":"Secret link copied.",
+"اللينك السري مش مظبوط.":"The secret link is not valid.",
+"النسبة بعدد الليدات لو كل الأكواد ليها قايمة تجهيز، وإلا كل كود بيتحسب زي التاني.":"The percentage is by number of leads when every code has a kitting list; otherwise every code counts the same.",
+"انسخ اللينك السري":"Copy secret link",
+"بيتوصّل، استنى لحظة…":"Connecting, one moment…",
+"ترفع بيانات الجهاز ده؟":"Upload this device's data?",
+"تفصل الجهاز ده؟":"Disconnect this device?",
+"توصّل الجهاز ده بالداتابيز الأونلاين؟":"Connect this device to the online database?",
+"ده على الجهاز ده بس.":"This applies to this device only.",
+"ده على كل الأجهزة المتوصلة.":"This applies to all connected devices.",
+"ده هيمسحها من كل الأجهزة المتوصلة، مش الجهاز ده بس.":"This clears it from all connected devices, not only this one.",
+"شغلك محفوظ على الجهاز وهيتبعت أول ما يرجع.":"Your work is saved on this device and will be sent when it is back.",
+"كل البيانات والمستخدمين اللي على الجهاز ده هيترفعوا أونلاين، ويبقوا الأساس لكل الأجهزة.":"All data and users on this device will be uploaded and become the base for every device.",
+"كل موبايل أو كمبيوتر يفتح اللينك السري بيشتغل على نفس البيانات والمستخدمين، من أي مكان فيه إنترنت.":"Every phone or computer that opens the secret link works on the same data and users, anywhere with internet.",
+"لينك الداتابيز مش صح أو اتقفل.":"The database link is not right or was closed.",
+"مش متوصلة على الجهاز ده.":"Not connected on this device.",
+"مفيش اتصال بالإنترنت أو السيرفر مش بيرد.":"No internet connection, or the server is not answering.",
+"مفيش فولدر متوصل.":"No folder connected.",
+"مقدرناش نوصّل الداتابيز":"Could not connect the database",
+"وصّل":"Connect",
+"وصّل الداتابيز":"Connect the database",
+"٦. الداتابيز الأونلاين":"6. Online database",
+"٧. الفولدر المشترك":"7. Shared folder"
 };
 /* ===== 10. Start ===== */
 (async () => {
   try { await loadAll(); } catch (e) {
     console.error(e); put(main, h`<div class="err"><h2>التطبيق مش قادر يفتح التخزين</h2><p>المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.</p><p>${L(e.message || e.name)}</p></div>`); return;
   }
-  await fixInvite().catch(console.error); { const u = S.meta.lay && upLay(S.meta.lay); if (u) await putLay(u.items, u.gap).catch(console.error); } setLang(lang); readRoute(); render(); syBoot();
+  await fixInvite().catch(console.error); { const u = S.meta.lay && upLay(S.meta.lay); if (u) await putLay(u.items, u.gap).catch(console.error); } setLang(lang); joinHash(); readRoute(); render(); syBoot();
 })();
 </script>
 </body>
