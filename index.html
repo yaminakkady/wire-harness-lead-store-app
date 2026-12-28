@@ -1896,8 +1896,10 @@ const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel:
 const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
 const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
 let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
-const me = () => { const x = S.users.get(who); return x && !x.off && !x.must ? x : null; };
-const allowed = k => !NEED[k] || (me() && lvl(me().role) >= NEED[k]);
+const me = () => { const x = S.users.get(who); return x && !x.off && !x.must && (!S.meta.shut || x.role === 'dev') ? x : null; };
+// Full access can be given to one person without changing their role. The developer stays above everyone.
+const ulv = x => x.all ? 3 : lvl(x.role), isDev = () => { const x = me(); return !!x && x.role === 'dev'; };
+const allowed = k => !NEED[k] || (me() && ulv(me()) >= NEED[k]);
 const setWho = u => { who = u; try { u ? localStorage.setItem('user', u) : localStorage.removeItem('user'); } catch (_) {} };
 // SHA-256 in plain JS: the browser's own version is switched off on http:// addresses.
 const K256 = (() => { const k = [], q = (x, p) => { const r = Math.pow(x, 1 / p); return ((r - Math.floor(r)) * 4294967296) | 0; }; const h0 = []; for (let n = 2; k.length < 64; n++) { let pr = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { pr = false; break; } if (pr) { if (h0.length < 8) h0.push(q(n, 2)); k.push(q(n, 3)); } } return { k, h0 }; })();
@@ -1916,18 +1918,20 @@ const newPw = pw => { const salt = hex(crypto.getRandomValues(new Uint8Array(12)
 const userKey = v => latin(v).trim().toLowerCase().replace(/\s+/g, ' ');
 async function saveUser(x) { await tx(['users'], t => { t.objectStore('users').put(x); }); S.users.set(x.u, x); tell(); }
 const pwIn = (id, l, ac = 'current-password') => h`<label for="${id}">${l}</label><input id="${id}" class="ltr" type="password" autocomplete="${ac}">`;
-// Until someone holds a working developer or admin account, this device still counts as new.
-const fresh = () => ![...S.users.values()].some(x => !x.off && !x.must && lvl(x.role) === 3);
+// Until this device has a developer account, the developer can still start one here.
+const fresh = () => ![...S.users.values()].some(x => x.role === 'dev');
 const inU = (id, l, v = '') => h`<label for="${id}">${l}</label><input id="${id}" class="ltr" autocomplete="${id === 'lu' ? 'username' : 'off'}" autocapitalize="none" autocorrect="off" spellcheck="false" value="${v}">`;
 function loginScreen() {
   $('#nav').hidden = true; main.className = 'in'; headerBar(); if (sheet.open) sheet.close(); const must = V.must && S.users.get(V.must);
-  put(main, h`<form class="card" data-login style="max-width:440px;margin:24px auto"><h1>${must ? 'اعمل باسورد خاص بيك' : 'تسجيل الدخول'}</h1>${V.lErr && h`<div class="err" role="alert">${V.lErr}</div>`}${V.lOk && h`<div class="info" role="status">${V.lOk}</div>`}
+  put(main, h`<form class="card" data-login style="max-width:440px;margin:24px auto"><h1>${must ? 'اعمل باسورد خاص بيك' : 'تسجيل الدخول'}</h1>${V.lErr && h`<div class="err" role="alert">${V.lErr}</div>`}${V.lOk && h`<div class="info" role="status">${V.lOk}</div>`}${S.meta.shut && !V.lErr && h`<div class="info" role="status">البرنامج مقفول دلوقتي. كلّم الديفلوبر.</div>`}
   ${must ? h`<p>أهلاً ${L(must.name || must.u)}. دي أول مرة تدخل، فاختار باسورد جديد ليك انت بس.</p>${pwIn('lp', 'الباسورد الجديد', 'new-password')}${pwIn('lq', 'الباسورد تاني', 'new-password')}`
     : h`${inU('lu', 'اليوزر نيم', V.lu || '')}${pwIn('lp', 'الباسورد')}`}
   <button class="big pri wide" style="margin-top:14px">${must ? 'احفظ وادخل' : 'ادخل'}</button>${must && h`<button type="button" class="big wide" style="margin-top:10px" data-act="lSwap">رجوع لتسجيل الدخول</button>`}
   <p class="note" style="margin-top:12px">الحسابات محفوظة على الجهاز ده بس.</p></form>`);
 }
 const INVITE = ['010e381d20d7d6977d28c712b87653e147da9a8cd07c26c40719cfffb6cf44ff'];
+// Devices where the prepared account was already created with the first role get the right one, once.
+async function fixInvite() { if (S.meta.inv !== 1) return; for (const x of S.users.values()) if (pwHash(x.u, 'invite') === 'c9443ecbda9727d90aee95414f383d2a25853fbc3ae264c07a7d8c92587f16a4') await saveUser(Object.assign({}, x, { role: 'shift', all: true })); await setMeta('inv', 2); }
 const badPw = (a, b) => a.length < 3 ? 'الباسورد لازم يكون ٣ حروف أو أرقام على الأقل.' : a !== b ? 'الباسوردين مش زي بعض.' : '';
 main.addEventListener('submit', e => { if (e.target.dataset.login !== undefined) guard(doLogin); });
 async function doLogin() {
@@ -1937,34 +1941,35 @@ async function doLogin() {
     const u = userKey($('#lu').value); V.lu = u; let x = S.users.get(u);
     // A new device starts with one known account; it cannot be used until its password is changed.
     if (!x && fresh() && u === 'admin' && latin(pw) === '123') { await saveUser(Object.assign({ u, name: '', role: 'dev', must: true, off: false, ts: Date.now() }, newPw('123'))); x = S.users.get(u); }
-    // Accounts prepared in advance: created at the first sign-in on a device, once, with the lowest role.
-    if (!x && !S.meta.inv) { const hs = pwHash(u + '|' + pw, 'invite'); if (INVITE.includes(hs)) { await saveUser(Object.assign({ u, name: '', role: 'lsop', must: true, off: false, ts: Date.now() }, newPw(pw))); await setMeta('inv', 1); x = S.users.get(u); } }
-    if (!x || pwHash(pw, x.salt) !== x.hash) return fail('اليوزر نيم أو الباسورد غلط.'); if (x.off) return fail('الحساب ده موقوف. كلّم الأدمن.'); if (x.must) { V.must = u; return loginScreen(); } setWho(u);
+    // Accounts prepared in advance: created at the first sign-in on a device, once.
+    if (!x && !S.meta.inv && INVITE.includes(pwHash(u + '|' + pw, 'invite'))) { await saveUser(Object.assign({ u, name: '', role: 'shift', all: true, must: true, off: false, ts: Date.now() }, newPw(pw))); await setMeta('inv', 2); x = S.users.get(u); }
+    if (!x || pwHash(pw, x.salt) !== x.hash) return fail('اليوزر نيم أو الباسورد غلط.'); if (x.off) return fail('الحساب ده موقوف. كلّم الأدمن.'); if (S.meta.shut && x.role !== 'dev') return fail('البرنامج مقفول دلوقتي. كلّم الديفلوبر.'); if (x.must) { V.must = u; return loginScreen(); } setWho(u);
   }
   go('home'); readRoute(); render(); scrollTo(0, 0);
 }
 VIEWS.me = () => { const x = me(); return h`<h1>حسابي</h1><div class="card"><dl class="kv"><dt>اليوزر نيم</dt><dd>${L(x.u)}</dd>${x.name && h`<dt>الاسم</dt><dd>${L(x.name)}</dd>`}<dt>الوظيفة</dt><dd>${ROLES[x.role][0]}</dd></dl><button type="button" class="wide big" data-act="logout">تسجيل الخروج</button></div><form class="card" onsubmit="return false"><h2>غيّر الباسورد</h2>${pwIn('p0', 'الباسورد الحالي')}${pwIn('p1', 'الباسورد الجديد', 'new-password')}${pwIn('p2', 'الباسورد تاني', 'new-password')}<button type="button" class="wide pri big" style="margin-top:12px" data-act="pwSave">احفظ الباسورد</button></form>`; };
-const roleSel = (id, r) => h`<label for="${id}">الوظيفة</label><select id="${id}">${Object.keys(ROLES).map(k => h`<option value="${k}" ${k === r ? 'selected' : ''}>${ROLES[k][0]}</option>`)}</select>`;
+const roleSel = (id, r) => h`<label for="${id}">الوظيفة</label><select id="${id}">${Object.keys(ROLES).filter(k => k !== 'dev' || isDev()).map(k => h`<option value="${k}" ${k === r ? 'selected' : ''}>${ROLES[k][0]}</option>`)}</select>`;
 VIEWS.users = () => {
-  const e = V.uSel && S.users.get(V.uSel), l = [...S.users.values()].sort((a, b) => lvl(b.role) - lvl(a.role) || a.u.localeCompare(b.u));
+  const e = V.uSel && S.users.get(V.uSel), l = [...S.users.values()].sort((a, b) => (b.role === 'dev') - (a.role === 'dev') || ulv(b) - ulv(a) || a.u.localeCompare(b.u));
   return h`<h1>المستخدمين</h1><p class="note">الحسابات محفوظة على الجهاز ده بس. لازم تتعمل على كل جهاز. الدخول بينظّم الشغل، مش حماية قوية للبيانات.</p>
   <div class="card"><h2>مستخدم جديد</h2><div class="row"><div><label for="nu">اليوزر نيم</label><input id="nu" class="ltr" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div><label for="nn">الاسم</label><input id="nn" autocomplete="off"></div></div>${roleSel('nr', 'lsop')}<label for="np">باسورد أول مرة</label><input id="np" class="ltr" autocomplete="off" value="123"><p class="note">أول ما يدخل، التطبيق هيطلب منه يعمل باسورد خاص بيه.</p><button type="button" class="wide pri big" data-act="uAdd">ضيف المستخدم</button></div>
-  ${e && h`<div class="card" id="uE" style="border-color:var(--teal)"><h2>${L(e.u)}</h2><label for="en">الاسم</label><input id="en" autocomplete="off" value="${e.name}">${roleSel('er', e.role)}<label for="eo">الحالة</label><select id="eo"><option value="">شغال</option><option value="1" ${e.off ? 'selected' : ''}>موقوف</option></select><div class="row" style="margin-top:12px"><button type="button" class="pri" data-act="uSave">احفظ</button><button type="button" data-act="uReset">صفّر الباسورد</button><button type="button" class="dan" data-act="uDel">امسح الحساب</button></div></div>`}
+  ${e && h`<div class="card" id="uE" style="border-color:var(--teal)"><h2>${L(e.u)}</h2><label for="en">الاسم</label><input id="en" autocomplete="off" value="${e.name}">${roleSel('er', e.role)}${isDev() && e.role !== 'dev' && h`<label for="ea">الصلاحية</label><select id="ea"><option value="">حسب الوظيفة</option><option value="1" ${e.all ? 'selected' : ''}>كل حاجة</option></select>`}<label for="eo">الحالة</label><select id="eo"><option value="">شغال</option><option value="1" ${e.off ? 'selected' : ''}>موقوف</option></select><div class="row" style="margin-top:12px"><button type="button" class="pri" data-act="uSave">احفظ</button><button type="button" data-act="uReset">صفّر الباسورد</button><button type="button" class="dan" data-act="uDel">امسح الحساب</button></div></div>`}
   <details class="card"><summary>صلاحيات الوظايف</summary><p class="note">كل مستوى فيه اللي قبله.</p>${Object.keys(ROLES).filter(r => r !== 'dev').map(r => h`<label for="lv-${r}">${ROLES[r][0]}</label><select id="lv-${r}">${LV.map((x, i) => h`<option value="${i}" ${lvl(r) === i ? 'selected' : ''}>${x}</option>`)}</select>`)}<button type="button" class="wide pri" style="margin-top:12px" data-act="lvSave">احفظ الصلاحيات</button></details>
-  <h2>كل المستخدمين: ${L(l.length)}</h2><div class="list">${l.map(x => h`<button type="button" class="rg dv" data-act="uSel" data-id="${x.u}" aria-pressed="${String(V.uSel === x.u)}"><b>${L(x.u)}</b><span>${x.name && h`${L(x.name)} · `}${ROLES[x.role][0]}</span><span class="tag ${x.off ? 'r' : x.must ? 'a' : 'g'}">${x.off ? 'موقوف' : x.must ? 'لسه ما دخلش' : 'شغال'}</span></button>`)}</div>`;
+  ${isDev() && h`<div class="card"><h2>البرنامج كله</h2><p class="note">الديفلوبر بس اللي يقدر يقفله ويشغّله. ده على الجهاز ده بس.</p><button type="button" class="wide big ${S.meta.shut ? 'pri' : 'dan'}" data-act="shut">${S.meta.shut ? 'شغّل البرنامج' : 'اقفل البرنامج'}</button></div>`}<h2>كل المستخدمين: ${L(l.length)}</h2><div class="list">${l.map(x => h`<button type="button" class="rg dv" data-act="uSel" data-id="${x.u}" aria-pressed="${String(V.uSel === x.u)}"><b>${L(x.u)}</b><span>${x.name && h`${L(x.name)} · `}${ROLES[x.role][0]}${x.all && h` · كل الصلاحيات`}</span><span class="tag ${x.off ? 'r' : x.must ? 'a' : 'g'}">${x.off ? 'موقوف' : x.must ? 'لسه ما دخلش' : 'شغال'}</span></button>`)}</div>`;
 };
 // Someone must always be able to manage the others.
-const lastBoss = u => ![...S.users.values()].some(x => x.u !== u && !x.off && !x.must && lvl(x.role) === 3);
+const lastBoss = u => ![...S.users.values()].some(x => x.u !== u && !x.off && !x.must && ulv(x) === 3);
 Object.assign(ACT, {
   lSwap() { V.must = ''; V.lErr = ''; V.lOk = ''; loginScreen(); scrollTo(0, 0); },
   logout() { setWho(''); V.must = ''; V.lu = ''; V.lErr = ''; render(); },
   async pwSave() { const x = me(), a = $('#p1').value, b = badPw(a, $('#p2').value); if (pwHash($('#p0').value, x.salt) !== x.hash) { toast(h`الباسورد الحالي غلط.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(a))); render(); toast(h`الباسورد اتغيّر.`); },
-  async uAdd() { const u = userKey($('#nu').value), pw = $('#np').value, b = badPw(pw, pw); if (!u) { toast(h`اكتب اليوزر نيم.`); return; } if (S.users.has(u)) { toast(h`اليوزر نيم ده موجود.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({ u, name: $('#nn').value.trim(), role: $('#nr').value, must: true, off: false, ts: Date.now() }, newPw(pw))); V.uSel = ''; render(); toast(h`المستخدم ${L(u)} اتضاف.`); },
-  async lvSave() { const o = {}; Object.keys(ROLES).forEach(r => { if (r !== 'dev') o[r] = +$('#lv-' + r).value; }); if (lvl(me().role) === 3 && me().role !== 'dev' && o[me().role] < 3) { toast(h`مش هينفع تشيل صلاحيتك انت.`); return; } await setMeta('roles', o); tell(); render(); toast(h`اتحفظ.`); },
-  uSel(u) { V.uSel = V.uSel === u ? '' : u; render(); const x = $('#uE'); if (x) x.scrollIntoView({ block: 'center' }); },
-  async uSave() { const x = S.users.get(V.uSel), n = Object.assign({}, x, { name: $('#en').value.trim(), role: $('#er').value, off: !!$('#eo').value }); if ((n.off || lvl(n.role) < 3) && lvl(x.role) === 3 && lastBoss(x.u)) { toast(h`ده آخر حساب أدمن شغال. اعمل أدمن تاني الأول.`); return; } await saveUser(n); V.uSel = ''; render(); toast(h`اتحفظ.`); },
-  async uReset() { const x = S.users.get(V.uSel); if (x.u === who) { toast(h`غيّر الباسورد بتاعك من «حسابي».`); return; } const p = await ask(h`<h2>باسورد جديد للمستخدم ${L(x.u)}</h2><label for="rp">باسورد أول مرة</label><input id="rp" class="ltr" value="123" autocomplete="off"><p class="note">هيتطلب منه يغيّره أول ما يدخل.</p>`, 'صفّر الباسورد'); if (!p) return; const b = badPw(p, p); if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(p), { must: true })); render(); toast(h`اتحفظ.`); },
-  async uDel() { const u = V.uSel; if (u === who || lastBoss(u)) { toast(h`مش هينفع تمسح الحساب ده.`); return; } if (!await ask(h`<h2>تمسح حساب ${L(u)}؟</h2><p>الشغل اللي سجله هيفضل محفوظ.</p>`, 'امسح الحساب', 'رجوع', true)) return; await tx(['users'], t => { t.objectStore('users').delete(u); }); S.users.delete(u); V.uSel = ''; tell(); render(); }
+  async uAdd() { const u = userKey($('#nu').value), pw = $('#np').value, b = badPw(pw, pw); if (!u) { toast(h`اكتب اليوزر نيم.`); return; } if (S.users.has(u) || (u === 'admin' && !isDev())) { toast(h`اليوزر نيم ده موجود.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({ u, name: $('#nn').value.trim(), role: $('#nr').value, must: true, off: false, ts: Date.now() }, newPw(pw))); V.uSel = ''; render(); toast(h`المستخدم ${L(u)} اتضاف.`); },
+  async lvSave() { const o = {}; Object.keys(ROLES).forEach(r => { if (r !== 'dev') o[r] = +$('#lv-' + r).value; }); if (ulv(me()) === 3 && !me().all && me().role !== 'dev' && o[me().role] < 3) { toast(h`مش هينفع تشيل صلاحيتك انت.`); return; } await setMeta('roles', o); tell(); render(); toast(h`اتحفظ.`); },
+  async shut() { if (!isDev()) return; if (!S.meta.shut && !await ask(h`<h2>تقفل البرنامج؟</h2><p>محدش غيرك هيقدر يدخل على الجهاز ده لحد ما تشغّله تاني. البيانات محفوظة.</p>`, 'اقفل البرنامج', 'رجوع', true)) return; await setMeta('shut', S.meta.shut ? 0 : 1); tell(); render(); },
+  uSel(u) { if (S.users.get(u).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } V.uSel = V.uSel === u ? '' : u; render(); const x = $('#uE'); if (x) x.scrollIntoView({ block: 'center' }); },
+  async uSave() { if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const x = S.users.get(V.uSel), n = Object.assign({}, x, { name: $('#en').value.trim(), role: $('#er').value, off: !!$('#eo').value }); if ($('#ea')) n.all = !!$('#ea').value; if (x.role === 'dev' && (n.role !== 'dev' || n.off) && ![...S.users.values()].some(o => o.u !== x.u && o.role === 'dev' && !o.off && !o.must)) { toast(h`ده الديفلوبر الوحيد. اعمل ديفلوبر تاني الأول.`); return; } if ((n.off || ulv(n) < 3) && ulv(x) === 3 && lastBoss(x.u)) { toast(h`ده آخر حساب أدمن شغال. اعمل أدمن تاني الأول.`); return; } await saveUser(n); V.uSel = ''; render(); toast(h`اتحفظ.`); },
+  async uReset() { if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const x = S.users.get(V.uSel); if (x.u === who) { toast(h`غيّر الباسورد بتاعك من «حسابي».`); return; } const p = await ask(h`<h2>باسورد جديد للمستخدم ${L(x.u)}</h2><label for="rp">باسورد أول مرة</label><input id="rp" class="ltr" value="123" autocomplete="off"><p class="note">هيتطلب منه يغيّره أول ما يدخل.</p>`, 'صفّر الباسورد'); if (!p) return; const b = badPw(p, p); if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(p), { must: true })); render(); toast(h`اتحفظ.`); },
+  async uDel() { if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const u = V.uSel; if (u === who || lastBoss(u)) { toast(h`مش هينفع تمسح الحساب ده.`); return; } if (!await ask(h`<h2>تمسح حساب ${L(u)}؟</h2><p>الشغل اللي سجله هيفضل محفوظ.</p>`, 'امسح الحساب', 'رجوع', true)) return; await tx(['users'], t => { t.objectStore('users').delete(u); }); S.users.delete(u); V.uSel = ''; tell(); render(); }
 });
 
 /* ===== 9h. Floor plan: drawn like the factory's own sheet, and editable like a slide ===== */
@@ -3239,14 +3244,28 @@ const EN = {
 "عرض الترولي":"Trolley width",
 "فاضل":"Free:",
 "قلّل المسافة وضيفهم":"Reduce the space and add them",
-"ضيف مستخدم وغيّر وظيفته":"Add users and change roles"
+"ضيف مستخدم وغيّر وظيفته":"Add users and change roles",
+"البرنامج مقفول دلوقتي. كلّم الديفلوبر.":"The app is closed right now. Ask the developer.",
+"الصلاحية":"Access",
+"حسب الوظيفة":"By role",
+"كل حاجة":"Everything",
+"البرنامج كله":"The whole app",
+"الديفلوبر بس اللي يقدر يقفله ويشغّله. ده على الجهاز ده بس.":"Only the developer can close and open it. This applies to this device only.",
+"شغّل البرنامج":"Open the app",
+"اقفل البرنامج":"Close the app",
+"· كل الصلاحيات":"· Full access",
+"كل الصلاحيات":"Full access",
+"حساب الديفلوبر محدش يعدّله غيره.":"Only the developer can change the developer account.",
+"ده الديفلوبر الوحيد. اعمل ديفلوبر تاني الأول.":"This is the only developer. Create another developer first.",
+"تقفل البرنامج؟":"Close the app?",
+"محدش غيرك هيقدر يدخل على الجهاز ده لحد ما تشغّله تاني. البيانات محفوظة.":"Nobody but you will be able to sign in on this device until you open it again. The data is kept."
 };
 /* ===== 10. Start ===== */
 (async () => {
   try { await loadAll(); } catch (e) {
     console.error(e); put(main, h`<div class="err"><h2>التطبيق مش قادر يفتح التخزين</h2><p>المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.</p><p>${L(e.message || e.name)}</p></div>`); return;
   }
-  setLang(lang); readRoute(); render();
+  await fixInvite().catch(console.error); setLang(lang); readRoute(); render();
 })();
 </script>
 </body>
