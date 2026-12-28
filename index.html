@@ -156,11 +156,15 @@ h1,h2{color:var(--nav)}.hero h1{color:#fff}
 .plan.full{position:fixed;inset:0;z-index:40;margin:0;border:0;border-radius:0;padding:0;overflow:hidden}.full>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.full.rot>div{transform:translate(-50%,-50%) rotate(90deg)}.fx{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;min-width:48px;z-index:2}
 @media(max-width:899px){.plan:not(.ed):not(.full){margin-inline:-25px;border-radius:0;border-inline:0;padding:8px 3px}}
 .stp{display:flex;gap:6px}.stp button{min-width:48px;font-size:20px;padding:0}.pop{display:flex;gap:14px;align-items:center;background:var(--nav);color:#fff;border-radius:14px;padding:12px 16px;margin:8px 0}.pop b{color:#fff}.pop .pn{display:block;font-size:26px;line-height:1.3}.pop span{font-size:14px}.pop .ring b{font-size:24px}
-#pick{position:fixed;inset-inline:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;color:var(--ink);border:2px solid var(--nav);border-radius:14px;box-shadow:0 10px 34px #0f2a5c55;padding:10px;max-height:46vh;overflow:auto;overscroll-behavior:contain}@media(min-width:900px){#pick{inset-inline:auto 20px;width:480px;max-height:60vh}}dialog>#pick{bottom:12px}
-.pkt{display:flex;gap:8px;align-items:center;position:sticky;top:-10px;background:#fff;padding:4px 0}.pkt>b{flex:1;min-width:0;overflow-wrap:anywhere;max-height:3em;overflow:hidden}.pkt button{flex:none;min-width:48px}.pkb section{border-top:1px solid var(--line);padding:6px 0}.pkb h2{margin:4px 0}.pkb .tw{overflow-x:auto}.pkb table{font-size:14px;white-space:nowrap}.pkb dd{overflow-wrap:anywhere;min-width:0}
+#pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 26px #0f2a5c55;padding:8px}#pick[hidden]{display:none}#pick button{min-width:52px}#pick .pri{min-width:120px}dialog>#pick{bottom:20px}
 button{-webkit-touch-callout:none}main,#sheet,#pick{user-select:text;-webkit-user-select:text}
 .rg .rp{grid-column:1/-1;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 #toast{z-index:50;pointer-events:none}@media(min-width:900px){#sheet.wide{width:min(94vw,1500px)}#sheet.wide .unit{max-width:none}#sheet.wide .pc{grid-template-columns:repeat(10,1fr)}}
+/* the plan looks like the factory's own sheet: cells touch, black lines, the sheet's colours */
+.pl .cell,.pl .cell.non,.pl .cell.full,.pl .cell.del,.ed .kt{border:3px solid #000;border-radius:0;background:#fff;color:#000;box-shadow:none}.pl .cell{font-size:42px;justify-content:flex-start;padding-top:18px;overflow:hidden}.pl .cell.non:not([style*=gradient]){background:#fff}.pl .cell small{position:absolute;inset:auto 0 0;height:50%;display:grid;place-items:center;font-size:34px;font-weight:800;border-top:3px solid #000;color:#000;background:linear-gradient(0deg,#fbbf24 calc(var(--p)*1%),#fff 0)}.pl .cell.full small{background:var(--teal);color:#fff}.pl .cell.del small{background:var(--nav);color:#fff}.pl .cell.late{z-index:4;outline:10px solid #dc2626;box-shadow:0 0 0 16px #fff}
+.pl .it{border-radius:0}.pl .ks{background:#aeaeae;color:#000;border:3px solid #000;font-size:46px;letter-spacing:0;justify-content:center}.pl .kz,.pl .kb{background:#fff;color:#000;border:3px solid #000}.pl .kh{background:#e8e8e8;color:#000;border:4px solid #000;font-size:110px;white-space:nowrap}.pl .kh b{font-weight:500}.pl .kz b,.pl .kb b{font-weight:500}.pl .ka{color:#00b050;font-size:44px}.pl .ka[data-d=l]{color:#0070c0}.pl .slot{border:3px dashed #a3b1c6}.pl{background:#fff}.ed .pl{background:conic-gradient(from 90deg at 2px 2px,#0000 90deg,#dfe7f2 0) 0 0/50px 50px}
+.cps{margin:0 0 10px}.cps strong{color:var(--red)}.sub{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:10px}.sub[open]{padding-bottom:12px}
+@media(max-width:899px){.ks{padding:0}}
 </style>
 </head>
 <body>
@@ -428,6 +432,9 @@ async function inflate(src, size) {
   return inflateJs(src, size);
 }
 const unxml = s => s.replace(/_x([0-9A-F]{4})_/g, (_, c) => String.fromCharCode(parseInt(c, 16))).replace(/&(#x?[0-9a-f]+|lt|gt|amp|quot|apos);/gi, (_, e) => e[0] === '#' ? String.fromCodePoint(/x/i.test(e[1]) ? parseInt(e.slice(2), 16) : +e.slice(1)) : { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }[e.toLowerCase()]);
+// Excel's tint: lighter or darker, same hue and saturation.
+const tintOf = (hex, k) => { const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), a = Math.max(r, g, b), z = Math.min(r, g, b), d = a - z, l0 = (a + z) / 2, s = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0, l = k < 0 ? l0 * (1 + k) : l0 * (1 - k) + k, c = (1 - Math.abs(2 * l - 1)) * s, m = l - c / 2; return '#' + [r, g, b].map(v => Math.round((m + (d ? (v - z) / d * c : 0)) * 255).toString(16).padStart(2, '0')).join(''); };
+const colName = c => { let s = ''; for (c++; c > 0; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s; };
 async function readXlsx(buf) {
   const u = new Uint8Array(buf), dv = new DataView(buf); let e = u.length - 22;
   while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
@@ -448,18 +455,26 @@ async function readXlsx(buf) {
   const rel = {}; for (const m of (await text('xl/_rels/workbook.xml.rels')).matchAll(/<Relationship\s[^>]*>/g)) { const id = /\bId="([^"]+)"/.exec(m[0]), t = /\bTarget="([^"]+)"/.exec(m[0]); if (id && t) rel[id[1]] = t[1][0] === '/' ? t[1].slice(1) : 'xl/' + t[1]; }
   const sheets = []; for (const m of (await text('xl/workbook.xml')).matchAll(/<sheet\s[^>]*>/g)) { const n = /\bname="([^"]*)"/.exec(m[0]), id = /\br?:?id="([^"]+)"/.exec(m[0].replace(/sheetId="[^"]*"/, '')); if (n && id) sheets.push([unxml(n[1]), rel[id[1]]]); }
   sheets.sort((a, b) => /mls/i.test(b[0]) - /mls/i.test(a[0]));
+  // Fill colour of every cell style, so the floor plan can look like the sheet.
+  let fills = null; const fillOf = async () => {
+    const th = [...((/<clrScheme[\s\S]*?<\/clrScheme>/.exec(await text('xl/theme/theme1.xml')) || [''])[0]).matchAll(/(?:lastClr|srgbClr val)="([0-9A-Fa-f]{6})"/g)].map(m => m[1]); [th[0], th[1], th[2], th[3]] = [th[1], th[0], th[3], th[2]];
+    const st = await text('xl/styles.xml'), list = [...((/<fills[\s\S]*?<\/fills>/.exec(st) || [''])[0]).matchAll(/<fill>([\s\S]*?)<\/fill>|<fill\/>/g)].map(m => { const f = /<fgColor([^>]*)>/.exec(/patternType="solid"/.test(m[1] || '') ? m[1] : ''); if (!f) return ''; const rgb = /rgb="[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})"/.exec(f[1]), t = /theme="(\d+)"/.exec(f[1]), hex = rgb ? rgb[1] : t && th[+t[1]]; if (!hex) return ''; return tintOf(hex, +((/tint="([^"]+)"/.exec(f[1]) || [])[1] || 0)); });
+    return [...((/<cellXfs[\s\S]*?<\/cellXfs>/.exec(st) || [''])[0]).matchAll(/<xf\s[^>]*>/g)].map(m => list[+((/fillId="(\d+)"/.exec(m[0]) || [])[1] || 0)] || '');
+  };
   const col = r => { let n = 0; for (const ch of r) { const c = ch.charCodeAt(0); if (c < 65) break; n = n * 26 + c - 64; } return n - 1; };
   return { list: sheets.map(s => s[0]), async sheet(i) {
-    const x = await text(sheets[i][1]), rows = [];
-    for (const rm of x.matchAll(/<row(?:\s[^>]*)?>([\s\S]*?)<\/row>/g)) {
-      const row = [];
-      for (const c of rm[1].matchAll(/<c((?:\s[^>]*?)?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+    fills = fills || await fillOf().catch(() => []); const x = await text(sheets[i][1]), rows = [], mg = new Set(); let was = null; for (const m of x.matchAll(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)) if (+m[4] > +m[2] && m[1] === m[3]) mg.add(m[1] + m[2]);
+    for (const rm of x.matchAll(/<row((?:\s[^>]*)?)>([\s\S]*?)<\/row>/g)) {
+      const row = [], f = [], nr = +((/\br="(\d+)"/.exec(rm[1]) || [])[1] || 0); let any = false;
+      for (const c of rm[2].matchAll(/<c((?:\s[^>]*?)?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
         const r = /\br="([A-Z]+)/.exec(c[1]), t = (/\bt="(\w+)"/.exec(c[1]) || [])[1], at = r ? col(r[1]) : row.length, body = c[2] || '';
         const v = (/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(body) || [])[1];
+        const fl = fills[+((/\bs="(\d+)"/.exec(c[1]) || [])[1] || 0)]; if (fl) { f[at] = fl; any = true; }
         while (row.length < at) row.push('');
         row[at] = (t === 's' ? ss[+v] ?? '' : t === 'inlineStr' ? strOf(body) : v === undefined ? '' : t === 'str' ? unxml(v) : /^-?\d+\.\d{9,}$|E/i.test(v) && !t ? String(+(+v).toPrecision(12)) : v).trim();
       }
-      if (row.some(Boolean)) rows.push(row);
+      if (any) row.f = f; if (was && nr === was.nr + 1) was.row.f2 = f;                    // colour of the lower half of a two-row cell
+      if (row.some(Boolean)) { rows.push(row); was = { row, nr }; if (mg.size) row.mg = c => mg.has(colName(c) + nr); } else was = null;
     }
     return rows;
   } };
@@ -1653,7 +1668,7 @@ function parseMap(rows) {
     let lab = null; for (let k = i + 1; k < rows.length && k < i + 4; k++) { if (rows[k].filter(isN).length >= 10) break; if (rows[k].some(v => v && !isN(v))) { lab = rows[k]; break; } } if (!lab) return;
     for (const cols of runs) {
       const zones = []; let last = null;
-      for (const c of cols) { const v = lab[c]; if (v && !isN(v)) zones.push(last = { z: v.replace(/\s+/g, ' ').trim(), nos: [], x: c }); if (last) { last.nos.push(trKey(r[c])); n++; } }
+      for (const c of cols) { const v = lab[c]; if (v && !isN(v)) zones.push(last = { z: v.replace(/\s+/g, ' ').trim(), nos: [], x: c, f: [] }); if (last) { last.nos.push(trKey(r[c])); const a = (r.f || [])[c] || ''; last.f.push([a, r.mg && r.mg(c) ? a : (r.f2 || [])[c] || '']); n++; } }
       if (!zones.length) continue; let name = '';
       for (let k = 0; k < i && !name; k++) for (let c = cols[0]; c >= 0; c--) if (/location|موقع/i.test((rows[k] || [])[c] || '')) { name = rows[k][c]; break; }
       if (!secs.has(name)) secs.set(name, { rows: [], ex: [] }); const q = secs.get(name); if (q.at !== i) { q.at = i; q.rows.push([]); } q.rows[q.rows.length - 1].push(...zones);
@@ -1681,9 +1696,11 @@ async function importLayout(f) {
   const map = all.map(parseMap).sort((a, b) => b.n - a.n)[0], cap = all.map(parseCap).find(Boolean) || null;
   if (!map || !map.n) { if (cap) return setMeta('cap', cap); const t = all.find(r => parseLayout(r.map(x => x.join('\t')).join('\n')).list.length); if (t) return saveLayout(t.map(x => x.join('\t')).join('\n')); throw new Fail(h`مش لاقي في الملف أرقام أماكن تحتها أسامي مناطق. اللاي أوت القديمة زي ما هي.`); }
   const list = [], seen = new Set(); map.secs.forEach(s => s.rows.forEach(r => r.forEach(z => z.nos.forEach(no => { if (!seen.has(no)) { seen.add(no); list.push({ no, zone: z.z, cap: (S.layout.get(no) || {}).cap || null }); } }))));
+  // Standby trolleys (Layout 2) are not in the file: they stay unless the file now holds the same number.
+  let lay = null; const old = S.meta.lay && S.meta.lay.items.filter(i => i.p === 2); if (old && old.some(i => i.t === 't')) { const b = buildLay(map.secs), far = 1e5; lay = { v: 2, gap: 0, items: [...b.items, ...old.filter(i => i.t !== 't' || !seen.has(i.no)).map(i => Object.assign({}, i, { id: 'i' + (far + +i.id.slice(1)) }, i.z && { z: 'i' + (far + +i.z.slice(1)) }))] }; const zn = new Map(old.filter(i => i.t === 'z').map(i => [i.id, i.text])); old.forEach(i => { if (i.t === 't' && !seen.has(i.no)) list.push({ no: i.no, zone: zn.get(i.z) || 'Standby', cap: null }); }); }
   const sum = { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false, file: f.name };
-  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'), m = t.objectStore('meta'); s.clear(); list.forEach(x => s.put(x)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'map', v: map.secs }); m.delete('lay'); if (cap) m.put({ k: 'cap', v: cap }); });
-  S.layout = new Map(list.map(x => [x.no, x])); Object.assign(S.meta, { layoutSum: sum, map: map.secs }, cap && { cap }); delete S.meta.lay;
+  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'), m = t.objectStore('meta'); s.clear(); list.forEach(x => s.put(x)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'map', v: map.secs }); if (lay) m.put({ k: 'lay', v: lay }); else m.delete('lay'); if (cap) m.put({ k: 'cap', v: cap }); });
+  S.layout = new Map(list.map(x => [x.no, x])); Object.assign(S.meta, { layoutSum: sum, map: map.secs }, cap && { cap }); if (lay) S.meta.lay = lay; else delete S.meta.lay;
 }
 // Without a floor plan the map is drawn from the plain trolley list, 30 places a row.
 function mapSecs() {
@@ -1740,22 +1757,23 @@ const dueText = d => { const m = Math.round((d.due - Date.now()) / 6e4), a = Mat
 /* ----- Interactive layout screen ----- */
 const derName = d => d.p ? L(d.p) : h`ترولي ${L(d.no)}`;
 const two = (p, d) => h`<div class="pb two"><i style="width:${p}%"></i><i style="width:${d}%"></i></div>`;
-function cellHtml(no, D, due, pos = '') {
+function cellHtml(no, D, due, pos = '', f = null) {
+  if (f && (f[0] || f[1])) pos += `;background:linear-gradient(${f[0] || '#fff'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} calc(50% + 2px),${f[1] || '#fff'} 0)`;
   const us = D.by.get(no) || [], see = us.filter(u => !V.wk || u.wk === V.wk), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" style="${pos}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}</button>`;
   const pct = Math.floor(avg(list, u => u.pct)), del = list.every(u => u.del), late = list.some(u => !u.del && due[dueKey(u.wk, u.p, no)] <= Date.now()), st = del ? 'del' : pct >= 100 ? 'full' : 'part';
   return h`<button type="button" class="cell ${st} ${late ? 'late' : ''} ${V.wk && !see.length ? 'dim' : ''}" style="${pos};--p:${pct}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} ${del ? 'اتسلّم' : pct + '%'}">${no}<small>${del ? '✓' : pct + '%'}</small></button>`;
 }
 const todoRow = d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${L(d.wk)}</span>`} ${dueText(d)}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}<small>${!d.us.length ? 'لسه ما بدأش' : [d.nos.length > 1 ? 'تروليات ' : 'ترولي ', L(d.nos.join(', '))]}${d.miss > 0 && h` · ناقص ${L(n0(d.miss))} صف`}${d.left > 0 && h` · فاضل ${L(n0(d.left))} ليد`}${d.miss === null && ' · من غير قايمة تجهيز'}</small></button>`;
 VIEWS.map = () => {
-  const D = dash(V.wk), due = S.meta.due || {}, plan = layOf().items, on = new Set(), real = S.meta.layoutSum && !S.meta.layoutSum.isDefault; if (V.wk && !D.weeks.includes(V.wk)) { V.wk = ''; return VIEWS.map(); }
-  D.by = new Map(); D.live.forEach(u => { if (!D.by.has(u.no)) D.by.set(u.no, []); D.by.get(u.no).push(u); }); plan.forEach(i => { if (i.t === 't') on.add(i.no); });
+  const D = dash(V.wk), due = S.meta.due || {}, all = layOf().items, plan = pgItems(all), on = new Set(), real = S.meta.layoutSum && !S.meta.layoutSum.isDefault; if (V.wk && !D.weeks.includes(V.wk)) { V.wk = ''; return VIEWS.map(); }
+  D.by = new Map(); D.live.forEach(u => { if (!D.by.has(u.no)) D.by.set(u.no, []); D.by.get(u.no).push(u); }); all.forEach(i => { if (i.t === 't') on.add(i.no); });
   const off = [...D.by.keys()].filter(n => !on.has(n)), hot = D.todo.filter(d => d.rank < 2), n = V.allTodo ? D.todo.length : 12;
   return h`<h1>اللاي أوت</h1>${hot.length > 0 && h`<div class="card" id="hot" style="border-color:var(--red)"><h2>لازم يخلصوا الشيفت ده: ${L(hot.length)}</h2>${hot.map(todoRow)}</div>`}
   ${!real && h`<div class="warn">دي أماكن افتراضية للتجربة. استورد ملف اللاي أوت بتاعكم.</div>`}${errBox('layout')}
   <div class="card"><p class="note">دوس على أي ترولي علشان تقول اتملى قد إيه أو اتسلّم. اللي بيتمسح بيتحدّث لوحده.</p>
-  ${viewBar(plan)}${planHtml(plan, (i, pos) => cellHtml(i.no, D, due, pos))}${allowed('layedit') && h`<button type="button" class="wide" style="margin-bottom:10px" data-act="layEdit">عدّل اللاي أوت</button>`}
+  ${viewBar(plan)}${planHtml(plan, (i, pos) => cellHtml(i.no, D, due, pos, i.f))}${capBar(all)}${allowed('layedit') && h`<button type="button" class="wide" style="margin-bottom:10px" data-act="layEdit">عدّل اللاي أوت</button>${addCard(all)}`}
   ${off.length > 0 && h`<div class="map"><h3>مش على اللاي أوت</h3><div class="mr"><div class="mz"><div>${off.map(no => cellHtml(no, D, due))}</div></div></div></div>`}
-  <div class="lg"><span style="--c:#eef2f7">فاضي</span><span style="--c:#fbbf24">بيتملى</span><span style="--c:var(--teal)">كامل</span><span style="--c:var(--nav)">اتسلّم</span><span style="--c:#fff;outline:0"><b style="color:var(--red)">إطار أحمر = متأخر</b></span></div>
+  <div class="lg"><span style="--c:#fbbf24">بيتملى</span><span style="--c:var(--teal)">كامل</span><span style="--c:var(--nav)">اتسلّم</span><span style="--c:#fff;outline:0"><b style="color:var(--red)">إطار أحمر = متأخر</b></span></div>
   <h2>البلان</h2><div class="chips" id="wks"><button type="button" data-act="mWeek" data-id="" aria-pressed="${String(!V.wk)}">الكل</button>${D.weeks.map(w => h`<button type="button" data-act="mWeek" data-id="${w}" aria-pressed="${String(w === V.wk)}">${L(w)}</button>`)}</div></div>
   <div class="kpi" id="kpi"><div class="a"><b>${L(D.pct + '%')}</b>اتملى</div><div class="t"><b>${L(D.del + '%')}</b>اتسلّم</div><div class="r"><b>${L((100 - D.del) + '%')}</b>فاضل على التسليم</div><div><b>${L(D.nDone + ' / ' + D.ders.length)}</b>أكواد اتسلّمت</div></div>
   ${D.pjs.length ? h`<h2>البروجكتات</h2><div class="pjc">${D.pjs.map(x => h`<div class="card"><div class="hd"><span>${x.k === '-' ? 'من غير بروجكت' : L(x.k)}</span><span>${L(x.pct + '%')}</span></div>${two(x.pct, x.del)}<p class="note">اتملى ${L(x.pct + '%')} · اتسلّم ${L(x.del + '%')} · فاضل ${L((100 - x.del) + '%')}${x.cut && h`<br>القص: ${frac(x.cut[1], x.cut[0])} (${L(Math.floor(100 * x.cut[1] / x.cut[0]) + '%')})`}</p>${(V.pjo === x.k ? x.ders : x.ders.slice(0, 6)).map(d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.done && h`<span class="tag g">اتسلّم</span>`}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}</button>`)}${x.ders.length > 6 && h`<button type="button" class="wide" style="margin-top:8px" data-act="mPj" data-id="${x.k}">${V.pjo === x.k ? 'اعرض أقل' : h`اعرض الكل (${L(x.ders.length)})`}</button>`}</div>`)}</div>` : h`<div class="info">لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.</div>`}
@@ -1874,7 +1892,7 @@ Object.assign(ACT, {
 /* ===== 9f. Users. Kept on this device; this keeps honest people in their own role, it is not server security ===== */
 // Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work.
 const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
-const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
+const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, trAdd: 2, szSave: 2, gapFix: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
 const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
 const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
 let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
@@ -1954,39 +1972,105 @@ Object.assign(ACT, {
 
 /* ===== 9h. Floor plan: drawn like the factory's own sheet, and editable like a slide ===== */
 // Everything is placed in centimetres. Items: t trolley, z zone label, s section title, a walkway, b room.
-const TW = 100, TH = 130, TG = 10, SNAP = 10;
+// Two pages: Layout 1 is the real floor, Layout 2 is the standby floor (areas 3 and 4). p is the page, 1 when missing.
+const TW = 100, TH = 175, TG = 0, SNAP = 10, ZH = 90, AH = 90, BAR = 77, TOP = 330;   // proportions of the factory's own sheet
 function buildLay(secs) {
   const items = [], P = TW + TG; let n = 0, X = 0; const add = o => { o.id = 'i' + (++n); items.push(o); return o; };
-  secs.forEach(s => {
+  secs.forEach((s, si) => {
     const rows = s.rows.map(r => { let at = 0; return r.map(z => { const c = z.x ?? at; at = c + z.nos.length; return { z, c }; }); }), ex = s.ex || [], cols = Math.max(1, ...rows.flat().map(({ z, c }) => c + z.nos.length), ...ex.map(e => e.x + 1));
-    if (s.name) add({ t: 's', text: s.name, x: X, y: 0, w: cols * P - TG, h: 60 });
-    let y = 90; const f = rows[0] && rows[0].flatMap(o => o.z.nos), back = f && +f[0] > +f[f.length - 1];
+    add({ t: 's', text: s.name || 'Area ' + (si + 1), x: X, y: TOP - BAR - 25, w: cols * P - TG, h: BAR });
+    let y = TOP; const f = rows[0] && rows[0].flatMap(o => o.z.nos), back = f && +f[0] > +f[f.length - 1];
     rows.forEach((r, i) => {
-      r.forEach(({ z, c }) => { const lb = add({ t: 'z', text: z.z, x: X + c * P, y: y + TH + TG, w: z.nos.length * P - TG, h: 90 }); z.nos.forEach((no, k) => add({ t: 't', no, z: lb.id, x: X + (c + k) * P, y, w: TW, h: TH })); });
-      ex.filter(e => e.r === i).forEach((e, k, l) => { const end = Math.min(cols, ...l.filter(o => o.x > e.x).map(o => o.x), ...r.map(o => o.c).filter(c => c > e.x)); add({ t: 'b', text: e.t, x: X + e.x * P, y, w: (end - e.x) * P - TG, h: TH + TG + 90 }); });
-      y += TH + TG + 90; if (i < rows.length - 1) { add({ t: 'a', d: (i % 2 === 0) === !!back ? 'l' : 'r', text: '', x: X, y: y + TG, w: cols * P - TG, h: 60 }); y += 80; }
+      r.forEach(({ z, c }) => { const lb = add({ t: 'z', text: z.z, x: X + c * P, y, w: z.nos.length * P - TG, h: ZH }); z.nos.forEach((no, k) => { const o = add({ t: 't', no, z: lb.id, x: X + (c + k) * P, y: y + ZH, w: TW, h: TH }), q = z.f && z.f[k]; if (q && (q[0] || q[1])) o.f = q; }); });
+      ex.filter(e => e.r === i).forEach((e, k, l) => { const end = Math.min(cols, ...l.filter(o => o.x > e.x).map(o => o.x), ...r.map(o => o.c).filter(c => c > e.x)); add({ t: 'b', text: e.t, x: X + e.x * P, y, w: (end - e.x) * P - TG, h: TH + ZH }); });
+      y += TH + ZH; if (i < rows.length - 1) { add({ t: 'a', d: (i % 2 === 0) === !!back ? 'l' : 'r', text: '', x: X, y, w: cols * P - TG, h: AH }); y += AH; }
     });
-    X += cols * P + 130;
+    X += cols * P + 140;
   });
-  return { v: 1, items };
+  add({ t: 'h', text: 'Layout Lead Store', x: Math.max(0, Math.round(X / 2 - 1470)), y: 0, w: Math.min(2800, Math.max(600, X - 140)), h: 180 });
+  return { v: 2, gap: TG, items: standby(items) };
 }
-const layOf = () => S.meta.lay || buildLay(mapSecs());
+// The standby page: areas 3 and 4 start empty, with the same length and rows as areas 1 and 2 until their real sizes are typed in.
+function standby(items) {
+  if (items.some(i => i.p === 2)) return items; const s = secList(items), src = [s[0], s[1] || s[0]].filter(Boolean); let n = Math.max(0, ...items.map(i => +i.id.slice(1) || 0)), X = 0; const out = [...items], add = o => out.push(Object.assign(o, { p: 2, id: 'i' + (++n) }));
+  src.forEach((q, k) => { add({ t: 's', text: 'Area ' + (k + 3), x: X, y: TOP - BAR - 25, w: q.w, h: BAR, rows: 4 }); X += q.w + 140; });
+  add({ t: 'h', text: 'Layout 2 - Standby', x: Math.max(0, Math.round(X / 2 - 1470)), y: 0, w: Math.min(2800, Math.max(600, X - 140)), h: 180 }); return out;
+}
+const pgOf = i => i.p || 1, pgNow = () => V.pg || 1, pgItems = l => l.filter(i => pgOf(i) === pgNow());
+const layGap = () => S.meta.lay ? S.meta.lay.gap ?? 10 : TG;
+/* ----- Areas: their free places, top row first and left to right ----- */
+const areasOf = l => { const s = l.filter(i => i.t === 's').sort((a, b) => pgOf(a) - pgOf(b) || a.y - b.y || a.x - b.x); return s.map((q, k) => ({ s: q, n: k + 1 })); };
+const inArea = (s, i) => i !== s && pgOf(i) === pgOf(s) && i.x + i.w / 2 >= s.x && i.x + i.w / 2 <= s.x + s.w && i.y >= s.y;
+function areaInfo(l, s, gap) {
+  const mine = l.filter(i => inArea(s, i)), ts = mine.filter(i => i.t === 't'), t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, w = t0.w, hh = t0.h, cnt = new Map(); ts.forEach(i => cnt.set(i.y, (cnt.get(i.y) || 0) + 1));
+  const ys = [...cnt].filter(([, c]) => c > 1 || ts.length < 3).map(x => x[0]).sort((a, b) => a - b), pitch = hh + ZH + AH, base = s.y + s.h + 25 + ZH, need = Math.max(s.rows || 0, ys.length); for (let k = 0; ys.length < need && k < need * 2; k++) { const y = base + k * pitch; if (!ys.some(v => Math.abs(v - y) < hh)) ys.push(y); } ys.sort((a, b) => a - b);
+  const block = mine.filter(i => i.t === 't' || i.t === 'b'), free = [];
+  for (const y of ys) { const b = block.filter(i => i.y < y + hh - 1 && i.y + i.h > y + 1); let x = s.x; while (x + w <= s.x + s.w + 1) { const c = b.find(i => x < i.x + i.w + gap - 1 && x + w + gap > i.x + 1); if (c) x = c.x + c.w + gap; else { free.push({ x, y }); x += w + gap; } } }
+  return { rows: ys.length, used: ts.length, free, max: ts.length + free.length, w, h: hh };
+}
+// Change trolley size and spacing. An area keeps its real length when it was typed in (or hold is set); otherwise it follows its trolleys.
+function reSize(l, w, hh, g1, g2, hold, len) {
+  l.spill = [];
+  const t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, k = (w + g2) / (t0.w + g1), dh = hh - t0.h, as = areasOf(l).map(a => ({ s: a.s, x: a.s.x, w: a.s.w, in: l.filter(i => inArea(a.s, i)) })), pgs = [1, 2].map(p => uniq(l.filter(i => i.t === 't' && pgOf(i) === p).map(i => i.y))), end = {};
+  const heads = l.filter(i => i.t === 'h'), was = heads.map(i => { const b = boxOf(l.filter(o => o !== i && pgOf(o) === pgOf(i))); return i.x + i.w / 2 - (b.x + b.r) / 2; });
+  l.forEach(i => { const ys = pgs[pgOf(i) - 1], up = ys.filter(y => y < i.y).length, half = i.t === 't' || i.t === 'z' ? 0 : ys.filter(y => y >= i.y && y < i.y + i.h).length; i.y += dh * up; if (i.t === 't') { i.w = w; i.h = hh; } else if (i.t === 'b') i.h += dh * half; });
+  const placed = new Set();
+  as.forEach(a => {
+    const p = pgOf(a.s), x0 = end[p] === undefined ? a.x : Math.max(end[p] + 140, hold ? a.x : 0), nw = len && len.has(a.s.id) ? len.get(a.s.id) : hold || a.s.fix ? a.w : Math.round((a.w + g1) * k - g2);
+    a.in.forEach(i => { if (placed.has(i.id)) return; placed.add(i.id); i.x = Math.round(x0 + (i.x - a.x) * k); if (i.t === 'z') i.w = Math.round((i.w + g1) * k - g2); else if (i.t === 'a') i.w = nw; else if (i.t === 'b' && !hold) i.w = Math.round((i.w + g1) * k - g2); });
+    a.s.x = x0; a.s.w = nw; const far = Math.max(0, ...a.in.filter(i => i.t === 't' || i.t === 'b').map(i => i.x + i.w)); if (far > x0 + nw + 2) l.spill.push(a.s.text); end[p] = Math.max(x0 + nw, far);
+  });
+  heads.forEach((i, n) => { const b = boxOf(l.filter(o => o !== i && pgOf(o) === pgOf(i))); i.x = Math.max(0, Math.round((b.x + b.r) / 2 + was[n] - i.w / 2)); });
+  return l;
+}
+// Put n new trolleys from the chosen area on; what does not fit moves to the next area.
+function addTr(l, gap, n, from, zone, col) {
+  const nos = freeNos(n, l), out = []; let id = Math.max(0, ...l.map(i => +i.id.slice(1) || 0)), left = n;
+  for (const a of areasOf(l)) {
+    if (a.n < from || !left) continue; const f = areaInfo(l, a.s, gap), put1 = f.free.slice(0, left), got = [];
+    for (const q of put1) {
+      const no = nos.shift(), p = pgOf(a.s) === 2 ? { p: 2 } : {}, near = l.find(i => i.t === 't' && pgOf(i) === pgOf(a.s) && i.y === q.y && Math.abs(i.x + i.w + gap - q.x) < 3), lb0 = near && l.find(i => i.id === near.z && i.auto && i.text === zone);
+      let lb = lb0; if (lb) lb.w = q.x + f.w - lb.x; else l.push(lb = Object.assign({ id: 'i' + (++id), t: 'z', text: zone, x: q.x, y: q.y - ZH, w: f.w, h: ZH, auto: 1 }, p));
+      l.push(Object.assign({ id: 'i' + (++id), t: 't', no, z: lb.id, x: q.x, y: q.y, w: f.w, h: f.h }, col && { f: [col, col] }, p)); got.push(no);
+    }
+    left -= got.length; if (got.length) out.push({ n: a.n, text: a.s.text, nos: got, pg: pgOf(a.s) });
+  }
+  return { out, left };
+}
+// Widest spacing that would make room for the trolleys that did not fit.
+function gapFor(l, gap, need, from) {
+  const room = g => { const c = reSize(clone(l), (l.find(i => i.t === 't') || { w: TW }).w, (l.find(i => i.t === 't') || { h: TH }).h, gap, g, true); return areasOf(c).filter(a => a.n >= from).reduce((x, a) => x + areaInfo(c, a.s, g).free.length, 0); };
+  for (let g = Math.ceil(gap) - 1; g >= 0; g--) if (room(g) >= need) return { g, ok: true }; return { g: 0, ok: false, room: gap > 0 ? room(0) : 0 };
+}
+const capBar = l => { const g = layGap(); return h`<div class="kpi cps">${areasOf(l).filter(a => pgOf(a.s) === pgNow()).map(a => { const f = areaInfo(l, a.s, g); return h`<div class="${f.free.length ? '' : 'r'}"><b>${L(f.used + ' / ' + f.max)}</b>${L(a.n + ' · ' + a.s.text)}<br>${f.free.length ? h`فاضل ${L(f.free.length)}` : h`<strong>${L('FULL CAPACITY')}</strong>`}</div>`; })}</div>`; };
+function addCard(l) {
+  const as = areasOf(l), t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, r = V.addR, num1 = (id, t, v) => h`<div><label for="${id}">${t}</label><input id="${id}" class="ltr" inputmode="decimal" autocomplete="off" value="${v}"></div>`;
+  return h`<details class="sub" id="adC" ${r || V.adO ? 'open' : ''}><summary>ضيف تروليات جديدة</summary><p class="note">بيتحطوا لوحدهم من فوق لتحت ومن الشمال لليمين. لو المكان اتملى، الباقي بيروح للمكان اللي بعده.</p>
+  <div class="row">${num1('adN', 'عدد التروليات', '')}<div><label for="adA">المكان</label><select id="adA">${as.map(a => h`<option value="${a.n}">${a.n} · ${a.s.text}</option>`)}</select></div></div><label for="adZ">اسم المنطقة</label><input id="adZ" autocomplete="off" placeholder="Standby"><button type="button" class="wide pri" style="margin-top:8px" data-act="trAdd">ضيفهم</button>
+  ${r && h`${r.out.length > 0 && h`<div class="good" style="margin-top:8px">${r.out.map(o => h`<p>${L(o.nos.length)} ترولي في ${L(o.n + ' · ' + o.text)}: ${L(o.nos.length > 1 ? o.nos[0] + ' - ' + o.nos[o.nos.length - 1] : o.nos[0])}</p>`)}</div>`}${r.left > 0 && h`<div class="err" role="alert" style="margin-top:8px"><b>${L('FULL CAPACITY')}</b><p>${L(r.left)} ترولي ملهمش مكان.</p><p>${r.fix.ok ? h`الاقتراح: قلّل المسافة بين التروليات من ${L(r.gap)} لـ ${L(r.fix.g)} سم علشان يدخلوا.` : r.gap > 0 ? h`حتى لو المسافة بقت ${L('0')}، هيدخل ${L(r.fix.room)} بس. محتاج مكان أكبر.` : 'المسافة بين التروليات صفر أصلاً. محتاج مكان أكبر.'}</p>${r.fix.ok && h`<button type="button" class="wide pri" data-act="gapFix">قلّل المسافة وضيفهم</button>`}</div>`}`}</details>
+  <details class="sub" id="szC" ${V.szO ? 'open' : ''}><summary>المقاسات والمسافات (سم)</summary><div class="row">${num1('szW', 'عرض الترولي', t0.w)}${num1('szH', 'طول الترولي', t0.h)}${num1('szG', 'المسافة بين التروليات', layGap())}</div><p class="note">الأرقام دي افتراضية لحد ما تكتب مقاسات المصنع.</p>
+  ${as.map(a => h`<h2>${L(a.n + ' · ' + a.s.text)}</h2><div class="row">${num1('szL' + a.n, 'طول المكان', a.s.w)}${num1('szR' + a.n, 'عدد الصفوف', areaInfo(l, a.s, layGap()).rows)}</div>`)}<button type="button" class="wide pri" style="margin-top:8px" data-act="szSave">احفظ المقاسات</button></details>`;
+}
+const layOf = () => S.meta.lay ? { v: 2, gap: layGap(), items: standby(S.meta.lay.items) } : buildLay(mapSecs());
 const boxOf = l => l.length ? l.reduce((b, i) => ({ x: Math.min(b.x, i.x), y: Math.min(b.y, i.y), r: Math.max(b.r, i.x + i.w), b: Math.max(b.b, i.y + i.h) }), { x: 1e9, y: 1e9, r: -1e9, b: -1e9 }) : { x: 0, y: 0, r: 1000, b: 600 };
 const secList = l => l.filter(i => i.t === 's').sort((a, b) => a.y - b.y || a.x - b.x);
 // Zoom: a stored number, or a named view that fits the width: everything, or one section.
 const lvNow = l => V.lv || '';
-function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l); if (!s) return all; const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
+function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l), pad = l.some(i => i.rows && i.p === 2) ? areaEnd(l) : 0; if (pad > all.b) all.b = pad; if (!s) return all; const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
 const layW = () => { const w = document.documentElement.clientWidth; return V.big ? Math.max(innerWidth, innerHeight) - 16 : w < 900 ? w - 8 : Math.min(w, 2400) - 80; };
+const areaEnd = l => Math.max(...secList(l).map(s => s.y + s.h + 25 + (s.rows || 1) * (TH + ZH + AH)));
 function scaleOf(l) { const b = viewBox(l), fit = layW() / Math.max(200, b.r - b.x); if (V.route !== 'layedit' && V.big) return Math.min(fit, (Math.min(innerWidth, innerHeight) - 60) / Math.max(200, b.b - b.y)); return V.lz || (innerWidth < 900 && (V.route === 'layedit' || lvNow(l)) ? .46 : fit); }
 const place = (i, b) => `left:${i.x - b.x}px;top:${i.y - b.y}px;width:${i.w}px;height:${i.h}px`;
+// A plain name over the trolleys: the zone's first words, before model numbers. The full name is in the trolley window.
+const shortZ = t => (/^\s*([^\d+(]*[^\d+(\s])/.exec(t || '') || [0, t || ''])[1];
 // Largest type that fits the zone's box, so short names stay readable.
-const fitText = i => { const t = i.text || ' ', w = Math.max(20, i.w - 26); return Math.floor(Math.max(14, Math.min(34, w / (Math.max(...t.split(/\s+/).map(x => x.length)) * .66), Math.sqrt(w * Math.max(20, i.h - 14) / (t.length * .8))))); };
-const itemIn = i => i.t === 'a' ? h`<i>${(i.d === 'l' ? '‹‹‹ ' : i.d === 'r' ? '››› ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.w / 420)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>${i.text && h`<b dir="auto">${i.text}</b>`}` : h`<b dir="auto" ${i.t === 'z' ? new Safe(`style="font-size:${fitText(i)}px"`) : ''}>${i.text || ''}</b>`;
+const fitText = i => { const t = i.t === 'z' ? shortZ(i.text) || ' ' : i.text || ' ', w = Math.max(20, i.w - 26); return Math.floor(Math.max(14, Math.min(46, w / (Math.max(...t.split(/\s+/).map(x => x.length)) * .66), Math.sqrt(w * Math.max(20, i.h - 14) / (t.length * .8))))); };
+const itemIn = i => i.t === 'a' ? h`<i>${(i.d === 'l' ? '❮❮❮ ' : i.d === 'r' ? '❯❯❯ ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.w / 420)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>${i.text && h`<b dir="auto">${i.text}</b>`}` : h`<b dir="auto" ${i.t === 'z' ? new Safe(`style="font-size:${fitText(i)}px"`) : ''}>${i.t === 'z' ? shortZ(i.text) : i.text || ''}</b>`;
 function planHtml(l, cell, edit) {
-  const b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit ? l : l.filter(i => i.x < b.r && i.x + i.w > b.x);
-  return h`<div class="plan ${edit ? 'ed' : V.big ? 'full' + (innerHeight > innerWidth ? ' rot' : '') : ''}" id="plan" tabindex="0">${!edit && V.big && h`<button type="button" class="fx" data-act="big" aria-label="قفل">✕</button>`}<div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}">${i.t === 't' ? i.no : itemIn(i)}</div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
+  const b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit || !lvNow(l) ? l : l.filter(i => i.t !== 'h' && i.x < b.r && i.x + i.w > b.x), slots = edit ? [] : secList(l).filter(s => pgOf(s) === 2 && see.includes(s)).flatMap(s => { const f = areaInfo(l, s, layGap()); return f.free.map(q => ({ x: q.x, y: q.y, w: f.w, h: f.h })); });
+  return h`<div class="plan ${edit ? 'ed' : V.big ? 'full' + (innerHeight > innerWidth ? ' rot' : '') : ''}" id="plan" tabindex="0">${!edit && V.big && h`<button type="button" class="fx" data-act="big" aria-label="قفل">✕</button>`}<div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}${i.f ? `;background:linear-gradient(${i.f[0] || '#fff'} 50%,${i.f[1] || '#fff'} 0)` : ''}" ${i.d ? new Safe(`data-d="${i.d === 'l' ? 'l' : 'r'}"`) : ''}>${i.t === 't' ? i.no : itemIn(i)}</div>`)}${slots.map(q => h`<div class="it slot" style="${place(q, b)}"></div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
 }
-const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map(i => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.text)}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
+const viewBar = l => { const s = secList(l); return h`<div class="chips pv pgs">${[1, 2].map(p => h`<button type="button" data-act="lpg" data-id="${p}" aria-pressed="${String(pgNow() === p)}">${L('Layout ' + p)} ${p === 1 ? 'الموجود' : 'ستاند باي'}</button>`)}</div><div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map(i => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.text)}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
 
 /* ----- Editor. One working copy, with undo; nothing is stored until Save. ----- */
 let ED = null;
@@ -1995,7 +2079,7 @@ const snap = v => ED.snap ? Math.round(v / ED.step) * ED.step : Math.round(v);
 function mark() { ED.undo.push(JSON.stringify(ED.items)); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = []; ED.dirty = true; }
 const edDraw = () => { if (V.route !== 'layedit') return; const p = $('#plan'), a = p && [p.scrollLeft, p.scrollTop], y = scrollY; render(); const q = $('#plan'); if (a && q) { q.scrollLeft = a[0]; q.scrollTop = a[1]; } scrollTo(0, y); };
 const busyTr = no => { const t = S.trolleys.get(no); return !!t && (t.codes.length > 0 || !!t.w); };
-const freeNos = n => { const u = new Set(ED.items.filter(i => i.t === 't').map(i => i.no)), o = []; for (let k = Math.max(0, ...[...u].map(Number).filter(Number.isFinite)) + 1; o.length < n; k++) if (!u.has(String(k)) && !S.trolleys.has(String(k))) o.push(String(k)); return o; };
+const freeNos = (n, l = ED.items) => { const u = new Set(l.filter(i => i.t === 't').map(i => i.no)), o = []; for (let k = Math.max(0, ...[...u].map(Number).filter(Number.isFinite)) + 1; o.length < n; k++) if (!u.has(String(k)) && !S.trolleys.has(String(k))) o.push(String(k)); return o; };
 const newId = () => 'i' + (ED.n = Math.max(ED.n || 0, ...ED.items.map(i => +i.id.slice(1) || 0)) + 1);
 const keep = l => { const b = boxOf(l), dx = b.x < 0 ? -b.x : 0, dy = b.y < 0 ? -b.y : 0; if (dx || dy) l.forEach(i => { i.x += dx; i.y += dy; }); };
 function shift(dx, dy) { const s = edSel(); if (!s.length) return; const b = boxOf(s); dx = Math.max(dx, -b.x); dy = Math.max(dy, -b.y); mark(); s.forEach(i => { i.x += dx; i.y += dy; }); edDraw(); }
@@ -2004,35 +2088,40 @@ function dup(src) {
   const c = src.map(i => { const o = Object.assign({}, i, { id: 'i' + (Math.max(0, ED.n || 0, ...ED.items.map(q => +q.id.slice(1) || 0)) + ++n), y: i.y + (b.b - b.y) + 30 }); ids.set(i.id, o.id); if (o.t === 't') o.no = nos.shift(); ED.sel.add(o.id); return o; });
   c.forEach(o => { if (o.t === 't' && ids.get(o.z)) o.z = ids.get(o.z); }); ED.items.push(...c); edDraw();
 }
-const EDT = { t: 'ترولي', z: 'اسم منطقة', s: 'عنوان', a: 'ممر', b: 'مكان' };
+const EDT0 = { h: 'العنوان' }, EDT = { t: 'ترولي', z: 'اسم منطقة', s: 'عنوان', a: 'ممر', b: 'مكان' };
 VIEWS.layedit = () => {
-  if (!ED) ED = { items: clone(layOf().items), sel: new Set(), undo: [], redo: [], step: SNAP, gap: TG, snap: true, multi: false, dirty: false };
+  if (!ED) ED = { items: clone(layOf().items), gp: layGap(), sel: new Set(), undo: [], redo: [], step: SNAP, gap: TG, snap: true, multi: false, dirty: false };
   const s = edSel(), one = s.length === 1 && s[0], tr = s.filter(i => i.t === 't'), b = s.length && boxOf(s), t0 = ED.items.find(i => i.t === 't') || { w: TW, h: TH }, zs = ED.items.filter(i => i.t === 'z'), nIn = (id, l, v) => h`<div><label for="${id}">${l}</label><input id="${id}" class="ltr" inputmode="numeric" autocomplete="off" value="${v}"></div>`;
   return h`<h1>تعديل اللاي أوت</h1><p class="note">دوس على أي حاجة واسحبها. اسم المنطقة بيتحرك بتروليّاته. ${ED.dirty && h`<b style="color:var(--red)">فيه تعديلات لسه ما اتحفظتش.</b>`}</p>
-  <div class="edb"><button type="button" class="pri" data-act="edSave">احفظ</button><button type="button" data-act="edQuit">إلغاء</button><button type="button" data-act="edUndo" ${ED.undo.length ? '' : 'disabled'}>تراجع</button><button type="button" data-act="edRedo" ${ED.redo.length ? '' : 'disabled'}>إعادة</button><button type="button" data-act="edMulti" aria-pressed="${String(ED.multi)}">اختيار كذا واحد</button><button type="button" data-act="edSnap" aria-pressed="${String(ED.snap)}">محاذاة للشبكة</button><button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>
-  <div class="edg"><div>${planHtml(ED.items, null, true)}</div><div class="card edp">
+  <div class="edb"><button type="button" class="pri" data-act="edSave">احفظ</button><button type="button" data-act="edQuit">إلغاء</button><button type="button" data-act="edUndo" ${ED.undo.length ? '' : 'disabled'}>تراجع</button><button type="button" data-act="edRedo" ${ED.redo.length ? '' : 'disabled'}>إعادة</button>${[1, 2].map(p => h`<button type="button" data-act="lpg" data-id="${p}" aria-pressed="${String(pgNow() === p)}">${L('Layout ' + p)}</button>`)}<button type="button" data-act="edMulti" aria-pressed="${String(ED.multi)}">اختيار كذا واحد</button><button type="button" data-act="edSnap" aria-pressed="${String(ED.snap)}">محاذاة للشبكة</button><button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>
+  <div class="edg"><div>${planHtml(pgItems(ED.items), null, true)}</div><div class="card edp">
   <details ${s.length ? '' : 'open'}><summary>ضيف</summary><div class="row">${Object.keys(EDT).map(k => h`<button type="button" data-act="edAdd" data-id="${k}">+ ${EDT[k]}</button>`)}</div></details>
-  ${!s.length ? h`<p style="margin-top:10px">مفيش حاجة مختارة. دوس على ترولي أو اسم منطقة.</p><h2>مقاس كل التروليات (سم)</h2><div class="row">${nIn('eTW', 'العرض', t0.w)}${nIn('eTH', 'الارتفاع', t0.h)}</div><p class="note">كل التروليات بنفس المقاس. اللاي أوت بيتظبط لوحده على المقاس الجديد. ${L(TW + ' × ' + TH)} رقم افتراضي، اكتب مقاسكم.</p><button type="button" class="wide" data-act="edSize">طبّق المقاس</button>`
-    : h`<h2 style="margin-top:10px">${one ? EDT[one.t] : h`${L(s.length)} مختارين`} ${one && one.t === 't' && L(one.no)}</h2>
+  ${!s.length ? h`<p style="margin-top:10px">مفيش حاجة مختارة. دوس على ترولي أو اسم منطقة.</p><h2>مقاس كل التروليات (سم)</h2><div class="row">${nIn('eTW', 'العرض', t0.w)}${nIn('eTH', 'الارتفاع', t0.h)}${nIn('eTG', 'المسافة', ED.gp)}</div><p class="note">كل التروليات بنفس المقاس. اللاي أوت بيتظبط لوحده على المقاس الجديد.</p><button type="button" class="wide" data-act="edSize">طبّق المقاس</button>`
+    : h`<h2 style="margin-top:10px">${one ? EDT[one.t] || EDT0[one.t] : h`${L(s.length)} مختارين`} ${one && one.t === 't' && L(one.no)}</h2>
   ${one && one.t === 't' && h`<div class="row">${nIn('eNo', 'رقم الترولي', one.no)}</div>`}${tr.length > 0 && tr.length === s.length && h`<label for="eZ">المنطقة</label><select id="eZ">${!zs.some(z => z.id === tr[0].z) && h`<option value="">غير محدد</option>`}${zs.map(z => h`<option value="${z.id}" ${z.id === tr[0].z ? 'selected' : ''}>${z.text}</option>`)}</select>`}
   ${one && one.t !== 't' && h`<label for="eTx">الاسم</label><input id="eTx" autocomplete="off" value="${one.text || ''}">`}${one && one.t === 'a' && h`<label for="eD">الاتجاه</label><select id="eD">${[['l', '←'], ['r', '→'], ['', 'من غير']].map(([v, x]) => h`<option value="${v}" ${one.d === v ? 'selected' : ''}>${x}</option>`)}</select>`}
   <div class="row">${nIn('eX', 'من الشمال (سم)', b.x)}${nIn('eY', 'من فوق (سم)', b.y)}${one && one.t !== 't' && [nIn('eW', 'العرض (سم)', one.w), nIn('eH', 'الارتفاع (سم)', one.h)]}</div><button type="button" class="wide pri" style="margin-top:8px" data-act="edProp">طبّق</button>
   <h2 style="margin-top:14px">حرّك</h2><div class="pad" dir="ltr"><span>${nIn('eS', 'المسافة (سم)', ED.step)}</span><button type="button" data-act="edMv" data-id="u" aria-label="فوق">↑</button><button type="button" data-act="edMv" data-id="l" aria-label="شمال">←</button><button type="button" data-act="edMv" data-id="d" aria-label="تحت">↓</button><button type="button" data-act="edMv" data-id="r" aria-label="يمين">→</button></div>
   <div class="row" style="margin-top:10px"><button type="button" data-act="edDup">انسخ</button><button type="button" class="dan" data-act="edDel">امسح</button></div>
-  ${s.length > 1 && h`<h2 style="margin-top:14px">المسافة بينهم</h2>${nIn('eG', 'المسافة بينهم (سم)', ED.gap)}<div class="row" style="margin-top:8px"><button type="button" data-act="edRow" data-id="x">صف بالعرض</button><button type="button" data-act="edRow" data-id="y">صف بالطول</button></div><div class="row" style="margin-top:8px"><button type="button" data-act="edAl" data-id="x">ساويهم من الشمال</button><button type="button" data-act="edAl" data-id="y">ساويهم من فوق</button></div>`}`}
+  ${s.length > 1 && h`<h2 style="margin-top:14px">المسافة بينهم</h2>${nIn('eG', 'المسافة بينهم (سم)', ED.gap)}<div class="row" style="margin-top:8px"><button type="button" data-act="edRow" data-id="x">صف بالعرض</button><button type="button" data-act="edRow" data-id="y">صف بالطول</button></div><div class="row" style="margin-top:8px"><button type="button" data-act="edAl" data-id="x">ساويهم من الشمال</button><button type="button" data-act="edAl" data-id="y">ساويهم من فوق</button></div>${tr.length > 1 && h`<button type="button" class="wide" style="margin-top:8px" data-act="edSort">رتّبهم بالرقم: من فوق لتحت، شمال ليمين</button>`}`}`}
   <p class="note" style="margin-top:12px">على الكمبيوتر: ${L('Ctrl+Z')} تراجع، ${L('Ctrl+C / Ctrl+V')} نسخ ولصق، ${L('Delete')} مسح، والأسهم تحريك.</p></div></div>`;
 };
-const cm = id => { const x = $('#' + id), v = x && num(x.value); return v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v); };
+const okSize = (w, hh, g) => { const ok = w >= 20 && w <= 1000 && hh >= 20 && hh <= 1000 && g !== null && g >= 0 && g <= 500; if (!ok) toast(h`اكتب مقاس من ${L('20')} لـ ${L('1000')} سم، والمسافة من ${L('0')}.`); return ok; };
+async function putLay(items, gap) {
+  const t = items.filter(i => i.t === 't'), z = new Map(items.filter(i => i.t === 'z').map(i => [i.id, i.text])), list = t.map(i => ({ no: i.no, zone: z.get(i.z) || tr('غير محدد'), cap: (S.layout.get(i.no) || {}).cap || null })), lay = { v: 2, gap, items }, sum = Object.assign({}, S.meta.layoutSum, { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false });
+  await tx(['layout', 'meta'], x => { const s = x.objectStore('layout'), m = x.objectStore('meta'); s.clear(); list.forEach(i => s.put(i)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'lay', v: lay }); }); S.layout = new Map(list.map(i => [i.no, i])); S.meta.lay = lay; S.meta.layoutSum = sum; tell();
+}
+const cm = id => { const x = $('#' + id), v = x && num(x.value); return v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v * 10) / 10; };
 Object.assign(ACT, {
-  lvw(k) { V.lv = k; V.lz = 0; redraw(); }, lzm(d) { const l = V.route === 'layedit' ? ED.items : layOf().items; V.lz = Math.max(.03, Math.min(1.6, scaleOf(l) * (d === '+' ? scaleOf(l) < .3 ? 1.8 : 1.25 : .8))); V.route === 'layedit' ? edDraw() : redraw(); },
-  layEdit() { V.lz = V.lz || Math.max(.4, Math.min(.7, scaleOf(layOf().items))); go('layedit'); },
+  lpg(p) { V.pg = +p; V.lv = ''; V.lz = 0; if (V.route === 'layedit') { ED.sel.clear(); edDraw(); } else redraw(); }, lvw(k) { V.lv = k; V.lz = 0; redraw(); }, lzm(d) { const l = pgItems(V.route === 'layedit' ? ED.items : layOf().items); V.lz = Math.max(.03, Math.min(1.6, scaleOf(l) * (d === '+' ? scaleOf(l) < .3 ? 1.8 : 1.25 : .8))); V.route === 'layedit' ? edDraw() : redraw(); },
+  layEdit() { V.lz = V.lz || Math.max(.4, Math.min(.7, scaleOf(pgItems(layOf().items)))); go('layedit'); },
   edUndo() { if (!ED.undo.length) return; ED.redo.push(JSON.stringify(ED.items)); ED.items = JSON.parse(ED.undo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
   edRedo() { if (!ED.redo.length) return; ED.undo.push(JSON.stringify(ED.items)); ED.items = JSON.parse(ED.redo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
   edMulti() { ED.multi = !ED.multi; edDraw(); }, edSnap() { ED.snap = !ED.snap; edDraw(); }, edDup() { dup(edSel()); },
   edMv(d) { const v = cm('eS'); if (v > 0) ED.step = v; const n = ED.step; shift(d === 'l' ? -n : d === 'r' ? n : 0, d === 'u' ? -n : d === 'd' ? n : 0); },
   edAdd(k) {
-    mark(); const p = $('#plan'), s = scaleOf(ED.items), t0 = ED.items.find(i => i.t === 't') || { w: TW, h: TH }, near = edSel()[0], o = { id: newId(), t: k, x: snap((p.scrollLeft + 60) / s), y: snap((p.scrollTop + 60) / s), w: k === 't' ? t0.w : 430, h: k === 't' ? t0.h : k === 'z' ? 90 : k === 'b' ? 230 : 60 };
-    if (near) { const b = boxOf(edSel()); o.x = b.r + ED.gap; o.y = b.y; } else o.y = snap(boxOf(ED.items).b + 40); if (k === 't') { o.no = freeNos(1)[0]; o.z = near && (near.t === 't' ? near.z : near.t === 'z' ? near.id : '') || ''; } else o.text = tr(EDT[k]); if (k === 'a') { o.text = ''; o.d = 'r'; } ED.items.push(o); ED.sel = new Set([o.id]); edDraw(); const q = $('#plan'); if (o.y * s > q.scrollTop + q.clientHeight - 80) q.scrollTop = o.y * s - q.clientHeight / 2;
+    mark(); const p = $('#plan'), s = scaleOf(pgItems(ED.items)), t0 = ED.items.find(i => i.t === 't') || { w: TW, h: TH }, near = edSel()[0], o = { id: newId(), t: k, x: snap((p.scrollLeft + 60) / s), y: snap((p.scrollTop + 60) / s), w: k === 't' ? t0.w : 430, h: k === 't' ? t0.h : k === 'z' ? ZH : k === 'b' ? t0.h + ZH : k === 'a' ? AH : BAR };
+    if (near) { const b = boxOf(edSel()); o.x = b.r + ED.gap; o.y = b.y; } else o.y = snap(boxOf(pgItems(ED.items)).b + 40); if (pgNow() === 2) o.p = 2; if (k === 't') { o.no = freeNos(1)[0]; o.z = near && (near.t === 't' ? near.z : near.t === 'z' ? near.id : '') || ''; } else o.text = tr(EDT[k]); if (k === 'a') { o.text = ''; o.d = 'r'; } ED.items.push(o); ED.sel = new Set([o.id]); edDraw(); const q = $('#plan'); if (o.y * s > q.scrollTop + q.clientHeight - 80) q.scrollTop = o.y * s - q.clientHeight / 2;
   },
   edDel() { const s = edSel(), w = s.find(i => i.t === 't' && busyTr(i.no)); if (!s.length) return; if (w) { toast(h`ترولي ${L(w.no)} عليه شغل، فمش هينفع يتمسح من اللاي أوت.`, 7000); return; } mark(); ED.items = ED.items.filter(i => !ED.sel.has(i.id)); ED.sel = new Set(); edDraw(); },
   edProp() {
@@ -2043,21 +2132,34 @@ Object.assign(ACT, {
   },
   // A new trolley size keeps the plan's division: columns stretch, and rows below move by the difference.
   edSize() {
-    const w = cm('eTW'), hh = cm('eTH'), t = ED.items.filter(i => i.t === 't'), t0 = t[0]; if (!t0) return; if (!(w >= 20 && w <= 1000 && hh >= 20 && hh <= 1000)) { toast(h`اكتب مقاس من ${L('20')} لـ ${L('1000')} سم.`); return; }
-    mark(); const k = (w + TG) / (t0.w + TG), dh = hh - t0.h, ys = uniq(t.map(i => i.y)); ED.items.forEach(i => { const up = ys.filter(y => y < i.y).length, in1 = i.t !== 't' && i.t !== 'z' ? ys.filter(y => y >= i.y && y < i.y + i.h).length : 0; i.x = Math.round(i.x * k); i.y += dh * up; if (i.t === 't') { i.w = w; i.h = hh; } else { i.w = Math.round((i.w + TG) * k - TG); i.h += dh * in1; } }); edDraw();
+    const w = cm('eTW'), hh = cm('eTH'), g = cm('eTG'); if (!okSize(w, hh, g)) return; mark(); reSize(ED.items, w, hh, ED.gp, g); ED.gp = g; edDraw();
   },
+  // Same places, numbers in order: top to bottom, left to right.
+  edSort() { const s = edSel().filter(i => i.t === 't'); if (s.length < 2) return; const w = s.find(i => busyTr(i.no)); mark(); const at = s.map(i => ({ x: i.x, y: i.y, z: i.z, p: i.p })).sort((a, b) => a.y - b.y || a.x - b.x); s.sort((a, b) => a.no.localeCompare(b.no, 'en', { numeric: true })).forEach((i, k) => { Object.assign(i, at[k]); if (!at[k].p) delete i.p; }); edDraw(); if (w) toast(h`الترولي بيتنقل بشغله.`); },
   edRow(a) { const g = cm('eG'), s = edSel(), n = a === 'x' ? 'w' : 'h'; if (g === null) return; ED.gap = g; mark(); s.sort((p, q) => p[a] - q[a] || p.x - q.x); let at = s[0][a]; const o = a === 'x' ? 'y' : 'x', b = Math.min(...s.map(i => i[o])); s.forEach(i => { i[a] = at; i[o] = b; at += i[n] + g; }); edDraw(); },
   edAl(a) { const s = edSel(); mark(); const b = Math.min(...s.map(i => i[a])); s.forEach(i => { i[a] = b; }); edDraw(); },
   async edQuit() { if (ED.dirty && !await ask(h`<h2>تلغي التعديلات؟</h2><p>كل اللي عدّلته من آخر حفظ هيضيع.</p>`, 'الغيها', 'رجوع', true)) return; ED = null; V.lz = 0; go('map'); },
   async edSave() {
-    keep(ED.items); const t = ED.items.filter(i => i.t === 't'); if (!t.length) { toast(h`اللاي أوت لازم يكون فيها ترولي واحد على الأقل.`); return; }
-    const z = new Map(ED.items.filter(i => i.t === 'z').map(i => [i.id, i.text])), list = t.map(i => ({ no: i.no, zone: z.get(i.z) || tr('غير محدد'), cap: (S.layout.get(i.no) || {}).cap || null })), lay = { v: 1, items: ED.items }, sum = Object.assign({}, S.meta.layoutSum, { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false });
-    await tx(['layout', 'meta'], x => { const s = x.objectStore('layout'), m = x.objectStore('meta'); s.clear(); list.forEach(i => s.put(i)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'lay', v: lay }); }); S.layout = new Map(list.map(i => [i.no, i])); S.meta.lay = lay; S.meta.layoutSum = sum; ED = null; V.lz = 0; tell(); go('map'); toast(h`اللاي أوت اتحفظت.`);
+    [1, 2].forEach(p => keep(ED.items.filter(i => pgOf(i) === p))); if (!ED.items.some(i => i.t === 't' && pgOf(i) === 1)) { toast(h`اللاي أوت لازم يكون فيها ترولي واحد على الأقل.`); return; }
+    await putLay(ED.items, ED.gp); ED = null; V.lz = 0; go('map'); toast(h`اللاي أوت اتحفظت.`);
+  },
+  async trAdd() {
+    const n = cm('adN'), from = +$('#adA').value, zone = $('#adZ').value.replace(/\s+/g, ' ').trim() || 'Standby', l = clone(layOf().items), gap = layGap(); if (!(n > 0 && n <= 500)) { toast(h`اكتب عدد التروليات.`); return; }
+    const r = addTr(l, gap, n, from, zone); V.addR = Object.assign(r, { gap, from, zone, fix: r.left ? gapFor(l, gap, r.left, from) : null }); if (r.out.length) { await putLay(l, gap); V.pg = r.out[r.out.length - 1].pg; V.lv = ''; } redraw();
+  },
+  async gapFix() {
+    const o = V.addR; if (!o || !o.fix || !o.fix.ok) return; const l = clone(layOf().items), t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, g = o.fix.g; reSize(l, t0.w, t0.h, layGap(), g, true); const r = addTr(l, g, o.left, o.from, o.zone); V.addR = Object.assign(r, { gap: g, from: o.from, zone: o.zone, fix: r.left ? gapFor(l, g, r.left, o.from) : null }); await putLay(l, g); redraw();
+  },
+  async szSave() {
+    const w = cm('szW'), hh = cm('szH'), g = cm('szG'); if (!okSize(w, hh, g)) return; const l = clone(layOf().items), as = areasOf(l), typed = as.map(a => [cm('szL' + a.n), cm('szR' + a.n), a.s.w]); if (typed.some(x => !(x[0] >= w && x[0] <= 100000 && x[1] >= 1 && x[1] <= 30))) { toast(h`راجع طول المكان وعدد الصفوف.`); return; }
+    const len = new Map(); as.forEach((a, k) => { a.s.rows = typed[k][1]; if (typed[k][0] !== typed[k][2]) a.s.fix = 1; if (a.s.fix) len.set(a.s.id, typed[k][0]); }); reSize(l, w, hh, layGap(), g, false, len);
+    if (l.spill.length && !await ask(h`<h2>${L('FULL CAPACITY')}</h2><p>التروليات اللي في ${L(l.spill.join(', '))} أطول من المكان بالمقاسات دي. الاقتراح: قلّل المسافة بين التروليات.</p>`, 'احفظ برضه', 'رجوع', true)) return;
+    V.addR = null; await putLay(l, g); V.lv = ''; V.lz = 0; redraw(); toast(h`المقاسات اتحفظت.`);
   }
 });
 // Pointer: drag what is selected; drag empty floor to select a group (mouse, or "select several" on touch).
 main.addEventListener('pointerdown', e => {
-  const pl = e.target.closest('#plan.ed #pl'); if (!pl || !ED || e.button) return; const k = scaleOf(ED.items), el = e.target.closest('[data-i]'), add = ED.multi || e.shiftKey || e.ctrlKey, x0 = e.clientX, y0 = e.clientY;
+  const pl = e.target.closest('#plan.ed #pl'); if (!pl || !ED || e.button) return; const k = scaleOf(pgItems(ED.items)), el = e.target.closest('[data-i]'), add = ED.multi || e.shiftKey || e.ctrlKey, x0 = e.clientX, y0 = e.clientY;
   if (!el && e.pointerType !== 'mouse' && !ED.multi) { ED.tap = true; return; } e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const r = pl.getBoundingClientRect(), id = el && el.dataset.i, had = id && ED.sel.has(id); let moved = false, dx = 0, dy = 0;
   if (id && !had) { if (!add) ED.sel.clear(); ED.sel.add(id); if (edIt(id).t === 'z') ED.items.forEach(i => { if (i.t === 't' && i.z === id) ED.sel.add(i.id); }); pl.querySelectorAll('[data-i]').forEach(x => x.classList.toggle('on', ED.sel.has(x.dataset.i))); }
@@ -2070,7 +2172,7 @@ main.addEventListener('pointerdown', e => {
   const up = v => {
     if (v.pointerId !== e.pointerId) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     if (id) { if (moved && (dx || dy) && v.type === 'pointerup') { mark(); s.forEach(i => { i.x += dx; i.y += dy; }); } else if (!moved && had) { if (add) ED.sel.delete(id); else ED.sel = new Set([id]); } }
-    else if (moved) { const X = (Math.min(x0, v.clientX) - r.left) / k, Y = (Math.min(y0, v.clientY) - r.top) / k, W = Math.abs(v.clientX - x0) / k, H2 = Math.abs(v.clientY - y0) / k; if (!add) ED.sel.clear(); ED.items.forEach(i => { if (i.x < X + W && i.x + i.w > X && i.y < Y + H2 && i.y + i.h > Y) ED.sel.add(i.id); }); }
+    else if (moved) { const X = (Math.min(x0, v.clientX) - r.left) / k, Y = (Math.min(y0, v.clientY) - r.top) / k, W = Math.abs(v.clientX - x0) / k, H2 = Math.abs(v.clientY - y0) / k; if (!add) ED.sel.clear(); pgItems(ED.items).forEach(i => { if (i.x < X + W && i.x + i.w > X && i.y < Y + H2 && i.y + i.h > Y) ED.sel.add(i.id); }); }
     else if (!ED.multi) ED.sel.clear();
     edDraw();
   };
@@ -2079,69 +2181,40 @@ main.addEventListener('pointerdown', e => {
 main.addEventListener('click', e => { if (ED && ED.tap && e.target.closest('#plan.ed') && !e.target.closest('[data-i]')) { ED.sel.clear(); edDraw(); } if (ED) ED.tap = false; });
 addEventListener('keydown', e => {
   if (V.route !== 'layedit' || !ED || dlg.open || !allowed('layedit') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), a = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
-  const f = c && k === 'z' ? () => e.shiftKey ? ACT.edRedo() : ACT.edUndo() : c && k === 'y' ? ACT.edRedo : c && k === 'c' ? () => { ED.clip = clone(edSel()); } : c && k === 'v' ? () => dup(ED.clip || []) : c && k === 'd' ? ACT.edDup : c && k === 'a' ? () => { ED.sel = new Set(ED.items.map(i => i.id)); edDraw(); } : k === 'delete' || k === 'backspace' ? () => ACT.edDel() : a && ED.sel.size ? () => shift(a[0] * ED.step, a[1] * ED.step) : null;
+  const f = c && k === 'z' ? () => e.shiftKey ? ACT.edRedo() : ACT.edUndo() : c && k === 'y' ? ACT.edRedo : c && k === 'c' ? () => { ED.clip = clone(edSel()); } : c && k === 'v' ? () => dup(ED.clip || []) : c && k === 'd' ? ACT.edDup : c && k === 'a' ? () => { ED.sel = new Set(pgItems(ED.items).map(i => i.id)); edDraw(); } : k === 'delete' || k === 'backspace' ? () => ACT.edDel() : a && ED.sel.size ? () => shift(a[0] * ED.step, a[1] * ED.step) : null;
   if (f) { e.preventDefault(); f(); }
 });
 addEventListener('beforeunload', e => { if (ED && ED.dirty) e.preventDefault(); });
-let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (V.route === 'map' && !sheet.open && !dlg.open) redraw(); }, 200); });
+let rsz, rszW = innerWidth; addEventListener('resize', () => { if (innerWidth === rszW && !V.big) return; rszW = innerWidth; clearTimeout(rsz);   // a phone keyboard changes the height only
+  rsz = setTimeout(() => { if (V.route === 'map' && !sheet.open && !dlg.open) redraw(); }, 200); });
 
-/* ===== 9i. Select any text: copy it, and see what the data knows about it ===== */
+/* ===== 9i. Select any text and copy it ===== */
 const pick = document.createElement('div'); pick.id = 'pick'; pick.hidden = true; pick.setAttribute('role', 'region'); document.body.append(pick);
-let pickTx = '', pickOut = '', pickHeld = false, ptrDown = false, selT;
+let pickTx = '', pickHeld = false, ptrDown = false, selT;
 const inPick = n => n && pick.contains(n.nodeType === 1 ? n : n.parentNode);
 const selText = () => { const s = getSelection(), a = document.activeElement; return !s || s.isCollapsed || inPick(s.anchorNode) || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.contains && s.anchorNode && s.anchorNode.contains(a)) ? '' : String(s).trim(); };
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (_) { /* plain http or refused: the old way below */ }
   const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; pick.parentNode.append(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} a.remove(); return ok;
 }
-// Exact identities first (trolley, code, job, project, zone), then the kitting rows that share most of the words.
-function lookUp(text) {
-  const out = [], whole = fold(text), toks = uniq(whole.split(/[\s|;·]+/).map(x => x.replace(/^[("'«،,.:]+|[)"'»،,.:]+$/g, '')).filter(x => /[\p{L}\p{N}]/u.test(x))).slice(0, 40), seen = new Set(), once = (k, f) => { if (!seen.has(k) && out.length < 6) { seen.add(k); out.push(f()); } };
-  const trs = [...text.matchAll(/(?:ترولي|trolley)\s*#?(\d{1,4})/gi)].map(m => trKey(m[1])); if (toks.length === 1 && /^\d{1,4}$/.test(toks[0])) trs.push(trKey(toks[0]));
-  for (const no of trs) if (S.layout.has(no) || S.trolleys.has(no)) once('t' + no, () => {
-    const t = S.trolleys.get(no), us = t ? unitsOf(t, planIdx()) : [];
-    return { h: h`ترولي ${L(no)}`, act: ['mOpen', no], kv: [['المنطقة', zoneOf(no)], ...(us.length ? us.flatMap(u => [['الكود', u.p || '-'], ['النسبة', u.pct + '%'], ...(u.st && u.st.req ? [['السلوك', unitN(u).join(' / ')], ['صفوف ناقصة', n0(u.st.miss)]] : [])]) : [['الحالة', 'فاضي']])] };
-  });
-  for (const x of toks) {
-    const ps = x.length < 6 ? [] : uniq([codeKey(x)].filter(p => S.kit.has(p) || S.jobProducts.has(p)).concat(S.prodLoose.get(loose(x)) || []));
-    for (const p of ps.slice(0, 3)) once('p' + p, () => {
-      const d = S.kit.get(p), js = [...S.jobs.values()].filter(j => j.ps.includes(p)), on = [...S.trolleys.values()].flatMap(t => t.codes.filter(c => c.p === p).map(c => t.no + ' (' + (codeStat(t, c).pct ?? 0) + '%)')), st = {}; js.forEach(j => { st[j.st || '-'] = (st[j.st || '-'] || 0) + 1; });
-      return { h: h`الكود ${L(p)}`, act: S.kit.has(p) ? ['dOpen', p] : null, kv: [['البروجكت', commonOf(p) || '-'], ...(d ? [['كمية الخطة', d.plan ?? '-'], ['صفوف القايمة', n0(d.rows.length)], ['السلوك المطلوبة', n0(reqSum(p))]] : [['قايمة التجهيز', 'مش مستوردة']]), ['التروليات', on.join('، ') || '-'], ...(js.length ? [['أوامر الشغل', n0(js.length)], ...Object.entries(st)] : [])] };
-    });
-    const j = S.jobs.get(keyOf(x)); if (j) once('j' + j.s, () => { const sc = S.scans.filter(s => keyOf(s.serial) === j.s); return { h: h`أمر شغل ${L(j.s)}`, kv: [['الحالة', j.st || '-'], ['الأكواد', j.ps.join('، ') || '-'], ['السلك', [j.wA, j.lA].filter(Boolean).join(' · ')], ...(j.wB ? [['السلك التاني', [j.wB, j.lB].filter(Boolean).join(' · ')]] : []), ['ترمنال A', j.tA || '-'], ['سيل A', j.sA || '-'], ['ترمنال B', j.tB || '-'], ['سيل B', j.sB || '-'], ['المطلوب', n0(j.pq || 0)], ['المقصوص', n0(j.aq || 0)], ['الباندل', j.bq.join('، ') || '-'], ['اتمسح', sc.length ? sc.length + ' × ' + uniq(sc.map(s => s.tr)).filter(Boolean).join('، ') : 'لسه']] }; });
-  }
-  const zs = [...S.layout.values()].filter(x => whole.length > 1 && fold(x.zone) === whole); if (zs.length) once('z', () => ({ h: h`منطقة ${L(zs[0].zone)}`, kv: [['التروليات', n0(zs.length)], ['الأرقام', zs.map(x => x.no).join('، ')], ['عليها شغل', n0(zs.filter(x => busyTr(x.no)).length)]] }));
-  const cm0 = (S.commons.get(keyOf(text)) || []); if (cm0.length && !out.length) once('c', () => ({ h: h`بروجكت ${L(whole)}`, kv: [['الأكواد', uniq(cm0).slice(0, 30).join('، ')]] }));
-  if (!out.length || (toks.length === 1 && trs.length)) {
-    const want = new Set(toks.flatMap(x => [x, lenKey(x), termKey(x)]).filter(Boolean)); let best = 0, hit = [];
-    for (const r of S.rowById.values()) { let n = 0; for (const x of new Set([r.w, r.l, r.ta, r.tb, r.as, r.bs, r.cc, r.cg, r.sub, r.ksa, r.ksb].join(' ').toUpperCase().split(/\s+/))) if (x && want.has(x)) n++; if (n > best) { best = n; hit = []; } if (n && n === best) hit.push(r); }
-    const js = toks.length === 1 && toks[0].length > 4 ? [...S.jobs.values()].filter(j => [j.sA, j.sB, j.sC, j.sD].some(v => termKey(v) === termKey(toks[0]))) : [];
-    if (js.length) once('s', () => ({ h: h`سيل ${L(toks[0])}`, kv: [['أوامر الشغل', n0(js.length)], ['الأكواد', uniq(js.flatMap(j => j.ps)).slice(0, 12).join('، ')]] }));
-    if (best && (toks.length === 1 || best > 1)) once('r', () => ({ h: h`${L(n0(hit.length))} صف في قايمة التجهيز`, kv: [['الأكواد', n0(uniq(hit.map(r => r.p)).length)], ['السلوك المطلوبة', n0(hit.reduce((a, r) => a + (r.out ? 0 : r.req || 0), 0))]], rows: hit.slice(0, 8), more: hit.length - 8 }));
-  }
-  return out;
-}
-const RH = ['الكود', 'السلك', 'الطول', 'ترمنال A', 'ترمنال B', 'A / B', 'المطلوب'], rowV = r => [r.p, r.w, r.l, r.ta || '-', r.tb || '-', [r.as, r.bs].filter(Boolean).join(' / ') || '-', r.req ?? '-'];
 function showPick(text) {
-  if (!text || !me()) return hidePick(); if (text === pickTx && !pick.hidden) return; pickTx = text; const l = text.length > 400 ? [] : lookUp(text);
-  pickOut = l.map(c => [tr(String(c.h.s).replace(/<[^>]*>/g, '')), ...c.kv.map(x => tr(x[0]) + '\t' + tr(String(x[1]))), ...(c.rows ? [RH.map(tr).join('\t'), ...c.rows.map(r => rowV(r).join('\t'))] : [])].join('\n')).join('\n\n');
-  (dlg.open ? dlg : sheet.open ? sheet : document.body).append(pick);
-  put(pick, h`<div class="pkt"><b dir="auto">${text.length > 90 ? text.slice(0, 90) + '…' : text}</b><button type="button" class="pri" data-pk="copy">انسخ</button><button type="button" data-pk="x" aria-label="قفل">✕</button></div>${l.length ? h`<div class="pkb">${l.map(c => h`<section><h2>${c.h}</h2><dl class="kv">${c.kv.map(([a, b]) => h`<dt>${a}</dt><dd>${/[\u0600-\u06FF]{2}/.test(b) ? tr(String(b)) : L(b)}</dd>`)}</dl>${c.rows && h`<div class="tw"><table><tr>${RH.map(x => h`<th>${x}</th>`)}</tr>${c.rows.map(r => h`<tr>${rowV(r).map(v => h`<td>${L(v)}</td>`)}</tr>`)}</table></div>${c.more > 0 && h`<p class="note">وكمان ${L(n0(c.more))} صف.</p>`}`}${c.act && !sheet.open && allowed(c.act[0]) && h`<button type="button" class="wide" data-pk="${c.act[0]}" data-v="${c.act[1]}">افتح</button>`}</section>`)}</div><button type="button" class="wide" data-pk="data">انسخ البيانات دي</button>` : h`<p class="note">مفيش بيانات متسجلة عن النص ده.</p>`}`); pick.hidden = false;
+  if (!text || !me()) return hidePick(); if (text === pickTx && !pick.hidden) return; pickTx = text; (dlg.open ? dlg : sheet.open ? sheet : document.body).append(pick);
+  put(pick, h`<button type="button" class="pri" data-pk="copy">انسخ</button><button type="button" data-pk="x" aria-label="قفل">✕</button>`); pick.hidden = false;
 }
 function hidePick() { if (pick.hidden) return; pick.hidden = true; pickTx = ''; pickHeld = false; document.body.append(pick); }
 document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(() => { if (ptrDown) return; const s = getSelection(); if (s && inPick(s.anchorNode) && !s.isCollapsed) return; const t = selText(); if (t) { pickHeld = false; showPick(t); } else if (!pickHeld) { if (!pick.hidden) { hidePick(); keepFocus(); } } }, 220); });
 // Keep the selection while the bar is tapped; close a held one when anything else is tapped.
 pick.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
 pick.addEventListener('click', async e => {
-  const b = e.target.closest('[data-pk]'); if (!b) return; const k = b.dataset.pk, v = b.dataset.v;
-  if (k === 'copy' || k === 'data') { const ok = await copyText(k === 'copy' ? pickTx : pickOut); toast(ok ? h`اتنسخ.` : h`المتصفح منع النسخ. دوس على النص مطوّل واختار نسخ.`); return; }
-  getSelection().removeAllRanges(); hidePick(); if (k !== 'x') ACT[k](v); else keepFocus();
+  const b = e.target.closest('[data-pk]'); if (!b) return; const k = b.dataset.pk;
+  if (k === 'copy') { const ok = await copyText(pickTx); getSelection().removeAllRanges(); hidePick(); keepFocus(); toast(ok ? h`اتنسخ.` : h`المتصفح منع النسخ. دوس على النص مطوّل واختار نسخ.`); return; }
+  getSelection().removeAllRanges(); hidePick(); keepFocus();
 });
 sheet.addEventListener('close', hidePick); dlg.addEventListener('close', hidePick); addEventListener('hashchange', () => { hidePick(); V.big = false; });
 // Text inside buttons cannot be selected by browsers: hold it (or right-click) to get the same bar.
 let holdT, holdXY, holdN = null, eat = 0;
 const holdOn = e => { const b = e.target.closest && e.target.closest('main button,#sheet button,main summary'); return b && !b.closest('.ed,.edb,.pc,.du') && b.textContent.trim() ? (e.target.closest('bdi') || (b.matches('.cell') ? null : b)) || b : null; };
-const hold = n => { eat = Date.now(); pickHeld = true; const c = n.closest('.cell'); showPick(c ? tr('ترولي') + ' ' + c.dataset.id : n.innerText.replace(/\s*\n\s*/g, ' ').trim()); };
+const hold = n => { eat = Date.now(); pickHeld = true; const c = n.closest('.cell'); showPick(c ? c.dataset.id : n.innerText.replace(/\s*\n\s*/g, ' ').trim()); };
 document.addEventListener('pointerdown', e => { ptrDown = true; clearTimeout(holdT); if (pickHeld && !pick.contains(e.target)) hidePick(); eat = 0; const n = holdOn(e); holdN = null; if (n && !e.button) { if (e.pointerType === 'mouse') holdN = n; holdXY = [e.clientX, e.clientY]; holdT = setTimeout(() => hold(n), 550); } }, true);
 document.addEventListener('pointermove', e => { if (holdXY && Math.hypot(e.clientX - holdXY[0], e.clientY - holdXY[1]) > 8) clearTimeout(holdT); }, true);
 const ptrUp = e => { ptrDown = false; clearTimeout(holdT); if (holdN && !eat && e.type === 'pointerup' && Math.abs(e.clientX - holdXY[0]) > 14 && holdN.closest('button,summary') === (e.target.closest && e.target.closest('button,summary'))) hold(holdN); holdN = null;   // dragging over a row with the mouse selects it too
@@ -2151,7 +2224,7 @@ document.addEventListener('contextmenu', e => { const n = holdOn(e); if (n) { e.
 document.addEventListener('click', e => { if (eat && Date.now() - eat < 700 && !pick.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } eat = 0; }, true);
 // The whole plan can be tiny on a phone: a tap opens the nearest trolley.
 document.addEventListener('click', e => {
-  const p = e.target.closest('.plan:not(.ed)'); if (!p || e.target.closest('[data-act]') || scaleOf(layOf().items) > .36 || selText()) return; let best = 45, no = '';
+  const p = e.target.closest('.plan:not(.ed)'); if (!p || e.target.closest('[data-act]') || scaleOf(pgItems(layOf().items)) > .36 || selText()) return; let best = 45, no = '';
   p.querySelectorAll('.cell').forEach(c => { const r = c.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (d < best) { best = d; no = c.dataset.id; } }); if (no) ACT.mOpen(no);
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.open && !dlg.open) { hidePick(); if (V.big) ACT.big(); } });
@@ -3131,7 +3204,44 @@ const EN = {
 "منطقة":"Zone",
 "نسبة مكتوبة بالإيد، مفيش قايمة تجهيز للكود":"percentage set by hand, no kitting list for the code",
 "وكمان":"and",
-"وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد":"Plus deadlines, undoing deliveries and linking trolleys to codes"
+"وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد":"Plus deadlines, undoing deliveries and linking trolleys to codes",
+"، هيدخل":", only",
+"أطول من المكان بالمقاسات دي. الاقتراح: قلّل المسافة بين التروليات.":"are longer than the area at these sizes. Recommended: reduce the space between trolleys.",
+"احفظ المقاسات":"Save sizes",
+"احفظ برضه":"Save anyway",
+"اسم المنطقة":"Zone name",
+"اكتب عدد التروليات.":"Type the number of trolleys.",
+"الأرقام دي افتراضية لحد ما تكتب مقاسات المصنع.":"These numbers are defaults until you type the factory's sizes.",
+"الاقتراح: قلّل المسافة بين التروليات من":"Recommended: reduce the space between trolleys from",
+"الترولي بيتنقل بشغله.":"A trolley moves with its work.",
+"التروليات اللي في":"The trolleys in",
+"العنوان":"Heading",
+"المسافة":"Space",
+"المسافة بين التروليات":"Space between trolleys",
+"المسافة بين التروليات صفر أصلاً. محتاج مكان أكبر.":"The space between trolleys is already zero. A bigger area is needed.",
+"المقاسات اتحفظت.":"Sizes saved.",
+"المقاسات والمسافات (سم)":"Sizes and spacing (cm)",
+"المكان":"Area",
+"الموجود":"Actual",
+"بس. محتاج مكان أكبر.":"will fit. A bigger area is needed.",
+"بيتحطوا لوحدهم من فوق لتحت ومن الشمال لليمين. لو المكان اتملى، الباقي بيروح للمكان اللي بعده.":"They are placed automatically, top to bottom and left to right. When an area is full, the rest go to the next area.",
+"ترولي في":"trolleys in",
+"ترولي ملهمش مكان.":"trolleys have no place.",
+"حتى لو المسافة بقت":"Even with a space of",
+"راجع طول المكان وعدد الصفوف.":"Check the area lengths and the number of rows.",
+"رتّبهم بالرقم: من فوق لتحت، شمال ليمين":"Sort by number: top to bottom, left to right",
+"ستاند باي":"Standby",
+"سم علشان يدخلوا.":"cm so they fit.",
+"سم، والمسافة من":"cm, and a space from",
+"ضيف تروليات جديدة":"Add new trolleys",
+"ضيفهم":"Add them",
+"طول الترولي":"Trolley length",
+"طول المكان":"Area length",
+"عدد التروليات":"Number of trolleys",
+"عدد الصفوف":"Rows",
+"عرض الترولي":"Trolley width",
+"فاضل":"Free:",
+"قلّل المسافة وضيفهم":"Reduce the space and add them"
 };
 /* ===== 10. Start ===== */
 (async () => {
