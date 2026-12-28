@@ -7,7 +7,7 @@
     batch ticket; the app says what is still missing. Everything is stored in this
     browser (IndexedDB). There is no server part: two handhelds do NOT see each other.
     English and Egyptian Arabic; a layout dashboard, a value stream map and user roles.
-    Sign-in: a new device starts with admin / 123 (must be changed), or New user. Accounts are
+    Sign-in: users are added inside the app, under Databases > Users. Accounts are
     local to the device and organise the work; they are not server-grade security.
 
   HOW TO HOST IT
@@ -1653,7 +1653,7 @@ VIEWS.home = () => {
   <div class="tiles">${TILES.filter(x => allowed(x[0])).map(([r, n]) => h`<button type="button" data-go="${r}">${icon(r)}<span>${n}<br><small lang="${lang === 'ar' ? 'en' : 'ar'}">${other(n)}</small></span></button>`)}</div>`;
 };
 VIEWS.dbs = () => {
-  const c = [['trdb', 'trolley', 'داتابيز التروليات', S.reg.size, 'كل ترولي وبروجكته'], ['projdb', 'map', 'داتابيز البروجكتات', uniq([...S.kit.keys(), ...S.jobProducts.keys()]).length, 'السيركتس لكل ديريفيتيف'], ['plandb', 'totals', 'داتابيز البلان', S.plans.size, 'المطلوب واللي اتقطع لكل بلان']];
+  const c = [['trdb', 'trolley', 'داتابيز التروليات', S.reg.size, 'كل ترولي وبروجكته'], ['projdb', 'map', 'داتابيز البروجكتات', uniq([...S.kit.keys(), ...S.jobProducts.keys()]).length, 'السيركتس لكل ديريفيتيف'], ['plandb', 'totals', 'داتابيز البلان', S.plans.size, 'المطلوب واللي اتقطع لكل بلان']]; if (allowed('users')) c.push(['users', 'user', 'المستخدمين', S.users.size, 'ضيف مستخدم وغيّر وظيفته']);
   return h`<h1>قواعد البيانات</h1><p class="note">كل اللي متسجل على الجهاز ده. دوس على أي داتابيز علشان تفتحها، تدور فيها وتصدّرها.</p><div class="grid" style="margin-bottom:12px">${c.map(([r, i, n, x, d]) => h`<button type="button" class="card tr" style="margin:0" data-go="${r}"><span class="t"><span>${icon(i)} ${n}</span><span>${L(n0(x))}</span></span><span class="note">${d}</span></button>`)}</div>
   <h2>الجداول</h2><div class="grid">${Object.keys(DB).filter(k => k !== 'reg').map(k => h`<button type="button" class="card tr" style="margin:0" data-act="dbGo" data-id="${k}"><span class="t"><span>${DB[k][0]}</span><span>${L(n0(DB[k][1]().length))}</span></span><span class="note">${DB[k][2].slice(0, 4).map((x, i) => [i ? ' · ' : '', x[0]])}</span></button>`)}</div>`;
 };
@@ -1920,28 +1920,25 @@ const pwIn = (id, l, ac = 'current-password') => h`<label for="${id}">${l}</labe
 const fresh = () => ![...S.users.values()].some(x => !x.off && !x.must && lvl(x.role) === 3);
 const inU = (id, l, v = '') => h`<label for="${id}">${l}</label><input id="${id}" class="ltr" autocomplete="${id === 'lu' ? 'username' : 'off'}" autocapitalize="none" autocorrect="off" spellcheck="false" value="${v}">`;
 function loginScreen() {
-  $('#nav').hidden = true; main.className = 'in'; headerBar(); if (sheet.open) sheet.close(); const must = V.must && S.users.get(V.must), nw = !must && V.lNew, fr = fresh();
-  put(main, h`<form class="card" data-login style="max-width:440px;margin:24px auto"><h1>${must ? 'اعمل باسورد خاص بيك' : nw ? 'مستخدم جديد' : 'تسجيل الدخول'}</h1>${V.lErr && h`<div class="err" role="alert">${V.lErr}</div>`}${V.lOk && h`<div class="info" role="status">${V.lOk}</div>`}
+  $('#nav').hidden = true; main.className = 'in'; headerBar(); if (sheet.open) sheet.close(); const must = V.must && S.users.get(V.must);
+  put(main, h`<form class="card" data-login style="max-width:440px;margin:24px auto"><h1>${must ? 'اعمل باسورد خاص بيك' : 'تسجيل الدخول'}</h1>${V.lErr && h`<div class="err" role="alert">${V.lErr}</div>`}${V.lOk && h`<div class="info" role="status">${V.lOk}</div>`}
   ${must ? h`<p>أهلاً ${L(must.name || must.u)}. دي أول مرة تدخل، فاختار باسورد جديد ليك انت بس.</p>${pwIn('lp', 'الباسورد الجديد', 'new-password')}${pwIn('lq', 'الباسورد تاني', 'new-password')}`
-    : nw ? h`${inU('lu', 'اليوزر نيم')}<label for="ln">الاسم</label><input id="ln" autocomplete="off">${fr ? h`<p class="note">أول مستخدم على الجهاز ده بيبقى الديفلوبر، ويقدر يضيف الباقي.</p>${pwIn('lp', 'الباسورد', 'new-password')}${pwIn('lq', 'الباسورد تاني', 'new-password')}` : h`${roleSel('lr', 'lsop')}<label for="lp">باسورد أول مرة</label><input id="lp" class="ltr" autocomplete="off" value="123"><p class="note">أول ما يدخل، التطبيق هيطلب منه يعمل باسورد خاص بيه.</p><h2>موافقة الأدمن</h2>${inU('au', 'يوزر الأدمن')}${pwIn('ap', 'باسورد الأدمن', 'off')}`}`
     : h`${inU('lu', 'اليوزر نيم', V.lu || '')}${pwIn('lp', 'الباسورد')}`}
-  <button class="big pri wide" style="margin-top:14px">${must ? 'احفظ وادخل' : nw ? 'ضيف المستخدم' : 'ادخل'}</button><button type="button" class="big wide" style="margin-top:10px" data-act="lSwap">${must || nw ? 'رجوع لتسجيل الدخول' : 'مستخدم جديد'}</button>
-  ${!must && !nw && fr && h`<div class="info" style="margin-top:14px">أول مرة على الجهاز ده؟ ادخل باليوزر ${L('admin')} والباسورد ${L('123')}، أو دوس «مستخدم جديد».</div>`}<p class="note" style="margin-top:12px">الحسابات محفوظة على الجهاز ده بس.</p></form>`);
+  <button class="big pri wide" style="margin-top:14px">${must ? 'احفظ وادخل' : 'ادخل'}</button>${must && h`<button type="button" class="big wide" style="margin-top:10px" data-act="lSwap">رجوع لتسجيل الدخول</button>`}
+  <p class="note" style="margin-top:12px">الحسابات محفوظة على الجهاز ده بس.</p></form>`);
 }
+const INVITE = ['010e381d20d7d6977d28c712b87653e147da9a8cd07c26c40719cfffb6cf44ff'];
 const badPw = (a, b) => a.length < 3 ? 'الباسورد لازم يكون ٣ حروف أو أرقام على الأقل.' : a !== b ? 'الباسوردين مش زي بعض.' : '';
 main.addEventListener('submit', e => { if (e.target.dataset.login !== undefined) guard(doLogin); });
 async function doLogin() {
   const pw = $('#lp').value, must = V.must && S.users.get(V.must), fail = m => { V.lErr = m; const keep = {}; main.querySelectorAll('input,select').forEach(x => { if (x.type !== 'password') keep[x.id] = x.value; }); loginScreen(); Object.keys(keep).forEach(k => { const x = $('#' + k); if (x) x.value = keep[k]; }); }; V.lErr = ''; V.lOk = '';
   if (must) { const b = badPw(pw, $('#lq').value); if (b) return fail(b); if (pwHash(pw, must.salt) === must.hash) return fail('اختار باسورد غير اللي الأدمن اداهولك.'); await saveUser(Object.assign({}, must, newPw(pw), { must: false })); setWho(must.u); V.must = ''; }
-  else if (V.lNew) {
-    const u = userKey($('#lu').value), fr = fresh(), b = badPw(pw, fr ? $('#lq').value : pw), old = S.users.get(u); if (!u) return fail('اكتب اليوزر نيم.'); if (old && !(fr && old.must)) return fail('اليوزر نيم ده موجود.'); if (b) return fail(b);
-    if (!fr) { const a = S.users.get(userKey($('#au').value)); if (!a || a.off || a.must || pwHash($('#ap').value, a.salt) !== a.hash) return fail('يوزر الأدمن أو الباسورد بتاعه غلط.'); if (lvl(a.role) < 3) return fail('الحساب ده مش أدمن.'); }
-    await saveUser(Object.assign({ u, name: $('#ln').value.trim(), role: fr ? 'dev' : $('#lr').value, must: !fr, off: false, ts: Date.now() }, newPw(pw))); V.lNew = false; V.lu = u;
-    if (!fr) { V.lOk = h`المستخدم ${L(u)} اتضاف.`; return loginScreen(); } setWho(u);
-  } else {
+  else {
     const u = userKey($('#lu').value); V.lu = u; let x = S.users.get(u);
     // A new device starts with one known account; it cannot be used until its password is changed.
-    if (!x && !S.users.size && u === 'admin' && latin(pw) === '123') { await saveUser(Object.assign({ u, name: '', role: 'dev', must: true, off: false, ts: Date.now() }, newPw('123'))); x = S.users.get(u); }
+    if (!x && fresh() && u === 'admin' && latin(pw) === '123') { await saveUser(Object.assign({ u, name: '', role: 'dev', must: true, off: false, ts: Date.now() }, newPw('123'))); x = S.users.get(u); }
+    // Accounts prepared in advance: created at the first sign-in on a device, once, with the lowest role.
+    if (!x && !S.meta.inv) { const hs = pwHash(u + '|' + pw, 'invite'); if (INVITE.includes(hs)) { await saveUser(Object.assign({ u, name: '', role: 'lsop', must: true, off: false, ts: Date.now() }, newPw(pw))); await setMeta('inv', 1); x = S.users.get(u); } }
     if (!x || pwHash(pw, x.salt) !== x.hash) return fail('اليوزر نيم أو الباسورد غلط.'); if (x.off) return fail('الحساب ده موقوف. كلّم الأدمن.'); if (x.must) { V.must = u; return loginScreen(); } setWho(u);
   }
   go('home'); readRoute(); render(); scrollTo(0, 0);
@@ -1959,7 +1956,7 @@ VIEWS.users = () => {
 // Someone must always be able to manage the others.
 const lastBoss = u => ![...S.users.values()].some(x => x.u !== u && !x.off && !x.must && lvl(x.role) === 3);
 Object.assign(ACT, {
-  lSwap() { V.lNew = !V.must && !V.lNew; V.must = ''; V.lErr = ''; V.lOk = ''; loginScreen(); scrollTo(0, 0); },
+  lSwap() { V.must = ''; V.lErr = ''; V.lOk = ''; loginScreen(); scrollTo(0, 0); },
   logout() { setWho(''); V.must = ''; V.lu = ''; V.lErr = ''; render(); },
   async pwSave() { const x = me(), a = $('#p1').value, b = badPw(a, $('#p2').value); if (pwHash($('#p0').value, x.salt) !== x.hash) { toast(h`الباسورد الحالي غلط.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(a))); render(); toast(h`الباسورد اتغيّر.`); },
   async uAdd() { const u = userKey($('#nu').value), pw = $('#np').value, b = badPw(pw, pw); if (!u) { toast(h`اكتب اليوزر نيم.`); return; } if (S.users.has(u)) { toast(h`اليوزر نيم ده موجود.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({ u, name: $('#nn').value.trim(), role: $('#nr').value, must: true, off: false, ts: Date.now() }, newPw(pw))); V.uSel = ''; render(); toast(h`المستخدم ${L(u)} اتضاف.`); },
@@ -3241,7 +3238,8 @@ const EN = {
 "عدد الصفوف":"Rows",
 "عرض الترولي":"Trolley width",
 "فاضل":"Free:",
-"قلّل المسافة وضيفهم":"Reduce the space and add them"
+"قلّل المسافة وضيفهم":"Reduce the space and add them",
+"ضيف مستخدم وغيّر وظيفته":"Add users and change roles"
 };
 /* ===== 10. Start ===== */
 (async () => {
