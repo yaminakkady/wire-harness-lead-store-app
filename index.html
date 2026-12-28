@@ -5,7 +5,8 @@
   WHAT IT IS
     Replaces pencil ticks on the paper kitting list. Scan a trolley, then scan each
     batch ticket; the app says what is still missing. Everything is stored in this
-    browser (IndexedDB). There is no server part: two handhelds do NOT see each other.
+    browser (IndexedDB). Computers that pick the same shared folder (Setup, Chrome or Edge, HTTPS)
+    work on the same data; without it, two devices do NOT see each other.
     English and Egyptian Arabic; a layout dashboard, a value stream map and user roles.
     Sign-in: users are added inside the app, under Databases > Users. Accounts are
     local to the device and organise the work; they are not server-grade security.
@@ -161,14 +162,16 @@ button{-webkit-touch-callout:none}main,#sheet,#pick{user-select:text;-webkit-use
 .rg .rp{grid-column:1/-1;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 #toast{z-index:50;pointer-events:none}@media(min-width:900px){#sheet.wide{width:min(94vw,1500px)}#sheet.wide .unit{max-width:none}#sheet.wide .pc{grid-template-columns:repeat(10,1fr)}}
 /* the plan looks like the factory's own sheet: cells touch, black lines, the sheet's colours */
-.pl .cell,.pl .cell.non,.pl .cell.full,.pl .cell.del,.ed .kt{border:3px solid #000;border-radius:0;background:#fff;color:#000;box-shadow:none}.pl .cell{font-size:42px;justify-content:flex-start;padding-top:18px;overflow:hidden}.pl .cell.non:not([style*=gradient]){background:#fff}.pl .cell small{position:absolute;inset:auto 0 0;height:50%;display:grid;place-items:center;font-size:34px;font-weight:800;border-top:3px solid #000;color:#000;background:linear-gradient(0deg,#fbbf24 calc(var(--p)*1%),#fff 0)}.pl .cell.full small{background:var(--teal);color:#fff}.pl .cell.del small{background:var(--nav);color:#fff}.pl .cell.late{z-index:4;outline:10px solid #dc2626;box-shadow:0 0 0 16px #fff}
+.pl .cell,.pl .cell.non,.pl .cell.full,.pl .cell.del,.ed .kt{border:3px solid #000;border-radius:0;background:#fff;color:#000;box-shadow:none}.pl .cell{font-size:34px;letter-spacing:-1.5px;white-space:nowrap;justify-content:flex-start;padding-top:12px;overflow:hidden}.pl .cell.non:not([style*=gradient]){background:#fff}.pl .cell small{position:absolute;inset:auto 0 0;height:50%;display:grid;place-items:center;font-size:28px;letter-spacing:-1px;font-weight:800;border-top:3px solid #000;color:#000;background:linear-gradient(0deg,#fbbf24 calc(var(--p)*1%),#fff 0)}.pl .cell.full small{background:var(--teal);color:#fff}.pl .cell.del small{background:var(--nav);color:#fff}.pl .cell.late{z-index:4;outline:10px solid #dc2626;box-shadow:0 0 0 16px #fff}
 .pl .it{border-radius:0}.pl .ks{background:#aeaeae;color:#000;border:3px solid #000;font-size:46px;letter-spacing:0;justify-content:center}.pl .kz,.pl .kb{background:#fff;color:#000;border:3px solid #000}.pl .kh{background:#e8e8e8;color:#000;border:4px solid #000;font-size:110px;white-space:nowrap}.pl .kh b{font-weight:500}.pl .kz b,.pl .kb b{font-weight:500}.pl .ka{color:#00b050;font-size:44px}.pl .ka[data-d=l]{color:#0070c0}.pl .slot{border:3px dashed #a3b1c6}.pl{background:#fff}.ed .pl{background:conic-gradient(from 90deg at 2px 2px,#0000 90deg,#dfe7f2 0) 0 0/50px 50px}
 .cps{margin:0 0 10px}.cps strong{color:var(--red)}.sub{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:10px}.sub[open]{padding-bottom:12px}
 @media(max-width:899px){.ks{padding:0}}
+#sy{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fef3c7;color:#713f12;padding:8px 12px;font-size:15px;border-bottom:2px solid #f59e0b}#sy[hidden]{display:none}#sy button{min-height:44px}
 </style>
 </head>
 <body>
 <header id="hd"></header>
+<div id="sy" role="status" hidden></div>
 <main id="main"><p>بيفتح البيانات…</p></main>
 <nav id="nav" aria-label="الشاشات"></nav>
 <div id="toast" role="status" hidden></div>
@@ -218,31 +221,34 @@ const codeKey = v => { const s = latin(v).trim().toUpperCase().replace(/\s+/g, '
 const trKey = v => { const k = keyOf(v); return /^\d+$/.test(k) ? String(Number(k)) : k; };
 
 /* ===== 2. IndexedDB ===== */
-const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' }, plans: { keyPath: 'k' }, deliv: { keyPath: 'k' }, users: { keyPath: 'u' } };
+const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' }, plans: { keyPath: 'k' }, deliv: { keyPath: 'k' }, users: { keyPath: 'u' }, out: { keyPath: 'i', autoIncrement: true } };
+// Shared folder state (section 11). While it is on, every write is also queued for the folder in the same transaction.
+const SY = { on: false, st: 'off', t: 0, ver: new Map(), clr: new Map(), seen: new Map(), name: '', text: '', at: 0 };
+const spy = (t, ls) => ({ objectStore(s) { const o = t.objectStore(s), log = (op, k, v) => { if (!(s === 'meta' && LOCAL.has(k))) ls.push(Object.assign({ t: stamp(), s, o: op }, op !== 'c' && { k }, op === 'p' && { v: JSON.parse(JSON.stringify(v)) })); }; return { put(v) { log('p', v[STORES[s].keyPath], v); return o.put(v); }, add(v) { log('p', v[STORES[s].keyPath], v); return o.add(v); }, delete(k) { log('d', k); return o.delete(k); }, clear() { log('c'); return o.clear(); } }; } });
 let db = null;
 function openDb() {
   return new Promise((ok, no) => {
     if (!window.indexedDB) return no(new Error('no indexedDB'));
-    const q = indexedDB.open('lead-store', 4);
+    const q = indexedDB.open('lead-store', 5);
     q.onupgradeneeded = () => { for (const s in STORES) if (!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s, STORES[s]); };
     q.onsuccess = () => { db = q.result; db.onclose = () => { db = null; }; db.onversionchange = () => { db.close(); db = null; }; ok(db); };
     q.onerror = () => no(q.error);
   });
 }
 // Run fn inside one transaction; resolves only when the data is committed.
-async function tx(stores, fn, mode = 'readwrite', retry = true) {
+async function tx(stores, fn, mode = 'readwrite', retry = true, plain = false) {
   try {
     if (!db) await openDb();
     return await new Promise((ok, no) => {
-      const t = db.transaction(stores, mode); let out;
-      t.oncomplete = () => ok(typeof out === 'function' ? out() : out);
+      const log = SY.on && !plain && mode === 'readwrite', ls = [], t = db.transaction(log ? [...stores, 'out'] : stores, mode); let out;
+      t.oncomplete = () => { ok(typeof out === 'function' ? out() : out); if (ls.length) { ls.forEach(l => note(l.o === 'c' ? l : { t: l.t, s: l.s, k: l.k }, SY.ver, SY.clr)); syPush(); } };
       t.onabort = () => no(t.error || new Error('aborted'));
       t.onerror = () => {};
-      try { out = fn(t); } catch (e) { try { t.abort(); } catch (_) {} no(e); }
+      try { out = fn(log ? spy(t, ls) : t); if (ls.length) t.objectStore('out').add({ l: ls }); } catch (e) { try { t.abort(); } catch (_) {} no(e); }
     });
   } catch (e) {
     // iOS drops the connection when the page sleeps: reopen once.
-    if (retry && ['InvalidStateError', 'UnknownError'].includes(e && e.name)) { db = null; return tx(stores, fn, mode, false); }
+    if (retry && ['InvalidStateError', 'UnknownError'].includes(e && e.name)) { db = null; return tx(stores, fn, mode, false, plain); }
     throw e;
   }
 }
@@ -335,7 +341,9 @@ function count(sc, sign = 1) {
   // Only tickets that were placed or are waiting block a repeat; a rejected ticket may be scanned again on its right trolley.
   if (sc.dk && ['ok', 'over', 'unmatched'].includes(sc.res)) sign > 0 ? S.dup.set(sc.dk, sc) : S.dup.delete(sc.dk);
 }
-function recount() { S.loads.clear(); S.dup.clear(); S.scans.forEach(s => count(s)); }
+// Two devices can take the same ticket before they hear from each other: the later one becomes a duplicate.
+function recount() { S.loads.clear(); S.dup.clear(); S.scans.forEach(s => { if (s.dk && ['ok', 'over', 'unmatched'].includes(s.res) && S.dup.has(s.dk)) s.res = 'dup'; count(s); }); }
+let lastId = 0; const scanId = () => lastId = Math.max(lastId + 1, Date.now() * 1000 + Math.floor(Math.random() * 1000));   // unique across devices, in time order
 
 const cur = () => S.trolleys.get(S.meta.cur) || null;
 const zoneOf = no => (S.layout.get(no) || {}).zone || 'غير محدد';
@@ -853,7 +861,7 @@ function decide(raw) {
   if (t.status === 'closed') return end('rejected', 'trolleyClosed', h`ترولي ${L(t.no)} مقفول. افتحه تاني من شاشة الترولي.`);
   if (!open.length) return end('rejected', 'noCodes', h`ترولي ${L(t.no)} مفيهوش كود مفتوح. ضيف كود الأول.`);
   const d = T.dk && S.dup.get(T.dk);
-  if (d) return end('dup', 'dup', h`التيكت ${L(fv(T, 'serial'))} رقم ${L(fv(T, 'seq'))} اتمسح قبل كده على ترولي ${L(d.tr)} يوم ${L(fmt(d.ts))}${d.res === 'unmatched' ? '، وهو مستني في قايمة غير المطابق' : ''}.`);
+  if (d) return end('dup', 'dup', h`التيكت ${L(fv(T, 'serial'))} رقم ${L(fv(T, 'seq'))} اتمسح قبل كده على ترولي ${L(d.tr)} بتاريخ ${L(fmt(d.ts))}${d.res === 'unmatched' ? '، وهو مستني في قايمة غير المطابق' : ''}.`);
   // A stored mapping can also tell the product when the ticket does not carry it.
   const map = [v.p || fv(T, 'product'), ''].map(p => shapeOf(T, p)).filter(Boolean).map(k => S.maps.get(k)).find(m => m && m.rows.every(id => S.rowById.has(id)) && (!T.products.length || T.products.includes(S.rowById.get(m.rows[0]).p)));
   let cand = T.products; if (!cand.length && map) { cand = [S.rowById.get(map.rows[0]).p]; v.p = cand[0]; }
@@ -887,9 +895,9 @@ const rowText = r => r ? [r.w, r.l, r.ta || '-', r.tb || '-'].join(' | ') : '';
 
 /* Store one scan. The green light is shown only after the data is committed. */
 async function commit(raw, v) {
-  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw, by: me() ? me().u : '' };
+  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw, id: scanId(), by: me() ? me().u : '' };
   let m = null; if (v.map) m = Object.assign({}, v.map, { n: v.map.n + 1, last: sc.ts });
-  await tx(['scans', 'maps'], x => { const q = x.objectStore('scans').add(sc); q.onsuccess = () => { sc.id = q.result; }; if (m) x.objectStore('maps').put(m); });
+  await tx(['scans', 'maps'], x => { x.objectStore('scans').add(sc); if (m) x.objectStore('maps').put(m); });
   if (m) S.maps.set(m.k, m); S.scans.push(sc); count(sc); tell(); return sc;
 }
 // Replace a stored scan with a changed copy (database first, memory second).
@@ -1336,7 +1344,7 @@ VIEWS.setup = () => {
   <p class="note">المناطق: ${uniq([...S.layout.values()].map(x => x.zone)).map((z, i) => [i ? '، ' : '', L(z), ' (', L([...S.layout.values()].filter(x => x.zone === z).length), ')'])}</p><p>ملف اللاي أوت ${L('XLSX / CSV')}</p><label class="btn wide file" for="fl">اختار الملف</label><input type="file" class="vh" id="fl" data-file="layout" accept=".xlsx,.csv,.tsv,.txt,text/csv">
   <label for="lt">أو الزق هنا: رقم الترولي، المنطقة، السعة. النطاق ${L('1-45')} مسموح.</label><textarea id="lt" dir="ltr">${V.layText ?? (l && !l.isDefault ? 'trolley,zone,capacity\n' + [...S.layout.values()].map(x => [x.no, x.zone, x.cap ?? ''].join(',')).join('\n') : DEFAULT_LAYOUT)}</textarea>${errBox('layout')}<div class="row" style="margin-top:8px"><button type="button" class="pri" data-act="laySave">احفظ التوزيع</button><button type="button" data-act="layDef">رجّع الافتراضي</button></div></div>
   <div class="card"><h2>٤. نطاق الشغل</h2><label for="sU">مقاسات الربط المعتادة في CST</label><input id="sU" class="ltr" value="${sc.usual}"><label for="sO">مقاسات خارج النطاق</label><input id="sO" class="ltr" value="${sc.out}"><label for="sW">كلمات بتحدد شغل خارج النطاق (Komax / سكرين / كابا)</label><input id="sW" class="ltr" value="${sc.words}"><p class="note" style="margin-top:6px">أي صف أو أمر شغل فيه كلمة من دول بيتعدّ لوحده ومش بيدخل في الناقص.</p>${errBox('scope')}<button type="button" class="pri wide" data-act="scopeSave">احفظ النطاق</button></div>
-  <div class="card"><h2>٥. التخزين</h2>${hosted && h`<div class="warn">انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.</div>`}<div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>`;
+  <div class="card"><h2>٥. التخزين</h2>${hosted && h`<div class="warn">انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.</div>`}<div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>${syReady && syCard()}`;
 };
 async function storageBox() {
   const size = o => { try { return JSON.stringify(o).length; } catch (_) { return 0; } }, parts = [['قايمة التجهيز', S.rowById.size, size([...S.kit.values()].map(bare))], ['أوامر MLS', S.jobs.size, size([...S.jobs.values()])], ['المسحات', S.scans.length, size(S.scans)], ['التروليات', S.trolleys.size, size([...S.trolleys.values()])], ['داتابيز التروليات', S.reg.size, size([...S.reg.values()])], ['داتابيز البلان', S.plans.size, size([...S.plans.values()])], ['اللي اتعلمه', S.maps.size, size([...S.maps.values()])]];
@@ -1705,7 +1713,10 @@ async function importLayout(f) {
 // Without a floor plan the map is drawn from the plain trolley list, 30 places a row.
 function mapSecs() {
   if (S.meta.map) return S.meta.map; const g = new Map(); S.layout.forEach(x => { if (!g.has(x.zone)) g.set(x.zone, []); g.get(x.zone).push(x.no); });
-  const rows = []; g.forEach((nos, z) => { for (let i = 0; i < nos.length; i += 30) rows.push([{ z, nos: nos.slice(i, i + 30) }]); }); return [{ name: '', rows }];
+  // No drawing yet: fill two lead stores side by side, four rows each, zones in order.
+  const flat = []; g.forEach((nos, z) => nos.forEach(no => flat.push({ z, no }))); const per = Math.max(10, Math.ceil(flat.length / 8)), rows = [];
+  for (let i = 0; i < flat.length; i += per) { const r = []; flat.slice(i, i + per).forEach(o => { const e = r[r.length - 1]; if (e && e.z === o.z) e.nos.push(o.no); else r.push({ z: o.z, nos: [o.no] }); }); rows.push(r); }
+  return rows.length > 4 ? [{ name: '', rows: rows.slice(0, 4) }, { name: '', rows: rows.slice(4) }] : [{ name: '', rows }];
 }
 
 /* ===== 9d. Loads: what is on every trolley, how full it is, and whether it was delivered ===== */
@@ -1757,8 +1768,9 @@ const dueText = d => { const m = Math.round((d.due - Date.now()) / 6e4), a = Mat
 /* ----- Interactive layout screen ----- */
 const derName = d => d.p ? L(d.p) : h`ترولي ${L(d.no)}`;
 const two = (p, d) => h`<div class="pb two"><i style="width:${p}%"></i><i style="width:${d}%"></i></div>`;
+const darkBg = c => { const m = /^#(..)(..)(..)$/.exec(c || ''); return !!m && .299 * parseInt(m[1], 16) + .587 * parseInt(m[2], 16) + .114 * parseInt(m[3], 16) < 110; };
 function cellHtml(no, D, due, pos = '', f = null) {
-  if (f && (f[0] || f[1])) pos += `;background:linear-gradient(${f[0] || '#fff'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} calc(50% + 2px),${f[1] || '#fff'} 0)`;
+  if (f && (f[0] || f[1])) pos += `;background:linear-gradient(${f[0] || '#fff'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} calc(50% + 2px),${f[1] || '#fff'} 0)` + (darkBg(f[0]) ? ';color:#fff' : '');
   const us = D.by.get(no) || [], see = us.filter(u => !V.wk || u.wk === V.wk), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" style="${pos}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}</button>`;
   const pct = Math.floor(avg(list, u => u.pct)), del = list.every(u => u.del), late = list.some(u => !u.del && due[dueKey(u.wk, u.p, no)] <= Date.now()), st = del ? 'del' : pct >= 100 ? 'full' : 'part';
   return h`<button type="button" class="cell ${st} ${late ? 'late' : ''} ${V.wk && !see.length ? 'dim' : ''}" style="${pos};--p:${pct}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} ${del ? 'اتسلّم' : pct + '%'}">${no}<small>${del ? '✓' : pct + '%'}</small></button>`;
@@ -1892,7 +1904,7 @@ Object.assign(ACT, {
 /* ===== 9f. Users. Kept on this device; this keeps honest people in their own role, it is not server security ===== */
 // Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work.
 const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
-const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, trAdd: 2, szSave: 2, gapFix: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
+const NEED = { dirPick: 2, dirOff: 2, users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, trAdd: 2, szSave: 2, gapFix: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
 const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
 const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
 let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
@@ -1975,12 +1987,13 @@ Object.assign(ACT, {
 /* ===== 9h. Floor plan: drawn like the factory's own sheet, and editable like a slide ===== */
 // Everything is placed in centimetres. Items: t trolley, z zone label, s section title, a walkway, b room.
 // Two pages: Layout 1 is the real floor, Layout 2 is the standby floor (areas 3 and 4). p is the page, 1 when missing.
-const TW = 100, TH = 175, TG = 0, SNAP = 10, ZH = 90, AH = 90, BAR = 77, TOP = 330;   // proportions of the factory's own sheet
+// The factory's trolley is a standard size: 70 cm wide, 120 cm long, 30 cm apart.
+const TW = 70, TH = 120, TG = 30, SNAP = 10, ZH = 90, AH = 90, BAR = 77, TOP = 330;
 function buildLay(secs) {
   const items = [], P = TW + TG; let n = 0, X = 0; const add = o => { o.id = 'i' + (++n); items.push(o); return o; };
   secs.forEach((s, si) => {
     const rows = s.rows.map(r => { let at = 0; return r.map(z => { const c = z.x ?? at; at = c + z.nos.length; return { z, c }; }); }), ex = s.ex || [], cols = Math.max(1, ...rows.flat().map(({ z, c }) => c + z.nos.length), ...ex.map(e => e.x + 1));
-    add({ t: 's', text: s.name || 'Area ' + (si + 1), x: X, y: TOP - BAR - 25, w: cols * P - TG, h: BAR });
+    add({ t: 's', text: s.name || 'Lead Store ' + (si + 1), x: X, y: TOP - BAR - 25, w: cols * P - TG, h: BAR });
     let y = TOP; const f = rows[0] && rows[0].flatMap(o => o.z.nos), back = f && +f[0] > +f[f.length - 1];
     rows.forEach((r, i) => {
       r.forEach(({ z, c }) => { const lb = add({ t: 'z', text: z.z, x: X + c * P, y, w: z.nos.length * P - TG, h: ZH }); z.nos.forEach((no, k) => { const o = add({ t: 't', no, z: lb.id, x: X + (c + k) * P, y: y + ZH, w: TW, h: TH }), q = z.f && z.f[k]; if (q && (q[0] || q[1])) o.f = q; }); });
@@ -1995,10 +2008,20 @@ function buildLay(secs) {
 // The standby page: areas 3 and 4 start empty, with the same length and rows as areas 1 and 2 until their real sizes are typed in.
 function standby(items) {
   if (items.some(i => i.p === 2)) return items; const s = secList(items), src = [s[0], s[1] || s[0]].filter(Boolean); let n = Math.max(0, ...items.map(i => +i.id.slice(1) || 0)), X = 0; const out = [...items], add = o => out.push(Object.assign(o, { p: 2, id: 'i' + (++n) }));
-  src.forEach((q, k) => { add({ t: 's', text: 'Area ' + (k + 3), x: X, y: TOP - BAR - 25, w: q.w, h: BAR, rows: 4 }); X += q.w + 140; });
-  add({ t: 'h', text: 'Layout 2 - Standby', x: Math.max(0, Math.round(X / 2 - 1470)), y: 0, w: Math.min(2800, Math.max(600, X - 140)), h: 180 }); return out;
+  src.forEach((q, k) => { add({ t: 's', text: 'Lead Store ' + (k + 3), x: X, y: TOP - BAR - 25, w: q.w, h: BAR, rows: 4 }); X += q.w + 140; });
+  add({ t: 'h', text: 'New Site', x: Math.max(0, Math.round(X / 2 - 1470)), y: 0, w: Math.min(2800, Math.max(600, X - 140)), h: 180 }); return out;
 }
-const pgOf = i => i.p || 1, pgNow = () => V.pg || 1, pgItems = l => l.filter(i => pgOf(i) === pgNow());
+// The editor works on one page; every other view shows all lead stores side by side, the new site on the right.
+const pgOf = i => i.p || 1, pgNow = () => V.route === 'layedit' ? V.pg || 1 : 0;
+const pgItems = l => { const p = pgNow(); if (p) return l.filter(i => pgOf(i) === p); const a = l.filter(i => pgOf(i) === 1); if (V.big && !V.lv && a.some(i => i.t === 't')) return a; const off = Math.max(0, ...a.map(i => i.x + i.w)) + 300; return [...a, ...l.filter(i => pgOf(i) === 2).map(i => Object.assign({}, i, { x: i.x + off }))]; };
+const areaName = (n, t) => /lead\s*store/i.test(t || '') ? t : 'Lead Store ' + n + (t ? ' · ' + t : '');
+// Saved plans from before the standard size was known move to it, with the same division.
+function upLay(o) {
+  const t0 = o.items.find(i => i.t === 't'), l = clone(o.items), g0 = o.gap ?? 10; if (!t0) return null; let hit = false, gap = g0;
+  if (t0.w !== TW || t0.h !== TH) { hit = true; gap = g0 <= 10 ? TG : g0; reSize(l, TW, TH, g0, gap); delete l.spill; }
+  l.forEach(i => { const m = i.t === 's' && /^Area (\d)$/.exec(i.text); if (m) { hit = true; i.text = 'Lead Store ' + m[1]; } if (i.t === 'h' && i.text === 'Layout 2 - Standby') { hit = true; i.text = 'New Site'; } });
+  return hit ? { items: l, gap } : null;
+}
 const layGap = () => S.meta.lay ? S.meta.lay.gap ?? 10 : TG;
 /* ----- Areas: their free places, top row first and left to right ----- */
 const areasOf = l => { const s = l.filter(i => i.t === 's').sort((a, b) => pgOf(a) - pgOf(b) || a.y - b.y || a.x - b.x); return s.map((q, k) => ({ s: q, n: k + 1 })); };
@@ -2044,14 +2067,14 @@ function gapFor(l, gap, need, from) {
   const room = g => { const c = reSize(clone(l), (l.find(i => i.t === 't') || { w: TW }).w, (l.find(i => i.t === 't') || { h: TH }).h, gap, g, true); return areasOf(c).filter(a => a.n >= from).reduce((x, a) => x + areaInfo(c, a.s, g).free.length, 0); };
   for (let g = Math.ceil(gap) - 1; g >= 0; g--) if (room(g) >= need) return { g, ok: true }; return { g: 0, ok: false, room: gap > 0 ? room(0) : 0 };
 }
-const capBar = l => { const g = layGap(); return h`<div class="kpi cps">${areasOf(l).filter(a => pgOf(a.s) === pgNow()).map(a => { const f = areaInfo(l, a.s, g); return h`<div class="${f.free.length ? '' : 'r'}"><b>${L(f.used + ' / ' + f.max)}</b>${L(a.n + ' · ' + a.s.text)}<br>${f.free.length ? h`فاضل ${L(f.free.length)}` : h`<strong>${L('FULL CAPACITY')}</strong>`}</div>`; })}</div>`; };
+const capBar = l => { const g = layGap(); return h`<div class="kpi cps">${areasOf(l).map(a => { const f = areaInfo(l, a.s, g); return h`<div class="${f.free.length ? '' : 'r'}"><b>${L(f.used + ' / ' + f.max)}</b>${L(areaName(a.n, a.s.text))}${pgOf(a.s) === 2 && ' · لسه هيتعمل'}<br>${f.free.length ? h`فاضل ${L(f.free.length)}` : h`<strong>${L('FULL CAPACITY')}</strong>`}</div>`; })}</div>`; };
 function addCard(l) {
   const as = areasOf(l), t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, r = V.addR, num1 = (id, t, v) => h`<div><label for="${id}">${t}</label><input id="${id}" class="ltr" inputmode="decimal" autocomplete="off" value="${v}"></div>`;
   return h`<details class="sub" id="adC" ${r || V.adO ? 'open' : ''}><summary>ضيف تروليات جديدة</summary><p class="note">بيتحطوا لوحدهم من فوق لتحت ومن الشمال لليمين. لو المكان اتملى، الباقي بيروح للمكان اللي بعده.</p>
-  <div class="row">${num1('adN', 'عدد التروليات', '')}<div><label for="adA">المكان</label><select id="adA">${as.map(a => h`<option value="${a.n}">${a.n} · ${a.s.text}</option>`)}</select></div></div><label for="adZ">اسم المنطقة</label><input id="adZ" autocomplete="off" placeholder="Standby"><button type="button" class="wide pri" style="margin-top:8px" data-act="trAdd">ضيفهم</button>
-  ${r && h`${r.out.length > 0 && h`<div class="good" style="margin-top:8px">${r.out.map(o => h`<p>${L(o.nos.length)} ترولي في ${L(o.n + ' · ' + o.text)}: ${L(o.nos.length > 1 ? o.nos[0] + ' - ' + o.nos[o.nos.length - 1] : o.nos[0])}</p>`)}</div>`}${r.left > 0 && h`<div class="err" role="alert" style="margin-top:8px"><b>${L('FULL CAPACITY')}</b><p>${L(r.left)} ترولي ملهمش مكان.</p><p>${r.fix.ok ? h`الاقتراح: قلّل المسافة بين التروليات من ${L(r.gap)} لـ ${L(r.fix.g)} سم علشان يدخلوا.` : r.gap > 0 ? h`حتى لو المسافة بقت ${L('0')}، هيدخل ${L(r.fix.room)} بس. محتاج مكان أكبر.` : 'المسافة بين التروليات صفر أصلاً. محتاج مكان أكبر.'}</p>${r.fix.ok && h`<button type="button" class="wide pri" data-act="gapFix">قلّل المسافة وضيفهم</button>`}</div>`}`}</details>
-  <details class="sub" id="szC" ${V.szO ? 'open' : ''}><summary>المقاسات والمسافات (سم)</summary><div class="row">${num1('szW', 'عرض الترولي', t0.w)}${num1('szH', 'طول الترولي', t0.h)}${num1('szG', 'المسافة بين التروليات', layGap())}</div><p class="note">الأرقام دي افتراضية لحد ما تكتب مقاسات المصنع.</p>
-  ${as.map(a => h`<h2>${L(a.n + ' · ' + a.s.text)}</h2><div class="row">${num1('szL' + a.n, 'طول المكان', a.s.w)}${num1('szR' + a.n, 'عدد الصفوف', areaInfo(l, a.s, layGap()).rows)}</div>`)}<button type="button" class="wide pri" style="margin-top:8px" data-act="szSave">احفظ المقاسات</button></details>`;
+  <div class="row">${num1('adN', 'عدد التروليات', '')}<div><label for="adA">المكان</label><select id="adA">${as.map(a => h`<option value="${a.n}">${areaName(a.n, a.s.text)}</option>`)}</select></div></div><label for="adZ">اسم المنطقة</label><input id="adZ" autocomplete="off" placeholder="Standby"><button type="button" class="wide pri" style="margin-top:8px" data-act="trAdd">ضيفهم</button>
+  ${r && h`${r.out.length > 0 && h`<div class="good" style="margin-top:8px">${r.out.map(o => h`<p>${L(o.nos.length)} ترولي في ${L(areaName(o.n, o.text))}: ${L(o.nos.length > 1 ? o.nos[0] + ' - ' + o.nos[o.nos.length - 1] : o.nos[0])}</p>`)}</div>`}${r.left > 0 && h`<div class="err" role="alert" style="margin-top:8px"><b>${L('FULL CAPACITY')}</b><p>${L(r.left)} ترولي ملهمش مكان.</p><p>${r.fix.ok ? h`الاقتراح: قلّل المسافة بين التروليات من ${L(r.gap)} لـ ${L(r.fix.g)} سم علشان يدخلوا.` : r.gap > 0 ? h`حتى لو المسافة بقت ${L('0')}، هيدخل ${L(r.fix.room)} بس. محتاج مكان أكبر.` : 'المسافة بين التروليات صفر أصلاً. محتاج مكان أكبر.'}</p>${r.fix.ok && h`<button type="button" class="wide pri" data-act="gapFix">قلّل المسافة وضيفهم</button>`}</div>`}`}</details>
+  <details class="sub" id="szC" ${V.szO ? 'open' : ''}><summary>المسافات ومساحة الأماكن (سم)</summary><p>مقاس الترولي ثابت: ${L(TW + ' × ' + TH)} سم.</p><div class="row">${num1('szG', 'المسافة بين التروليات', layGap())}</div><p class="note">طول المكان وعدد الصفوف افتراضيين لحد ما تكتب الأرقام الحقيقية.</p>
+  ${as.map(a => h`<h2>${L(areaName(a.n, a.s.text))}</h2><div class="row">${num1('szL' + a.n, 'طول المكان', a.s.w)}${num1('szR' + a.n, 'عدد الصفوف', areaInfo(l, a.s, layGap()).rows)}</div>`)}<button type="button" class="wide pri" style="margin-top:8px" data-act="szSave">احفظ المقاسات</button></details>`;
 }
 const layOf = () => S.meta.lay ? { v: 2, gap: layGap(), items: standby(S.meta.lay.items) } : buildLay(mapSecs());
 const boxOf = l => l.length ? l.reduce((b, i) => ({ x: Math.min(b.x, i.x), y: Math.min(b.y, i.y), r: Math.max(b.r, i.x + i.w), b: Math.max(b.b, i.y + i.h) }), { x: 1e9, y: 1e9, r: -1e9, b: -1e9 }) : { x: 0, y: 0, r: 1000, b: 600 };
@@ -2061,7 +2084,7 @@ const lvNow = l => V.lv || '';
 function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l), pad = l.some(i => i.rows && i.p === 2) ? areaEnd(l) : 0; if (pad > all.b) all.b = pad; if (!s) return all; const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
 const layW = () => { const w = document.documentElement.clientWidth; return V.big ? Math.max(innerWidth, innerHeight) - 16 : w < 900 ? w - 8 : Math.min(w, 2400) - 80; };
 const areaEnd = l => Math.max(...secList(l).map(s => s.y + s.h + 25 + (s.rows || 1) * (TH + ZH + AH)));
-function scaleOf(l) { const b = viewBox(l), fit = layW() / Math.max(200, b.r - b.x); if (V.route !== 'layedit' && V.big) return Math.min(fit, (Math.min(innerWidth, innerHeight) - 60) / Math.max(200, b.b - b.y)); return V.lz || (innerWidth < 900 && (V.route === 'layedit' || lvNow(l)) ? .46 : fit); }
+function scaleOf(l) { const b = viewBox(l), own = !pgNow() && !lvNow(l) && l.some(i => i.t === 't' && pgOf(i) === 1), fit = layW() / Math.max(200, own ? boxOf(l.filter(i => pgOf(i) === 1)).r - b.x : b.r - b.x); if (V.route !== 'layedit' && V.big) return Math.min(fit, (Math.min(innerWidth, innerHeight) - 60) / Math.max(200, b.b - b.y)); return V.lz || (innerWidth < 900 && (V.route === 'layedit' || lvNow(l)) ? .46 : fit); }
 const place = (i, b) => `left:${i.x - b.x}px;top:${i.y - b.y}px;width:${i.w}px;height:${i.h}px`;
 // A plain name over the trolleys: the zone's first words, before model numbers. The full name is in the trolley window.
 const shortZ = t => (/^\s*([^\d+(]*[^\d+(\s])/.exec(t || '') || [0, t || ''])[1];
@@ -2069,16 +2092,17 @@ const shortZ = t => (/^\s*([^\d+(]*[^\d+(\s])/.exec(t || '') || [0, t || ''])[1]
 const fitText = i => { const t = i.t === 'z' ? shortZ(i.text) || ' ' : i.text || ' ', w = Math.max(20, i.w - 26); return Math.floor(Math.max(14, Math.min(46, w / (Math.max(...t.split(/\s+/).map(x => x.length)) * .66), Math.sqrt(w * Math.max(20, i.h - 14) / (t.length * .8))))); };
 const itemIn = i => i.t === 'a' ? h`<i>${(i.d === 'l' ? '❮❮❮ ' : i.d === 'r' ? '❯❯❯ ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.w / 420)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>${i.text && h`<b dir="auto">${i.text}</b>`}` : h`<b dir="auto" ${i.t === 'z' ? new Safe(`style="font-size:${fitText(i)}px"`) : ''}>${i.t === 'z' ? shortZ(i.text) : i.text || ''}</b>`;
 function planHtml(l, cell, edit) {
-  const b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit || !lvNow(l) ? l : l.filter(i => i.t !== 'h' && i.x < b.r && i.x + i.w > b.x), slots = edit ? [] : secList(l).filter(s => pgOf(s) === 2 && see.includes(s)).flatMap(s => { const f = areaInfo(l, s, layGap()); return f.free.map(q => ({ x: q.x, y: q.y, w: f.w, h: f.h })); });
-  return h`<div class="plan ${edit ? 'ed' : V.big ? 'full' + (innerHeight > innerWidth ? ' rot' : '') : ''}" id="plan" tabindex="0">${!edit && V.big && h`<button type="button" class="fx" data-act="big" aria-label="قفل">✕</button>`}<div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}${i.f ? `;background:linear-gradient(${i.f[0] || '#fff'} 50%,${i.f[1] || '#fff'} 0)` : ''}" ${i.d ? new Safe(`data-d="${i.d === 'l' ? 'l' : 'r'}"`) : ''}>${i.t === 't' ? i.no : itemIn(i)}</div>`)}${slots.map(q => h`<div class="it slot" style="${place(q, b)}"></div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
+  const nm = new Map(areasOf(l).map(a => [a.s.id, a.n])), b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit || !lvNow(l) ? l : l.filter(i => i.t !== 'h' && i.x < b.r && i.x + i.w > b.x), slots = edit ? [] : secList(l).filter(s => pgOf(s) === 2 && see.includes(s)).flatMap(s => { const f = areaInfo(l, s, layGap()); return f.free.map(q => ({ x: q.x, y: q.y, w: f.w, h: f.h })); });
+  return h`<div class="plan ${edit ? 'ed' : V.big ? 'full' + (innerHeight > innerWidth ? ' rot' : '') : ''}" id="plan" tabindex="0">${!edit && V.big && h`<button type="button" class="fx" data-act="big" aria-label="قفل">✕</button>`}<div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}${i.f ? `;background:linear-gradient(${i.f[0] || '#fff'} 50%,${i.f[1] || '#fff'} 0)` : ''}" ${i.d ? new Safe(`data-d="${i.d === 'l' ? 'l' : 'r'}"`) : ''}>${i.t === 't' ? i.no : itemIn(i.t === 's' && !edit ? Object.assign({}, i, { text: areaName(nm.get(i.id), i.text) + (pgOf(i) === 2 ? ' · ' + tr('لسه هيتعمل') : '') }) : i)}</div>`)}${slots.map(q => h`<div class="it slot" style="${place(q, b)}"></div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
 }
-const viewBar = l => { const s = secList(l); return h`<div class="chips pv pgs">${[1, 2].map(p => h`<button type="button" data-act="lpg" data-id="${p}" aria-pressed="${String(pgNow() === p)}">${L('Layout ' + p)} ${p === 1 ? 'الموجود' : 'ستاند باي'}</button>`)}</div><div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map(i => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.text)}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
+const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map((i, n) => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L('Lead Store ' + (n + 1))}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
 
 /* ----- Editor. One working copy, with undo; nothing is stored until Save. ----- */
 let ED = null;
 const edIt = id => ED.items.find(i => i.id === id), edSel = () => ED.items.filter(i => ED.sel.has(i.id));
 const snap = v => ED.snap ? Math.round(v / ED.step) * ED.step : Math.round(v);
-function mark() { ED.undo.push(JSON.stringify(ED.items)); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = []; ED.dirty = true; }
+const edSt = () => JSON.stringify({ l: ED.items, g: ED.gp }), edGo = x => { const o = JSON.parse(x); ED.items = o.l; ED.gp = o.g; };
+function mark() { ED.undo.push(edSt()); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = []; ED.dirty = true; }
 const edDraw = () => { if (V.route !== 'layedit') return; const p = $('#plan'), a = p && [p.scrollLeft, p.scrollTop], y = scrollY; render(); const q = $('#plan'); if (a && q) { q.scrollLeft = a[0]; q.scrollTop = a[1]; } scrollTo(0, y); };
 const busyTr = no => { const t = S.trolleys.get(no); return !!t && (t.codes.length > 0 || !!t.w); };
 const freeNos = (n, l = ED.items) => { const u = new Set(l.filter(i => i.t === 't').map(i => i.no)), o = []; for (let k = Math.max(0, ...[...u].map(Number).filter(Number.isFinite)) + 1; o.length < n; k++) if (!u.has(String(k)) && !S.trolleys.has(String(k))) o.push(String(k)); return o; };
@@ -2092,23 +2116,26 @@ function dup(src) {
 }
 const EDT0 = { h: 'العنوان' }, EDT = { t: 'ترولي', z: 'اسم منطقة', s: 'عنوان', a: 'ممر', b: 'مكان' };
 VIEWS.layedit = () => {
-  if (!ED) ED = { items: clone(layOf().items), gp: layGap(), sel: new Set(), undo: [], redo: [], step: SNAP, gap: TG, snap: true, multi: false, dirty: false };
+  if (!ED) ED = { items: clone(layOf().items), gp: layGap(), sel: new Set(), undo: [], redo: [], step: SNAP, gap: layGap(), snap: true, multi: false, dirty: false };
   const s = edSel(), one = s.length === 1 && s[0], tr = s.filter(i => i.t === 't'), b = s.length && boxOf(s), t0 = ED.items.find(i => i.t === 't') || { w: TW, h: TH }, zs = ED.items.filter(i => i.t === 'z'), nIn = (id, l, v) => h`<div><label for="${id}">${l}</label><input id="${id}" class="ltr" inputmode="numeric" autocomplete="off" value="${v}"></div>`;
   return h`<h1>تعديل اللاي أوت</h1><p class="note">دوس على أي حاجة واسحبها. اسم المنطقة بيتحرك بتروليّاته. ${ED.dirty && h`<b style="color:var(--red)">فيه تعديلات لسه ما اتحفظتش.</b>`}</p>
-  <div class="edb"><button type="button" class="pri" data-act="edSave">احفظ</button><button type="button" data-act="edQuit">إلغاء</button><button type="button" data-act="edUndo" ${ED.undo.length ? '' : 'disabled'}>تراجع</button><button type="button" data-act="edRedo" ${ED.redo.length ? '' : 'disabled'}>إعادة</button>${[1, 2].map(p => h`<button type="button" data-act="lpg" data-id="${p}" aria-pressed="${String(pgNow() === p)}">${L('Layout ' + p)}</button>`)}<button type="button" data-act="edMulti" aria-pressed="${String(ED.multi)}">اختيار كذا واحد</button><button type="button" data-act="edSnap" aria-pressed="${String(ED.snap)}">محاذاة للشبكة</button><button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>
+  <div class="edb"><button type="button" class="pri" data-act="edSave">احفظ</button><button type="button" data-act="edQuit">إلغاء</button><button type="button" data-act="edUndo" ${ED.undo.length ? '' : 'disabled'}>تراجع</button><button type="button" data-act="edRedo" ${ED.redo.length ? '' : 'disabled'}>إعادة</button>${[1, 2].map(p => h`<button type="button" data-act="lpg" data-id="${p}" aria-pressed="${String(pgNow() === p)}">${L(p === 1 ? 'Lead Store 1 + 2' : 'Lead Store 3 + 4')}</button>`)}<button type="button" data-act="edMulti" aria-pressed="${String(ED.multi)}">اختيار كذا واحد</button><button type="button" data-act="edSnap" aria-pressed="${String(ED.snap)}">محاذاة للشبكة</button><button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>
   <div class="edg"><div>${planHtml(pgItems(ED.items), null, true)}</div><div class="card edp">
   <details ${s.length ? '' : 'open'}><summary>ضيف</summary><div class="row">${Object.keys(EDT).map(k => h`<button type="button" data-act="edAdd" data-id="${k}">+ ${EDT[k]}</button>`)}</div></details>
-  ${!s.length ? h`<p style="margin-top:10px">مفيش حاجة مختارة. دوس على ترولي أو اسم منطقة.</p><h2>مقاس كل التروليات (سم)</h2><div class="row">${nIn('eTW', 'العرض', t0.w)}${nIn('eTH', 'الارتفاع', t0.h)}${nIn('eTG', 'المسافة', ED.gp)}</div><p class="note">كل التروليات بنفس المقاس. اللاي أوت بيتظبط لوحده على المقاس الجديد.</p><button type="button" class="wide" data-act="edSize">طبّق المقاس</button>`
+  <h2 style="margin-top:10px">المسافة بين التروليات</h2>${nIn('eG', 'المسافة بينهم (سم)', ED.gap)}<div class="row" style="margin-top:8px"><button type="button" class="pri" data-act="edGapAll">للكل</button><button type="button" data-act="edGapSel" ${tr.length ? '' : 'disabled'}>للمختار بس${tr.length > 0 && h` (${L(tr.length)})`}</button></div><p class="note">مقاس الترولي ثابت: ${L(TW + ' × ' + TH)} سم.</p>
+  ${!s.length ? h`<p style="margin-top:10px">مفيش حاجة مختارة. دوس على ترولي أو اسم منطقة.</p>`
     : h`<h2 style="margin-top:10px">${one ? EDT[one.t] || EDT0[one.t] : h`${L(s.length)} مختارين`} ${one && one.t === 't' && L(one.no)}</h2>
   ${one && one.t === 't' && h`<div class="row">${nIn('eNo', 'رقم الترولي', one.no)}</div>`}${tr.length > 0 && tr.length === s.length && h`<label for="eZ">المنطقة</label><select id="eZ">${!zs.some(z => z.id === tr[0].z) && h`<option value="">غير محدد</option>`}${zs.map(z => h`<option value="${z.id}" ${z.id === tr[0].z ? 'selected' : ''}>${z.text}</option>`)}</select>`}
   ${one && one.t !== 't' && h`<label for="eTx">الاسم</label><input id="eTx" autocomplete="off" value="${one.text || ''}">`}${one && one.t === 'a' && h`<label for="eD">الاتجاه</label><select id="eD">${[['l', '←'], ['r', '→'], ['', 'من غير']].map(([v, x]) => h`<option value="${v}" ${one.d === v ? 'selected' : ''}>${x}</option>`)}</select>`}
   <div class="row">${nIn('eX', 'من الشمال (سم)', b.x)}${nIn('eY', 'من فوق (سم)', b.y)}${one && one.t !== 't' && [nIn('eW', 'العرض (سم)', one.w), nIn('eH', 'الارتفاع (سم)', one.h)]}</div><button type="button" class="wide pri" style="margin-top:8px" data-act="edProp">طبّق</button>
   <h2 style="margin-top:14px">حرّك</h2><div class="pad" dir="ltr"><span>${nIn('eS', 'المسافة (سم)', ED.step)}</span><button type="button" data-act="edMv" data-id="u" aria-label="فوق">↑</button><button type="button" data-act="edMv" data-id="l" aria-label="شمال">←</button><button type="button" data-act="edMv" data-id="d" aria-label="تحت">↓</button><button type="button" data-act="edMv" data-id="r" aria-label="يمين">→</button></div>
   <div class="row" style="margin-top:10px"><button type="button" data-act="edDup">انسخ</button><button type="button" class="dan" data-act="edDel">امسح</button></div>
-  ${s.length > 1 && h`<h2 style="margin-top:14px">المسافة بينهم</h2>${nIn('eG', 'المسافة بينهم (سم)', ED.gap)}<div class="row" style="margin-top:8px"><button type="button" data-act="edRow" data-id="x">صف بالعرض</button><button type="button" data-act="edRow" data-id="y">صف بالطول</button></div><div class="row" style="margin-top:8px"><button type="button" data-act="edAl" data-id="x">ساويهم من الشمال</button><button type="button" data-act="edAl" data-id="y">ساويهم من فوق</button></div>${tr.length > 1 && h`<button type="button" class="wide" style="margin-top:8px" data-act="edSort">رتّبهم بالرقم: من فوق لتحت، شمال ليمين</button>`}`}`}
+  ${s.length > 1 && h`<h2 style="margin-top:14px">رصّهم</h2><div class="row" style="margin-top:8px"><button type="button" data-act="edRow" data-id="x">صف بالعرض</button><button type="button" data-act="edRow" data-id="y">صف بالطول</button></div><div class="row" style="margin-top:8px"><button type="button" data-act="edAl" data-id="x">ساويهم من الشمال</button><button type="button" data-act="edAl" data-id="y">ساويهم من فوق</button></div>${tr.length > 1 && h`<button type="button" class="wide" style="margin-top:8px" data-act="edSort">رتّبهم بالرقم: من فوق لتحت، شمال ليمين</button>`}`}`}
   <p class="note" style="margin-top:12px">على الكمبيوتر: ${L('Ctrl+Z')} تراجع، ${L('Ctrl+C / Ctrl+V')} نسخ ولصق، ${L('Delete')} مسح، والأسهم تحريك.</p></div></div>`;
 };
-const okSize = (w, hh, g) => { const ok = w >= 20 && w <= 1000 && hh >= 20 && hh <= 1000 && g !== null && g >= 0 && g <= 500; if (!ok) toast(h`اكتب مقاس من ${L('20')} لـ ${L('1000')} سم، والمسافة من ${L('0')}.`); return ok; };
+// Pairs of trolleys that stand on each other.
+const overAt = l => { const t = l.filter(i => i.t === 't').sort((a, b) => pgOf(a) - pgOf(b) || a.x - b.x), o = []; t.forEach((a, k) => { for (let j = k + 1; j < t.length && pgOf(t[j]) === pgOf(a) && t[j].x < a.x + a.w - 1; j++) if (t[j].y < a.y + a.h - 1 && t[j].y + t[j].h > a.y + 1) o.push([a.no, t[j].no]); }); return o; };
+const okSize = (w, hh, g) => { const ok = w >= 20 && w <= 1000 && hh >= 20 && hh <= 1000 && g !== null && g >= 0 && g <= 500; if (!ok) toast(h`اكتب مسافة من ${L('0')} لـ ${L('500')} سم.`); return ok; };
 async function putLay(items, gap) {
   const t = items.filter(i => i.t === 't'), z = new Map(items.filter(i => i.t === 'z').map(i => [i.id, i.text])), list = t.map(i => ({ no: i.no, zone: z.get(i.z) || tr('غير محدد'), cap: (S.layout.get(i.no) || {}).cap || null })), lay = { v: 2, gap, items }, sum = Object.assign({}, S.meta.layoutSum, { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false });
   await tx(['layout', 'meta'], x => { const s = x.objectStore('layout'), m = x.objectStore('meta'); s.clear(); list.forEach(i => s.put(i)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'lay', v: lay }); }); S.layout = new Map(list.map(i => [i.no, i])); S.meta.lay = lay; S.meta.layoutSum = sum; tell();
@@ -2117,8 +2144,8 @@ const cm = id => { const x = $('#' + id), v = x && num(x.value); return v === nu
 Object.assign(ACT, {
   lpg(p) { V.pg = +p; V.lv = ''; V.lz = 0; if (V.route === 'layedit') { ED.sel.clear(); edDraw(); } else redraw(); }, lvw(k) { V.lv = k; V.lz = 0; redraw(); }, lzm(d) { const l = pgItems(V.route === 'layedit' ? ED.items : layOf().items); V.lz = Math.max(.03, Math.min(1.6, scaleOf(l) * (d === '+' ? scaleOf(l) < .3 ? 1.8 : 1.25 : .8))); V.route === 'layedit' ? edDraw() : redraw(); },
   layEdit() { V.lz = V.lz || Math.max(.4, Math.min(.7, scaleOf(pgItems(layOf().items)))); go('layedit'); },
-  edUndo() { if (!ED.undo.length) return; ED.redo.push(JSON.stringify(ED.items)); ED.items = JSON.parse(ED.undo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
-  edRedo() { if (!ED.redo.length) return; ED.undo.push(JSON.stringify(ED.items)); ED.items = JSON.parse(ED.redo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
+  edUndo() { if (!ED.undo.length) return; ED.redo.push(edSt()); edGo(ED.undo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
+  edRedo() { if (!ED.redo.length) return; ED.undo.push(edSt()); edGo(ED.redo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
   edMulti() { ED.multi = !ED.multi; edDraw(); }, edSnap() { ED.snap = !ED.snap; edDraw(); }, edDup() { dup(edSel()); },
   edMv(d) { const v = cm('eS'); if (v > 0) ED.step = v; const n = ED.step; shift(d === 'l' ? -n : d === 'r' ? n : 0, d === 'u' ? -n : d === 'd' ? n : 0); },
   edAdd(k) {
@@ -2132,9 +2159,20 @@ Object.assign(ACT, {
     mark(); if (x !== null && y !== null) s.forEach(i => { i.x += Math.max(0, x) - b.x; i.y += Math.max(0, y) - b.y; });
     if ($('#eNo')) one.no = no; if ($('#eZ')) s.forEach(i => { i.z = $('#eZ').value; }); if ($('#eTx')) one.text = $('#eTx').value.trim(); if ($('#eD')) one.d = $('#eD').value; if (one && cm('eW') > 9) one.w = cm('eW'); if (one && cm('eH') > 9) one.h = cm('eH'); edDraw();
   },
-  // A new trolley size keeps the plan's division: columns stretch, and rows below move by the difference.
-  edSize() {
-    const w = cm('eTW'), hh = cm('eTH'), g = cm('eTG'); if (!okSize(w, hh, g)) return; mark(); reSize(ED.items, w, hh, ED.gp, g); ED.gp = g; edDraw();
+  // One spacing for every trolley: the plan keeps its division and the columns stretch.
+  edGapAll() { const g = cm('eG'); if (!okSize(TW, TH, g)) return; mark(); reSize(ED.items, TW, TH, ED.gp, g); ED.gp = ED.gap = g; edDraw(); toast(h`المسافة بقت ${L(g)} سم لكل التروليات.`); },
+  // Spacing for the selected trolleys only. The rest of the row moves along, so nothing overlaps.
+  edGapSel() {
+    const g = cm('eG'), s = edSel().filter(i => i.t === 't'); if (!s.length || !okSize(TW, TH, g)) return; mark(); ED.gap = g; const secs = areasOf(ED.items), done = new Set(); let out = false;
+    s.forEach(q => {
+      if (done.has(q)) return; const a = secs.find(o => inArea(o.s, q)), row = ED.items.filter(i => (i.t === 't' || i.t === 'b') && pgOf(i) === pgOf(q) && (!a || inArea(a.s, i)) && i.y < q.y + q.h - 1 && i.y + i.h > q.y + 1).sort((m, n) => m.x - n.x), on = i => i && i.t === 't' && ED.sel.has(i.id);
+      row.filter(on).forEach(i => done.add(i)); const pair = row.some((i, k) => k && on(i) && on(row[k - 1])); let hit = false;
+      const put = k => { const d = row[k - 1].x + row[k - 1].w + g - row[k].x; for (let j = k; j < row.length; j++) row[j].x += d; hit = true; };
+      row.forEach((i, k) => { if (k && on(i) && (!pair || on(row[k - 1]))) put(k); }); if (!hit && row.length > 1) put(1);
+      uniq(row.map(i => i.z).filter(Boolean)).forEach(z => { const lb = edIt(z), m = row.filter(i => i.z === z); if (!lb || lb.y > q.y || lb.y + lb.h < q.y - 5) return; const b = boxOf(m); lb.x = b.x; lb.w = b.r - b.x; });
+      if (a && Math.max(...row.map(i => i.x + i.w)) > a.s.x + a.s.w + 2) out = true;
+    });
+    edDraw(); toast(out ? h`المسافة اتغيّرت، بس الصف بقى أطول من المكان.` : h`المسافة بقت ${L(g)} سم للمختار بس.`);
   },
   // Same places, numbers in order: top to bottom, left to right.
   edSort() { const s = edSel().filter(i => i.t === 't'); if (s.length < 2) return; const w = s.find(i => busyTr(i.no)); mark(); const at = s.map(i => ({ x: i.x, y: i.y, z: i.z, p: i.p })).sort((a, b) => a.y - b.y || a.x - b.x); s.sort((a, b) => a.no.localeCompare(b.no, 'en', { numeric: true })).forEach((i, k) => { Object.assign(i, at[k]); if (!at[k].p) delete i.p; }); edDraw(); if (w) toast(h`الترولي بيتنقل بشغله.`); },
@@ -2143,17 +2181,18 @@ Object.assign(ACT, {
   async edQuit() { if (ED.dirty && !await ask(h`<h2>تلغي التعديلات؟</h2><p>كل اللي عدّلته من آخر حفظ هيضيع.</p>`, 'الغيها', 'رجوع', true)) return; ED = null; V.lz = 0; go('map'); },
   async edSave() {
     [1, 2].forEach(p => keep(ED.items.filter(i => pgOf(i) === p))); if (!ED.items.some(i => i.t === 't' && pgOf(i) === 1)) { toast(h`اللاي أوت لازم يكون فيها ترولي واحد على الأقل.`); return; }
+    const hit = overAt(ED.items); if (hit.length && !await ask(h`<h2>فيه تروليات فوق بعض</h2><p>${L(hit.slice(0, 8).map(x => x.join(' / ')).join(', '))}</p>`, 'احفظ برضه', 'رجوع', true)) return;
     await putLay(ED.items, ED.gp); ED = null; V.lz = 0; go('map'); toast(h`اللاي أوت اتحفظت.`);
   },
   async trAdd() {
     const n = cm('adN'), from = +$('#adA').value, zone = $('#adZ').value.replace(/\s+/g, ' ').trim() || 'Standby', l = clone(layOf().items), gap = layGap(); if (!(n > 0 && n <= 500)) { toast(h`اكتب عدد التروليات.`); return; }
-    const r = addTr(l, gap, n, from, zone); V.addR = Object.assign(r, { gap, from, zone, fix: r.left ? gapFor(l, gap, r.left, from) : null }); if (r.out.length) { await putLay(l, gap); V.pg = r.out[r.out.length - 1].pg; V.lv = ''; } redraw();
+    const r = addTr(l, gap, n, from, zone); V.addR = Object.assign(r, { gap, from, zone, fix: r.left ? gapFor(l, gap, r.left, from) : null }); if (r.out.length) { await putLay(l, gap); V.lv = areasOf(l).find(a => a.n === r.out[0].n).s.id; V.lz = 0; } redraw();
   },
   async gapFix() {
     const o = V.addR; if (!o || !o.fix || !o.fix.ok) return; const l = clone(layOf().items), t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, g = o.fix.g; reSize(l, t0.w, t0.h, layGap(), g, true); const r = addTr(l, g, o.left, o.from, o.zone); V.addR = Object.assign(r, { gap: g, from: o.from, zone: o.zone, fix: r.left ? gapFor(l, g, r.left, o.from) : null }); await putLay(l, g); redraw();
   },
   async szSave() {
-    const w = cm('szW'), hh = cm('szH'), g = cm('szG'); if (!okSize(w, hh, g)) return; const l = clone(layOf().items), as = areasOf(l), typed = as.map(a => [cm('szL' + a.n), cm('szR' + a.n), a.s.w]); if (typed.some(x => !(x[0] >= w && x[0] <= 100000 && x[1] >= 1 && x[1] <= 30))) { toast(h`راجع طول المكان وعدد الصفوف.`); return; }
+    const w = TW, hh = TH, g = cm('szG'); if (!okSize(w, hh, g)) return; const l = clone(layOf().items), as = areasOf(l), typed = as.map(a => [cm('szL' + a.n), cm('szR' + a.n), a.s.w]); if (typed.some(x => !(x[0] >= w && x[0] <= 100000 && x[1] >= 1 && x[1] <= 30))) { toast(h`راجع طول المكان وعدد الصفوف.`); return; }
     const len = new Map(); as.forEach((a, k) => { a.s.rows = typed[k][1]; if (typed[k][0] !== typed[k][2]) a.s.fix = 1; if (a.s.fix) len.set(a.s.id, typed[k][0]); }); reSize(l, w, hh, layGap(), g, false, len);
     if (l.spill.length && !await ask(h`<h2>${L('FULL CAPACITY')}</h2><p>التروليات اللي في ${L(l.spill.join(', '))} أطول من المكان بالمقاسات دي. الاقتراح: قلّل المسافة بين التروليات.</p>`, 'احفظ برضه', 'رجوع', true)) return;
     V.addR = null; await putLay(l, g); V.lv = ''; V.lz = 0; redraw(); toast(h`المقاسات اتحفظت.`);
@@ -2232,6 +2271,114 @@ document.addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.open && !dlg.open) { hidePick(); if (V.big) ACT.big(); } });
 Object.assign(ACT, { big() { V.big = !V.big; V.lv = ''; V.lz = 0; redraw(); }, mStep(d) { const l = layOf().items.filter(i => i.t === 't').map(i => i.no), i = l.indexOf(V.sh.no); if (l.length) ACT.mOpen(l[(i + (+d) + l.length) % l.length]); } });
 
+const syReady = false;   // the shared-folder card stays hidden until it is tested
+
+/* ===== 11. Shared folder: every computer that picks the same folder works on the same data ===== */
+// Each device appends its own changes to its own files, so two computers never write the same file.
+// The newest change to a record wins; a change is {t: stamp, s: store, o: p(ut) d(elete) c(lear), k: key, v: record}.
+const LOCAL = new Set(['cur', 'dir', 'dev', 'regDef', 'joined']), LITE = { trolleys: 'trolleys', reg: 'reg', deliv: 'deliv', users: 'users', maps: 'maps', formats: 'formats', plans: 'plans' };
+const canDir = () => 'showDirectoryPicker' in window, dirOk = { mode: 'readwrite' }, pause = n => new Promise(r => setTimeout(r, n));
+const newFile = () => 'ls_' + S.meta.dev + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jsonl';
+const raw = (stores, fn) => tx(stores, fn, 'readwrite', true, true);
+function stamp() { SY.t = Math.max(Date.now(), SY.t + 1); return SY.t + '_' + S.meta.dev; }
+const kk = l => l.s + '|' + l.k, newer = (l, ver, clr) => l.t > (clr.get(l.s) || '') && (l.o === 'c' || l.t > ((ver.get(kk(l)) || {}).t || ''));
+const note = (l, ver, clr) => { l.o === 'c' ? clr.set(l.s, l.t) : ver.set(kk(l), l); const n = parseInt(l.t, 10); if (n > SY.t) SY.t = n; };
+const slim = l => ({ t: l.t });
+const lines = txt => txt.split('\n').filter(Boolean).map(x => JSON.parse(x)).filter(l => STORES[l.s] && l.s !== 'out' && !(l.s === 'meta' && LOCAL.has(l.k)));
+async function dirList() { const l = []; for await (const [n, x] of S.meta.dir.entries()) if (x.kind === 'file' && /^ls_\w+\.jsonl$/.test(n)) l.push([n, x]); return l; }
+async function readAll() {
+  for (let a = 0; ; a++) try {
+    const r = { ver: new Map(), clr: new Map(), seen: new Map(), own: [], ownN: 0, files: 0 };
+    for (const [n, x] of await dirList()) { const f = await x.getFile(), ls = lines(await f.text()); r.files++; r.seen.set(n, f.size + '|' + f.lastModified); if (n.startsWith('ls_' + S.meta.dev + '_')) { r.own.push(n); r.ownN += ls.length; } ls.forEach(l => { if (newer(l, r.ver, r.clr)) note(l, r.ver, r.clr); }); }
+    return r;
+  } catch (e) { if (a > 3 || !(e.name === 'NotFoundError' || e instanceof SyntaxError || e.name === 'NotReadableError')) throw e; await pause(400); }   // a file was being replaced: read again
+}
+async function writeFile(name, text) { const w = await (await S.meta.dir.getFileHandle(name, { create: true })).createWritable(); try { await w.write(text); await w.close(); } catch (e) { try { await w.abort(); } catch (_) {} throw e; } }
+// Rebuild this device from the folder plus its own changes that have not been sent yet.
+async function syStart() {
+  const r = await readAll(); if (!r.files && S.meta.joined) throw new Fail(h`الفولدر فاضي أو اتمسح. بياناتك لسه على الجهاز ده.`);
+  const names = Object.keys(STORES);
+  await raw(names, t => { const q = t.objectStore('out').getAll(); q.onsuccess = () => {
+    q.result.forEach(o => o.l.forEach(l => { if (newer(l, r.ver, r.clr)) note(l, r.ver, r.clr); }));
+    names.forEach(n => { if (n !== 'out') t.objectStore(n).clear(); }); LOCAL.forEach(k => { if (S.meta[k] !== undefined && !(k === 'dir' && SY.nosave)) t.objectStore('meta').put({ k, v: S.meta[k] }); });
+    r.ver.forEach(l => { if (l.o === 'p' && l.t > (r.clr.get(l.s) || '')) t.objectStore(l.s).put(l.v); });
+  }; });
+  const keep = r.own.length > 6 ? [...r.ver.values()].filter(l => l.t.endsWith('_' + S.meta.dev) && l.t > (r.clr.get(l.s) || '')) : null;
+  const dir = S.meta.dir; SY.ver = new Map([...r.ver].map(([k, l]) => [k, slim(l)])); SY.clr = r.clr; SY.seen = r.seen; SY.name = newFile(); SY.text = ''; await loadAll(); S.meta.dir = dir; SY.st = 'ok'; SY.err = ''; SY.at = Date.now();
+  await flush();
+  // Tidy this device's own files: write what still counts first, then remove the old ones.
+  if (keep && SY.st === 'ok') { const c = [...r.clr].filter(([, t]) => t.endsWith('_' + S.meta.dev)).map(([s, t]) => ({ t, s, o: 'c' })); await writeFile(newFile(), [...c, ...keep].map(l => JSON.stringify(l)).join('\n') + '\n'); for (const n of r.own) await dir.removeEntry(n).catch(() => {}); }
+}
+const syFail = e => { console.error(e); SY.st = 'err'; SY.err = e instanceof Fail ? e.html : (e && e.name) || 'error'; syDraw(); };
+async function flush() {
+  if (SY.st !== 'ok' || SY.fl) return; SY.fl = true;
+  try {
+    for (const o of await all('out')) {
+      o.l.forEach(l => { if (newer(l, SY.ver, SY.clr)) note(l.o === 'c' ? l : Object.assign(slim(l), { s: l.s, k: l.k, o: l.o }), SY.ver, SY.clr); });
+      const text = SY.text + o.l.map(l => JSON.stringify(l)).join('\n') + '\n'; await writeFile(SY.name, text); SY.text = text; await raw(['out'], t => { t.objectStore('out').delete(o.i); });
+      if (text.length > 3e5) { SY.name = newFile(); SY.text = ''; }
+    }
+    SY.at = Date.now();
+  } catch (e) { syFail(e); } finally { SY.fl = false; }
+}
+let flT; const syPush = () => { clearTimeout(flT); flT = setTimeout(flush, 300); };
+async function syPoll() {
+  if (!['ok', 'err'].includes(SY.st) || SY.po) return; SY.po = true;
+  try {
+    if (SY.st === 'err') { if (!SY.name) return await syStart().then(() => { syDraw(); render(); }); await dirList(); SY.st = 'ok'; SY.err = ''; }
+    const got = []; for (const [n, x] of await dirList()) { if (n === SY.name) continue; try { const f = await x.getFile(), id = f.size + '|' + f.lastModified; if (SY.seen.get(n) === id) continue; lines(await f.text()).forEach(l => got.push(l)); SY.seen.set(n, id); } catch (e) { if (!(e instanceof SyntaxError || e.name === 'NotFoundError' || e.name === 'NotReadableError')) throw e; } }
+    if (got.length) { queue = queue.then(() => syApply(got)).catch(syFail); await queue; }
+    if (SY.st === 'ok') { await flush(); if (SY.st === 'ok') SY.at = Date.now(); }
+  } catch (e) { syFail(e); } finally { SY.po = false; }
+  syDraw(); if (SY.dirty) syShow();
+}
+async function syApply(got) {
+  const ls = got.filter(l => { if (!newer(l, SY.ver, SY.clr)) return false; note(l.o === 'c' ? l : { t: l.t, s: l.s, k: l.k }, SY.ver, SY.clr); return true; }); if (!ls.length) return;
+  // Keep only the winning change per record, clears first.
+  const win = ls.filter(l => l.o === 'c' ? SY.clr.get(l.s) === l.t : SY.ver.get(kk(l)).t === l.t && l.t > (SY.clr.get(l.s) || '')), names = uniq(win.map(l => l.s));
+  if (!win.length) return; const clears = win.filter(l => l.o === 'c'); if (clears.length) { SY.name = newFile(); SY.text = ''; return syStart(); }
+  await raw(names, t => { win.forEach(l => { const s = t.objectStore(l.s); l.o === 'p' ? s.put(l.v) : s.delete(l.k); }); });
+  if (names.every(n => LITE[n] || n === 'scans')) {
+    win.forEach(l => { if (l.s === 'scans') { const i = S.scans.findIndex(x => x.id === l.k); if (i >= 0) l.o === 'p' ? S.scans[i] = l.v : S.scans.splice(i, 1); else if (l.o === 'p') S.scans.push(l.v); } else l.o === 'p' ? S[l.s].set(l.k, l.v) : S[l.s].delete(l.k); });
+    if (names.includes('scans')) { S.scans.sort((a, b) => a.id - b.id); recount(); }
+  } else { const d = S.meta.dir; await loadAll(); S.meta.dir = d; }
+  SY.dirty = true;
+}
+// Never redraw under someone who is typing, editing the layout or reading a window.
+function syShow() {
+  const a = document.activeElement; if (V.route === 'layedit' || sheet.open || dlg.open || $('details[open]', main) || (me() && main.contains(a) && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName) && !(a.matches('.scan') && !a.value))) return;
+  if (!me() && $('#lu') && ($('#lu').value || $('#lp').value)) return; SY.dirty = false; render();
+}
+function syDraw() {
+  const b = $('#sy'); b.hidden = !['ask', 'err'].includes(SY.st); if (!b.hidden) put(b, SY.st === 'ask' ? h`<span>الفولدر المشترك محتاج إذن. شغلك بيتحفظ على الجهاز لحد ما توصّله.</span><button type="button" data-act="dirGo">وصّل الفولدر</button>` : h`<span>الفولدر المشترك مش متاح. شغلك محفوظ على الجهاز وهيتبعت أول ما يرجع. ${typeof SY.err === 'string' ? L(SY.err) : SY.err}</span><button type="button" data-act="dirGo">جرّب تاني</button>`);
+  const c = $('#syc'); if (c) put(c, syState());
+}
+const syState = () => SY.st === 'off' ? h`<p>البيانات على الجهاز ده بس.</p>` : h`<dl class="kv"><dt>الفولدر</dt><dd>${L(S.meta.dir ? S.meta.dir.name : '-')}</dd><dt>الحالة</dt><dd>${SY.st === 'ok' ? 'متوصل' : SY.st === 'ask' ? 'محتاج إذن' : 'مش متاح'}</dd>${SY.at > 0 && h`<dt>آخر تحديث</dt><dd>${L(new Date(SY.at).toTimeString().slice(0, 8))}</dd>`}</dl>`;
+const syCard = () => h`<div class="card"><h2>٦. الفولدر المشترك</h2><p class="note">اختار فولدر على الجهاز أو على سيرفر المصنع. كل كمبيوتر يختار نفس الفولدر بيشتغل على نفس البيانات والمستخدمين.</p><div id="syc">${syState()}</div>
+  ${canDir() ? h`<button type="button" class="wide pri" data-act="dirPick">${SY.st === 'off' ? 'اختار الفولدر' : 'غيّر الفولدر'}</button>${SY.st !== 'off' && h`<button type="button" class="wide" style="margin-top:8px" data-act="dirOff">افصل الفولدر</button>`}<p class="note">أي حد يقدر يفتح الفولدر ده يقدر يقرا البيانات. خلّي صلاحياته من الـ IT للي محتاجينه بس.</p>` : h`<div class="warn">المتصفح ده مش بيسمح للموقع يفتح فولدر. افتحه من Chrome أو Edge على الكمبيوتر، ومن لينك HTTPS.</div>`}</div>`;
+async function syBoot() { if (!S.meta.dir) return; SY.on = true; try { if (await S.meta.dir.queryPermission(dirOk) !== 'granted') { SY.st = 'ask'; return syDraw(); } await syStart(); render(); } catch (e) { syFail(e); } syDraw(); }
+Object.assign(ACT, {
+  async dirGo() { try { if (await S.meta.dir.requestPermission(dirOk) !== 'granted') { SY.st = 'ask'; return syDraw(); } await (queue = queue.then(syStart)); render(); } catch (e) { queue = Promise.resolve(); syFail(e); } syDraw(); },
+  async dirPick() {
+    let d; try { d = await showDirectoryPicker({ mode: 'readwrite', id: 'leadstore' }); } catch (e) { if (e.name !== 'AbortError') toast(h`المتصفح ما قدرش يفتح الفولدر: ${L(e.name)}`, 9000); return; }
+    const was = S.meta.dir; if (!S.meta.dev) { S.meta.dev = hex(crypto.getRandomValues(new Uint8Array(5))); await raw(['meta'], t => { t.objectStore('meta').put({ k: 'dev', v: S.meta.dev }); }); }
+    S.meta.dir = d; let r; try { r = await readAll(); } catch (e) { S.meta.dir = was; toast(h`مقدرناش نقرا الفولدر: ${L(e.name)}`, 9000); return; }
+    const full = r.ver.size > 0, fine = await ask(full ? h`<h2>الفولدر ده فيه بيانات</h2><p>الجهاز ده هيشتغل على بيانات الفولدر، <b>والبيانات اللي على الجهاز ده دلوقتي هتتشال</b>. بعدها ادخل بيوزر من اللي في الفولدر.</p>` : h`<h2>الفولدر ده فاضي</h2><p>هننسخ فيه كل البيانات والمستخدمين اللي على الجهاز ده، ويبقى هو الأساس لكل الأجهزة.</p>`, full ? 'استخدم بيانات الفولدر' : 'ابدأ', 'رجوع', full);
+    if (!fine) { S.meta.dir = was; if (!was) delete S.meta.dir; return; }
+    SY.on = true; SY.nosave = false; delete S.meta.joined; SY.name = '';
+    try { await raw(['meta'], t => { t.objectStore('meta').put({ k: 'dir', v: d }); }); } catch (_) { SY.nosave = true; }
+    try {
+      const names = Object.keys(STORES).filter(n => n !== 'out');
+      if (full) await raw(['out'], t => { t.objectStore('out').clear(); });
+      else { const data = await Promise.all(names.map(all)), ls = []; names.forEach((s, i) => data[i].forEach(v => { const k = v[STORES[s].keyPath]; if (!(s === 'meta' && LOCAL.has(k))) ls.push({ t: stamp(), s, o: 'p', k, v }); })); await raw(['out'], t => { const o = t.objectStore('out'); o.clear(); for (let i = 0; i < ls.length; i += 400) o.add({ l: ls.slice(i, i + 400) }); }); }
+      await syStart(); S.meta.joined = 1; await raw(['meta'], t => { t.objectStore('meta').put({ k: 'joined', v: 1 }); });
+      if (full) { setWho(''); V.must = ''; V.lu = ''; } render(); syDraw(); toast(SY.nosave ? h`الفولدر اتوصّل، بس المتصفح مش هيفتكره المرة الجاية.` : h`الفولدر اتوصّل.`);
+    } catch (e) { syFail(e); }
+  },
+  async dirOff() { if (!await ask(h`<h2>تفصل الفولدر؟</h2><p>البيانات هتفضل في الفولدر ونسخة منها على الجهاز ده، بس مش هيتحدّثوا مع بعض.</p>`, 'افصل الفولدر', 'رجوع', true)) return; await flush(); SY.on = false; SY.st = 'off'; delete S.meta.dir; delete S.meta.joined; await raw(['meta', 'out'], t => { t.objectStore('meta').delete('dir'); t.objectStore('meta').delete('joined'); t.objectStore('out').clear(); }); syDraw(); render(); }
+});
+setInterval(() => { if (!document.hidden) syPoll(); }, 4000);
+document.addEventListener('visibilitychange', () => { document.hidden ? flush() : syPoll(); });
 /* ===== 9g. English text, keyed by the Arabic source ===== */
 const EN = {
 "التخزين على الجهاز مليان، فالبيانات الجديدة":"This device's storage is full, so the new data was",
@@ -3258,14 +3405,60 @@ const EN = {
 "حساب الديفلوبر محدش يعدّله غيره.":"Only the developer can change the developer account.",
 "ده الديفلوبر الوحيد. اعمل ديفلوبر تاني الأول.":"This is the only developer. Create another developer first.",
 "تقفل البرنامج؟":"Close the app?",
-"محدش غيرك هيقدر يدخل على الجهاز ده لحد ما تشغّله تاني. البيانات محفوظة.":"Nobody but you will be able to sign in on this device until you open it again. The data is kept."
+"محدش غيرك هيقدر يدخل على الجهاز ده لحد ما تشغّله تاني. البيانات محفوظة.":"Nobody but you will be able to sign in on this device until you open it again. The data is kept.",
+". بعدها ادخل بيوزر من اللي في الفولدر.":". Then sign in with a user from the folder.",
+"· لسه هيتعمل":"· not built yet",
+"لسه هيتعمل":"not built yet",
+"آخر تحديث":"Last update",
+"أي حد يقدر يفتح الفولدر ده يقدر يقرا البيانات. خلّي صلاحياته من الـ IT للي محتاجينه بس.":"Anyone who can open this folder can read the data. Ask IT to limit it to the people who need it.",
+"اختار الفولدر":"Choose the folder",
+"اختار فولدر على الجهاز أو على سيرفر المصنع. كل كمبيوتر يختار نفس الفولدر بيشتغل على نفس البيانات والمستخدمين.":"Choose a folder on this computer or on the factory server. Every computer that chooses the same folder works on the same data and users.",
+"استخدم بيانات الفولدر":"Use the folder's data",
+"افصل الفولدر":"Disconnect the folder",
+"اكتب مسافة من":"Enter a spacing from",
+"البيانات على الجهاز ده بس.":"Data is on this device only.",
+"البيانات هتفضل في الفولدر ونسخة منها على الجهاز ده، بس مش هيتحدّثوا مع بعض.":"The data stays in the folder, with a copy on this device, but they will no longer update each other.",
+"الجهاز ده هيشتغل على بيانات الفولدر،":"This device will work on the folder's data,",
+"الفولدر":"Folder",
+"الفولدر اتوصّل.":"The folder is connected.",
+"الفولدر اتوصّل، بس المتصفح مش هيفتكره المرة الجاية.":"The folder is connected, but the browser will not remember it next time.",
+"الفولدر المشترك محتاج إذن. شغلك بيتحفظ على الجهاز لحد ما توصّله.":"The shared folder needs permission. Your work is saved on this device until you connect it.",
+"الفولدر المشترك مش متاح. شغلك محفوظ على الجهاز وهيتبعت أول ما يرجع.":"The shared folder is not available. Your work is saved on this device and will be sent when it is back.",
+"الفولدر ده فاضي":"This folder is empty",
+"الفولدر ده فيه بيانات":"This folder already has data",
+"الفولدر فاضي أو اتمسح. بياناتك لسه على الجهاز ده.":"The folder is empty or was deleted. Your data is still on this device.",
+"المتصفح ده مش بيسمح للموقع يفتح فولدر. افتحه من Chrome أو Edge على الكمبيوتر، ومن لينك HTTPS.":"This browser does not let the site open a folder. Open it in Chrome or Edge on a computer, from an HTTPS link.",
+"المتصفح ما قدرش يفتح الفولدر:":"The browser could not open the folder:",
+"المسافات ومساحة الأماكن (سم)":"Spacing and area sizes (cm)",
+"المسافة اتغيّرت، بس الصف بقى أطول من المكان.":"The spacing changed, but the row is now longer than its area.",
+"المسافة بقت":"Spacing is now",
+"بتاريخ":"on",
+"تفصل الفولدر؟":"Disconnect the folder?",
+"جرّب تاني":"Try again",
+"رصّهم":"Line them up",
+"سم لكل التروليات.":"cm for all trolleys.",
+"سم للمختار بس.":"cm for the selected trolleys only.",
+"طول المكان وعدد الصفوف افتراضيين لحد ما تكتب الأرقام الحقيقية.":"Area length and rows are assumed until you type the real numbers.",
+"غيّر الفولدر":"Change the folder",
+"فيه تروليات فوق بعض":"Some trolleys are on top of each other",
+"للكل":"All trolleys",
+"للمختار بس":"Selected only",
+"متوصل":"Connected",
+"محتاج إذن":"Needs permission",
+"مش متاح":"Not available",
+"مقاس الترولي ثابت:":"Trolley size is fixed:",
+"مقدرناش نقرا الفولدر:":"Could not read the folder:",
+"هننسخ فيه كل البيانات والمستخدمين اللي على الجهاز ده، ويبقى هو الأساس لكل الأجهزة.":"All data and users on this device will be copied into it, and it becomes the source for every device.",
+"والبيانات اللي على الجهاز ده دلوقتي هتتشال":"and the data on this device now will be removed",
+"وصّل الفولدر":"Connect the folder",
+"٦. الفولدر المشترك":"6. Shared folder"
 };
 /* ===== 10. Start ===== */
 (async () => {
   try { await loadAll(); } catch (e) {
     console.error(e); put(main, h`<div class="err"><h2>التطبيق مش قادر يفتح التخزين</h2><p>المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.</p><p>${L(e.message || e.name)}</p></div>`); return;
   }
-  await fixInvite().catch(console.error); setLang(lang); readRoute(); render();
+  await fixInvite().catch(console.error); { const u = S.meta.lay && upLay(S.meta.lay); if (u) await putLay(u.items, u.gap).catch(console.error); } setLang(lang); readRoute(); render(); syBoot();
 })();
 </script>
 </body>
