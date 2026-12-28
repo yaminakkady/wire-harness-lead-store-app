@@ -7,6 +7,7 @@ Trolley completeness check for a wire-harness lead store: scan a trolley, scan e
 - `index.html` is the whole app: no build step. It makes no external requests unless a device is linked to the online database.
 - Data stays in the browser that imported it until the device is linked, in Setup, to the **online database** (a secret link, any device) or a **shared folder** (computer Chrome or Edge). Linked devices share data, users and scans. The secret link is never stored here.
 - The developer account adds the other users. Linked devices share the accounts.
+- **Permissions**: for every role and every user, each page is No access, View only or Full access, and each part of a page is Active or Inactive. Open them from Users or from the Permissions button on the page itself. A user's own switches win over the role. This organises work in the app; it is not server security.
 - **Edit layout** (Layout screen, engineer role and up): drag, copy, space and resize trolleys; shared with linked devices.
 - **Layout 1 / Layout 2**: the actual floor (areas 1 and 2) and the standby floor (areas 3 and 4). "Add new trolleys" fills free places top to bottom, left to right, moves on to the next area when one is full, and recommends a smaller spacing when nothing fits. Sizes are defaults until typed in.
 - **Areas** (Edit layout): add, resize, hide, show or delete an area; set its size, rows, walkways (80 cm at least) and direction. Every save keeps the version before it.

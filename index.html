@@ -144,6 +144,11 @@ main.xl{max-width:2400px}.pb i{border-radius:6px}.pb.two{position:relative}.pb.t
 .vl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px}.vl div{display:grid;grid-template-columns:62px 1fr;text-align:center;font-weight:700;font-size:14px}.vl i{font-style:normal;border-top:3px solid var(--ink);border-inline-end:3px solid var(--ink);height:44px;padding-top:4px;white-space:nowrap}.vl s{text-decoration:none;border-bottom:3px solid var(--ink);border-inline-end:3px solid var(--ink);height:44px;padding-top:12px}.vl div:last-child s{border-inline-end:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
+.pt{display:flex;align-items:center;gap:8px;margin-bottom:8px}.pt h1{flex:1;min-width:0;margin:0}.pmb{flex:none;min-height:44px;padding:4px 12px;font-size:14px;gap:6px;margin-inline-start:auto}.pmb svg{width:18px;height:18px}
+.pmr{border-top:1px solid var(--line);padding:12px 0}.pmh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.pmh small{color:var(--mut,#475569);font-weight:400}
+.pms{display:flex;gap:6px}.pms button{flex:1;min-width:0;min-height:48px;padding:4px;font-size:14px}.pms button[aria-pressed=true]{color:#fff;background:var(--nav);border-color:var(--nav)}.pms .p-no[aria-pressed=true]{background:var(--red);border-color:var(--red)}.pms .p-full[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
+.pmx{border:0;background:none;min-height:44px;padding:4px 0;font-size:14px;justify-content:flex-start}
+.psw{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:52px;margin-top:6px;text-align:start;font-weight:500}.psw small{display:block;font-size:12.5px;color:#475569;font-weight:400}.psw i{font-style:normal;flex:none;min-width:88px;text-align:center;border-radius:99px;padding:5px 10px;font-size:14px;font-weight:700;background:var(--red2);color:var(--red)}.psw i.on{background:var(--teal2);color:var(--teal)}
 #hT{white-space:nowrap}
 @media(max-width:420px){#hT{display:none}#hR{white-space:normal;font-size:13px}#nav button{font-size:11px;letter-spacing:-.2px;overflow-wrap:normal;padding-inline:0}}
 .vb span.q b{font-size:12px;white-space:nowrap}
@@ -198,7 +203,8 @@ function trParts(st) { let c = trCache.get(st); if (!c) trCache.set(st, c = st.m
 const val = x => Array.isArray(x) ? x.map(val).join('') : x instanceof Safe ? x.s : (x === null || x === undefined || x === false || x === true) ? '' : esc(tr(x));
 const RAWAT = /(?:value|data-id|data-arg)="$/;   // these attributes carry data, never text to translate
 const h = (st, ...v) => { const p = lang === 'ar' ? st : trParts(st); return new Safe(p.reduce((o, s, i) => o + (typeof v[i - 1] === 'string' && RAWAT.test(st[i - 1]) ? esc(v[i - 1]) : val(v[i - 1])) + s)); };   // escaping template
-const put = (el, html) => { if (el) el.innerHTML = val(html); };
+let HIDE = ''; // selector of everything the signed-in user has no access to
+const put = (el, html) => { if (!el) return; el.innerHTML = val(html); if (HIDE) el.querySelectorAll(HIDE).forEach(x => { if (x.dataset.file) { x.disabled = true; const l = el.querySelector(`label[for="${x.id}"]`); if (l) l.hidden = true; } else x.hidden = true; }); };
 const L = x => h`<bdi dir="ltr" class="c">${x}</bdi>`;                              // isolate Latin text and numbers
 const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
 const p2 = n => String(n).padStart(2, '0');
@@ -990,7 +996,8 @@ let queue = Promise.resolve();
 const onScan = raw => { queue = queue.then(() => routeScan(raw)).catch(e => { console.error(e); toast(dbErr(e), 9000); beep(); }); return queue; };
 async function routeScan(raw) {
   toastEl.hidden = true;
-  if (V.route === 'scan') return doScan(raw);
+  if (!allowed(V.route)) return;
+  if (V.route === 'scan') { if (!allowed('doScan')) { beep(); return toast(h`حسابك بيتفرج بس على المسح. كلّم الأدمن.`); } return doScan(raw); }
   if (V.route === 'trolley') return openByPayload(raw);
   if (V.route === 'add') return findCode(raw);
   if (V.route === 'trdb') return regScan(raw);
@@ -1023,12 +1030,20 @@ function readRoute() {
   const [r, a] = location.hash.replace(/^#\/?/, '').split('/'); let arg = ''; try { arg = decodeURIComponent(a || ''); } catch (_) {}
   V.route = VIEWS[r] ? r : 'home'; if (sheet.open) sheet.close(); V.fresh = true; V.arg = arg; V.res = null; V.msg = {}; V.qSel = null; V.qTwin = []; if (V.route !== 'add') V.add = null;
 }
+// On every page: say when it is view only, and let whoever manages permissions open them from here.
+function pageTop() {
+  const p = (K2P.get(V.route) || '').split('.')[0]; if (!p || !allowed(V.route)) return; const a = acts(p);
+  if (a.length && !a.some(allowed)) main.insertAdjacentHTML('afterbegin', val(h`<div class="info" id="vo"><b>${L('View only')}</b> · تقدر تتفرج بس.</div>`));
+  if (!allowed('pgPm')) return; const t = document.createElement('div'), H = main.querySelector(':scope > h1'); t.className = 'pt'; t.innerHTML = val(h`<button type="button" class="pmb" data-act="pgPm" data-id="${p}">${icon('users')} ${L('Permissions')}</button>`);
+  if (H) { H.replaceWith(t); t.prepend(H); } else if (V.route === 'scan') main.append(t); else main.prepend(t);
+}
 function render() {
   if (!me()) return loginScreen(); $('#nav').hidden = false;
-  const t = cur(); main.className = (V.fresh ? 'in ' : '') + (['map', 'vsm', 'layedit', 'log'].includes(V.route) ? 'xl' : ''); V.fresh = false; put(main, allowed(V.route) ? VIEWS[V.route]() : h`<h1>مش مسموح</h1><div class="info">الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.</div>`); headerBar();
+  setHide(); const t = cur(); main.className = (V.fresh ? 'in ' : '') + (['map', 'vsm', 'layedit', 'log'].includes(V.route) ? 'xl' : ''); V.fresh = false; put(main, allowed(V.route) ? VIEWS[V.route]() : h`<h1>مش مسموح</h1><div class="info">الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.</div>`); pageTop(); headerBar();
   put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
   const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'map' && V.route === 'layedit') || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb', 'vsm', 'log', 'gate', 'dbs', 'me', 'users'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${icon(r)}${n}${x > 0 && h`<em>${x}</em>`}</button>`;
   put($('#nav'), h`${tab('map', 'اللاي أوت')}${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
+  $('#nav').style.gridTemplateColumns = `repeat(${$('#nav').querySelectorAll('button:not([hidden])').length}, 1fr)`;
   if (V.route === 'setup' && allowed('setup')) storageBox();
   keepFocus();
 }
@@ -1629,7 +1644,7 @@ main.addEventListener('change', async e => {
   if (d.change === 'tCode') { V.tCode = el.value; put($('#trows'), totalRows(totals())); }
   if (d.change === 'zone') { V.zone = el.value; render(); }
   if (d.teach !== undefined) { V.teach[+d.teach][d.k] = el.value.trim(); }
-  if (d.file && !allowed('setup')) { el.value = ''; return toast(h`مش مسموح لحسابك. كلّم الأدمن.`); }
+  if (d.file && !allowed('f:' + d.file)) { el.value = ''; return toast(h`مش مسموح لحسابك. كلّم الأدمن.`); }
   if (d.file && el.files[0]) { const f = el.files[0], fs = [...el.files]; el.disabled = true; el.insertAdjacentHTML('afterend', '<p class="info">بيتقري… استنى ثواني.</p>'); await nextFrame(); await nextFrame(); await (queue = queue.then(() => importWith(d.file, async () => d.file === 'kit' ? importKit(fs) : d.file === 'mls' ? importMls(f) 
     : importLayout(f)))); }
 });
@@ -1671,7 +1686,7 @@ VIEWS.home = () => {
 };
 VIEWS.dbs = () => {
   const c = [['log', 'finish', 'سجل الحركة', S.mv.size + S.scans.filter(isIn).length, 'استلام وتحميل وصرف: إمتى ومين'], ['trdb', 'trolley', 'داتابيز التروليات', S.reg.size, 'كل ترولي وبروجكته'], ['projdb', 'map', 'داتابيز البروجكتات', uniq([...S.kit.keys(), ...S.jobProducts.keys()]).length, 'السيركتس لكل ديريفيتيف'], ['plandb', 'totals', 'داتابيز البلان', S.plans.size, 'المطلوب واللي اتقطع لكل بلان']]; if (allowed('users')) c.push(['users', 'user', 'المستخدمين', S.users.size, 'ضيف مستخدم وغيّر وظيفته']);
-  return h`<h1>قواعد البيانات</h1><p class="note">كل اللي متسجل على الجهاز ده. دوس على أي داتابيز علشان تفتحها، تدور فيها وتصدّرها.</p><div class="grid" style="margin-bottom:12px">${c.map(([r, i, n, x, d]) => h`<button type="button" class="card tr" style="margin:0" data-go="${r}"><span class="t"><span>${icon(i)} ${n}</span><span>${L(n0(x))}</span></span><span class="note">${d}</span></button>`)}</div>
+  return h`<h1>قواعد البيانات</h1><p class="note">كل اللي متسجل على الجهاز ده. دوس على أي داتابيز علشان تفتحها، تدور فيها وتصدّرها.</p><div class="grid" style="margin-bottom:12px">${c.filter(y => allowed(y[0])).map(([r, i, n, x, d]) => h`<button type="button" class="card tr" style="margin:0" data-go="${r}"><span class="t"><span>${icon(i)} ${n}</span><span>${L(n0(x))}</span></span><span class="note">${d}</span></button>`)}</div>
   <h2>الجداول</h2><div class="grid">${Object.keys(DB).filter(k => k !== 'reg').map(k => h`<button type="button" class="card tr" style="margin:0" data-act="dbGo" data-id="${k}"><span class="t"><span>${DB[k][0]}</span><span>${L(n0(DB[k][1]().length))}</span></span><span class="note">${DB[k][2].slice(0, 4).map((x, i) => [i ? ' · ' : '', x[0]])}</span></button>`)}</div>`;
 };
 
@@ -1792,17 +1807,17 @@ VIEWS.map = () => {
   const D = dash(V.wk), due = S.meta.due || {}, all = layOf().items, plan = pgItems(all), on = new Set(), real = S.meta.layoutSum && !S.meta.layoutSum.isDefault; if (V.wk && !D.weeks.some(w => inWk(w, V.wk))) { V.wk = ''; return VIEWS.map(); }
   D.by = new Map(); D.live.forEach(u => { if (!D.by.has(u.no)) D.by.set(u.no, []); D.by.get(u.no).push(u); }); all.forEach(i => { if (i.t === 't') on.add(i.no); });
   const off = [...D.by.keys()].filter(n => !on.has(n)), hot = D.todo.filter(d => d.rank < 2 || d.risk), n = V.allTodo ? D.todo.length : 12;
-  return h`<h1>اللاي أوت</h1>${hot.length > 0 && h`<div class="card" id="hot" style="border-color:var(--red)"><h2>لازم يخلصوا الشيفت ده: ${L(hot.length)}</h2>${hot.map(todoRow)}</div>`}
+  return h`<h1>اللاي أوت</h1>${hot.length > 0 && h`<div class="card" id="hot" data-part="map.hot" style="border-color:var(--red)"><h2>لازم يخلصوا الشيفت ده: ${L(hot.length)}</h2>${hot.map(todoRow)}</div>`}
   ${!real && h`<div class="warn">دي أماكن افتراضية للتجربة. استورد ملف اللاي أوت بتاعكم.</div>`}${errBox('layout')}
   <div class="card"><p class="note">دوس على أي ترولي علشان تقول اتملى قد إيه أو اتسلّم. اللي بيتمسح بيتحدّث لوحده.</p>
   ${viewBar(plan)}${planHtml(plan, (i, pos) => cellHtml(i.no, D, due, pos, i.f))}${capBar(all)}${allowed('layedit') && h`<button type="button" class="wide" style="margin-bottom:10px" data-act="layEdit">عدّل اللاي أوت</button>${addCard(all)}${verCard()}`}
   ${off.length > 0 && h`<div class="map"><h3>مش على اللاي أوت</h3><div class="mr"><div class="mz"><div>${off.map(no => cellHtml(no, D, due))}</div></div></div></div>`}
   <div class="lg"><span style="--c:#fbbf24">بيتملى</span><span style="--c:var(--teal)">كامل</span><span style="--c:var(--nav)">اتسلّم</span><span style="--c:#fff;outline:0"><b style="color:var(--red)">إطار أحمر = متأخر</b></span></div>
-  <h2>الداشبورد: ويك وباتش</h2>${wkBar(D.weeks)}</div>
+  <div data-part="map.dash"><h2>الداشبورد: ويك وباتش</h2>${wkBar(D.weeks)}</div></div><div data-part="map.dash">
   <div class="kpi" id="kpi"><div class="a"><b>${L(D.pct + '%')}</b>اتملى</div><div class="t"><b>${L(D.del + '%')}</b>اتسلّم</div><div class="r"><b>${L((100 - D.del) + '%')}</b>فاضل على التسليم</div><div><b>${L(D.nDone + ' / ' + D.ders.length)}</b>أكواد اتسلّمت</div></div>
   ${batchCards(D)}
-  ${D.pjs.length ? h`<h2>البروجكتات</h2><div class="pjc">${D.pjs.map(x => h`<div class="card"><div class="hd"><span>${x.k === '-' ? 'من غير بروجكت' : L(x.k)}</span><span>${L(x.pct + '%')}</span></div>${two(x.pct, x.del)}<p class="note">اتملى ${L(x.pct + '%')} · اتسلّم ${L(x.del + '%')} · فاضل ${L((100 - x.del) + '%')}${x.cut && h`<br>القص: ${frac(x.cut[1], x.cut[0])} (${L(Math.floor(100 * x.cut[1] / x.cut[0]) + '%')})`}</p>${(V.pjo === x.k ? x.ders : x.ders.slice(0, 6)).map(d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${D.pjs.length > 0 && !/ P/.test(V.wk) && d.wk && h`<span class="tag">${wkName(d.wk)}</span>`} ${d.done && h`<span class="tag g">اتسلّم</span>`}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}</button>`)}${x.ders.length > 6 && h`<button type="button" class="wide" style="margin-top:8px" data-act="mPj" data-id="${x.k}">${V.pjo === x.k ? 'اعرض أقل' : h`اعرض الكل (${L(x.ders.length)})`}</button>`}</div>`)}</div>` : h`<div class="info">لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.</div>`}
-  ${D.todo.length > 0 && h`<div class="card" id="todo"><h2>الأكواد الناقصة: ${L(D.todo.length)}</h2><p class="note">الترتيب: المتأخر، بعده اللي ميعاده الشيفت ده، بعده الأقرب إنه يخلص.</p>${D.todo.slice(0, n).map(todoRow)}${D.todo.length > n && h`<button type="button" class="wide" style="margin-top:8px" data-act="mAll">اعرض الكل (${L(D.todo.length)})</button>`}<button type="button" class="wide pri" style="margin-top:8px" data-act="todoX">صدّر الأكواد الناقصة ${L('CSV')}</button></div>`}
+  ${D.pjs.length ? h`<h2>البروجكتات</h2><div class="pjc">${D.pjs.map(x => h`<div class="card"><div class="hd"><span>${x.k === '-' ? 'من غير بروجكت' : L(x.k)}</span><span>${L(x.pct + '%')}</span></div>${two(x.pct, x.del)}<p class="note">اتملى ${L(x.pct + '%')} · اتسلّم ${L(x.del + '%')} · فاضل ${L((100 - x.del) + '%')}${x.cut && h`<br>القص: ${frac(x.cut[1], x.cut[0])} (${L(Math.floor(100 * x.cut[1] / x.cut[0]) + '%')})`}</p>${(V.pjo === x.k ? x.ders : x.ders.slice(0, 6)).map(d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${D.pjs.length > 0 && !/ P/.test(V.wk) && d.wk && h`<span class="tag">${wkName(d.wk)}</span>`} ${d.done && h`<span class="tag g">اتسلّم</span>`}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}</button>`)}${x.ders.length > 6 && h`<button type="button" class="wide" style="margin-top:8px" data-act="mPj" data-id="${x.k}">${V.pjo === x.k ? 'اعرض أقل' : h`اعرض الكل (${L(x.ders.length)})`}</button>`}</div>`)}</div>` : h`<div class="info">لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.</div>`}</div>
+  ${D.todo.length > 0 && h`<div class="card" id="todo" data-part="map.todo"><h2>الأكواد الناقصة: ${L(D.todo.length)}</h2><p class="note">الترتيب: المتأخر، بعده اللي ميعاده الشيفت ده، بعده الأقرب إنه يخلص.</p>${D.todo.slice(0, n).map(todoRow)}${D.todo.length > n && h`<button type="button" class="wide" style="margin-top:8px" data-act="mAll">اعرض الكل (${L(D.todo.length)})</button>`}<button type="button" class="wide pri" style="margin-top:8px" data-act="todoX">صدّر الأكواد الناقصة ${L('CSV')}</button></div>`}
   <details class="card"><summary>الملف والشيفتات</summary><p>ملف اللاي أوت ${L('XLSX / CSV')}</p><label class="btn wide file" for="fl2">اختار ملف اللاي أوت</label><input type="file" class="vh" id="fl2" data-file="layout" accept=".xlsx,.csv,.tsv,.txt"><label for="shf">بداية كل شيفت</label><input id="shf" class="ltr" value="${S.meta.shift || '07:00, 15:00, 23:00'}"><label for="alh">نبّهني قبل الميعاد بكام ساعة</label><input id="alh" class="ltr" inputmode="decimal" value="${alertH()}"><button type="button" class="wide" style="margin-top:8px" data-act="shiftSave">احفظ الشيفتات</button></details>
   <p class="note">النسبة بعدد الليدات لو كل الأكواد ليها قايمة تجهيز، وإلا كل كود بيتحسب زي التاني.</p><p class="note">${whereNote()}</p>`;
 };
@@ -1892,16 +1907,90 @@ Object.assign(ACT, {
 });
 
 /* ===== 9f. Users. Kept on this device; this keeps honest people in their own role, it is not server security ===== */
-// Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work.
-const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
-const NEED = { dirPick: 2, dirOff: 2, netGo: 2, netCopy: 2, netOff: 2, users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, trAdd: 2, layBack: 2, szSave: 2, gapFix: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mvVoid: 1, bDue: 1, mDueAt: 1, vsMv: 2, vsHide: 2, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
+// Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work. A third 1 = looks at the work pages without changing anything, until someone switches more on.
+const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], mfm: ['مانيفاكتشر مانجر', 0, 1], pdm: ['برودكشن مانجر', 0, 1], dpm: ['ديبيوتي برودكشن مانجر', 0, 1], mtm: ['مينتنس مانجر', 0, 1], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
 const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
 const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
 let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
 const me = () => { const x = S.users.get(who); return x && !x.off && !x.must && (!S.meta.shut || x.role === 'dev') ? x : null; };
 // Full access can be given to one person without changing their role. The developer stays above everyone.
 const ulv = x => x.all ? 3 : lvl(x.role), isDev = () => { const x = me(); return !!x && x.role === 'dev'; };
-const allowed = k => !NEED[k] || (me() && ulv(me()) >= NEED[k]);
+// Pages and what can be done inside them: [page, name, level, routes and actions that only look, parts]. A part is [id, name, level, actions]; level -1 = something to see or export, it changes nothing.
+// The level is only the starting point of a role; every page and part can be switched per role and per user.
+const PAGES = [
+  ['map', 'اللاي أوت', 0, [], [['hot', 'قايمة المستعجل', -1, []], ['dash', 'الداشبورد والبروجكتات', -1, []], ['todo', 'قايمة الأكواد الناقصة', -1, []], ['fill', 'تسجيل نسبة الترولي', 0, ['mPct', 'mStart', 'mStep', 'mWk']], ['dlv', 'تسليم ترولي وبداية حمولة جديدة', 0, ['mDeliver', 'mNew']], ['undo', 'إرجاع التسليم', 1, ['mUndo']], ['due', 'مواعيد التسليم', 1, ['mDue', 'mDueAt', 'bDue']], ['put', 'ربط الأكواد بالترولي', 1, ['mPut', 'mAdd', 'mPlace', 'mClear']], ['shift', 'مواعيد الشيفتات', 2, ['shiftSave']], ['x', 'تصدير', -1, ['todoX']]]],
+  ['layedit', 'تعديل اللاي أوت', 2, ['layEdit'], [['save', 'حفظ التعديل والمقاسات والأماكن', 2, ['edSave', 'trAdd', 'layBack', 'szSave', 'gapFix']], ['file', 'استيراد ملف اللاي أوت', 2, ['f:layout', 'laySave', 'layDef']]]],
+  ['trolley', 'الترولي', 0, [], [['add', 'إضافة كود وشيله', 1, ['add', 'addOk', 'paste', 'codeDel']], ['close', 'قفل كود أو ترولي وحمولة جديدة', 0, ['codeToggle', 'closeTr', 'newload']], ['reopen', 'فتح ترولي مقفول', 1, ['reopen']]]],
+  ['scan', 'المسح', 0, [], [['do', 'مسح التيكتات', 0, ['doScan']]]],
+  ['queue', 'غير مطابق', 0, [], [['fix', 'تحديد صف التيكت أو استبعاده', 0, ['assign', 'qDrop']], ['maps', 'مسح القواعد المحفوظة', 0, ['mapDel']]]],
+  ['gate', 'الاستلام والصرف', 0, [], [['kpi', 'أرقام الدخول والخروج', -1, []], ['exp', 'التيكتات المطلوب استلامها', -1, []], ['in', 'استلام تيكت', 0, ['gIn']], ['out', 'صرف تيكت أو ترولي', 0, ['gOut', 'gAll']], ['undo', 'إلغاء آخر حركة', 0, ['gUndo']], ['x', 'تصدير', -1, ['gX']]]],
+  ['log', 'سجل الحركة', 0, [], [['void', 'إلغاء حركة وإرجاعها', 1, ['mvVoid']], ['x', 'تصدير', -1, ['lgX']]]],
+  ['finish', 'الإنهاء', 0, [], [['x', 'تصدير', -1, ['xlog', 'xmiss']]]],
+  ['board', 'لوحة المشرف', 0, [], [['add', 'إضافة ترولي', 1, ['bAdd']], ['x', 'تصدير', -1, ['bX']]]],
+  ['vsm', 'خريطة الـ VSM', 0, [], [['act', 'ابدأ بإيه دلوقتي', -1, []], ['par', 'أسباب مشاكل المسح', -1, []], ['edit', 'كتابة القياسات وترتيب الخطوات', 2, ['vsEd', 'vsSave', 'vsMv', 'vsHide']]]],
+  ['totals', 'إجمالي المطلوب', 0, [], [['x', 'تصدير', -1, ['xtot']]]],
+  ['dbs', 'قواعد البيانات', 0, ['db', 'dbGo'], [['x', 'تصدير', -1, ['dbX']]]],
+  ['trdb', 'داتابيز التروليات', 1, ['rgOpen'], [['edit', 'إضافة وتعديل ومسح', 1, ['rgSave', 'rgDel', 'rgPaste']], ['x', 'تصدير', -1, ['rgX']]]],
+  ['projdb', 'داتابيز البروجكتات', 0, [], [['del', 'مسح سيركتس كود', 2, ['pjDel']], ['x', 'تصدير', -1, ['pjX']]]],
+  ['plandb', 'داتابيز البلان', 0, [], [['del', 'مسح بلان', 2, ['plDel']], ['x', 'تصدير', -1, ['plX', 'plXd']]]],
+  ['test', 'شاشة الاختبار', 0, [], [['teach', 'تعليم شكل التيكت', 0, ['teachSave', 'teachDel']]]],
+  ['setup', 'الإعداد والاستيراد', 2, [], [['kit', 'استيراد قايمة التجهيز', 2, ['f:kit']], ['mls', 'استيراد تقرير MLS', 2, ['f:mls']], ['scope', 'نطاق الشغل', 2, ['scopeSave']], ['sync', 'ربط الأجهزة والفولدر المشترك', 2, ['dirPick', 'dirOff', 'netGo', 'netCopy', 'netOff']], ['x', 'تصدير', -1, ['xall']], ['wipe', 'مسح بيانات المسح', 2, ['wipe']]]],
+  ['users', 'المستخدمين', 3, ['uSel', 'pmR'], [['edit', 'إضافة وتعديل المستخدمين', 3, ['uAdd', 'uSave', 'uReset', 'uDel']], ['perm', 'الصلاحيات', 3, ['lvSave', 'pmT', 'pmS', 'pmAll', 'pgPm']]]]];
+const PG = new Map(PAGES.map(p => [p[0], p])), PLV = new Map(), K2P = new Map();
+PAGES.forEach(([p, , lv, ks, sub]) => { PLV.set(p, lv); [p, ...ks].forEach(k => K2P.set(k, p)); sub.forEach(([s, , l, a]) => { const id = p + '.' + s; PLV.set(id, l); K2P.set(id, id); a.forEach(k => K2P.set(k, id)); }); });
+const PK = [...PLV.keys()], subs = p => PG.get(p)[4].map(s => p + '.' + s[0]), acts = p => subs(p).filter(k => PLV.get(k) >= 0);
+// Role: its own switch, else its level. User: own switch, else full access, else the role.
+const roleB = (r, k) => ROLES[r][2] && (S.meta.roles || {})[r] === undefined ? +(PLV.get(k) < 0 || (!k.includes('.') && PLV.get(k) < 2)) : +(lvl(r) >= PLV.get(k));
+const roleP = (r, k) => r === 'dev' ? 1 : ((S.meta.rp || {})[r] || {})[k] ?? roleB(r, k);
+const userP = (x, k) => x.role === 'dev' ? 1 : (x.pm || {})[k] ?? (x.all ? 1 : roleP(x.role, k));
+const can = (x, k) => !!userP(x, k) && !!userP(x, k.split('.')[0]);
+const allowed = k => !K2P.has(k) || (!!me() && can(me(), K2P.get(k)));
+const above = x => !isDev() && PK.some(k => can(x, k) && !can(me(), k));
+function setHide() { HIDE = !me() || isDev() ? '' : [...K2P.keys()].filter(k => !allowed(k)).map(k => k.startsWith('f:') ? `[data-file="${k.slice(2)}"]` : k.includes('.') ? `[data-part="${k}"]` : `[data-act="${k}"]:not(.kr),[data-go="${k}"]`).join(','); }
+/* ----- Permission switches. A target is 'r:' + role or 'u:' + user; every tap is saved at once ----- */
+const tUser = t => t[0] === 'u' ? S.users.get(t.slice(2)) : null, tP = (t, k) => t[0] === 'u' ? userP(tUser(t), k) : roleP(t.slice(2), k);
+const tBase = (t, k) => { const x = tUser(t); return x ? x.all ? 1 : roleP(x.role, k) : roleB(t.slice(2), k); };
+const tOwn = t => (tUser(t) ? tUser(t).pm : (S.meta.rp || {})[t.slice(2)]) || {};
+const tLock = t => { const x = tUser(t); return isDev() && (!x || x.role !== 'dev') ? '' : x ? x.role === 'dev' ? 'الديفلوبر عنده كل الصلاحيات دايماً.' : x.u === who ? 'مش هينفع تغيّر صلاحياتك انت.' : '' : t.slice(2) === me().role ? 'مش هينفع تغيّر صلاحيات وظيفتك انت.' : ''; };
+const pState = (t, p) => { if (!tP(t, p)) return 'no'; const a = acts(p), s = subs(p); return s.every(k => tP(t, k)) ? 'full' : a.length && s.every(k => !!tP(t, k) === !a.includes(k)) ? 'view' : 'part'; };
+async function setP(t, v) {
+  const lock = tLock(t), x = tUser(t); if (lock) { toast(h`${lock}`); return; }
+  if (!isDev() && Object.keys(v).some(k => v[k] && !tP(t, k) && !can(me(), k))) { toast(h`مش هينفع تدي صلاحية مش عندك.`); return; }
+  if (x && ['users', 'users.edit'].some(k => v[k] === 0) && can(x, 'users.edit') && lastBoss(x.u)) { toast(h`ده آخر حساب أدمن شغال. اعمل أدمن تاني الأول.`); return; }
+  const n = Object.assign({}, tOwn(t)); Object.keys(v).forEach(k => { if (tBase(t, k) === v[k]) delete n[k]; else n[k] = v[k]; });
+  if (x) await saveUser(Object.assign({}, x, { pm: n })); else { await setMeta('rp', Object.assign({}, S.meta.rp, { [t.slice(2)]: n })); tell(); }
+  drawPm();
+}
+const PST = { no: 'No access', view: 'View only', full: 'Full access' };
+function pmRow(t, p, title) {
+  const st = pState(t, p), o = V.pmO === p + '|' + t, sb = PG.get(p)[4], lock = tLock(t), own = Object.keys(tOwn(t)).some(k => k.split('.')[0] === p);
+  return h`<div class="pmr" data-pm="${p}|${t}"><div class="pmh"><b>${title}</b>${st === 'part' && h`<span class="tag a">${L('Custom')}</span>`}${own && t[0] === 'u' && h`<span class="tag">مختلف عن الوظيفة</span>`}</div>
+  <div class="pms" role="group">${(acts(p).length ? ['no', 'view', 'full'] : ['no', 'full']).map(k => h`<button type="button" data-act="pmS" data-id="${k}|${p}|${t}" class="p-${k}" aria-pressed="${String(st === k)}" ${lock ? 'disabled' : ''}>${L(PST[k])}</button>`)}</div>
+  ${sb.length > 0 && h`<button type="button" class="pmx" data-act="pmX" data-id="${p}|${t}" aria-expanded="${String(o)}">${o ? '▾' : lang === 'ar' ? '◂' : '▸'} أجزاء الصفحة: ${L(sb.filter(s => tP(t, p) && tP(t, p + '.' + s[0])).length + ' / ' + sb.length)}</button>`}
+  ${o && sb.map(([s, n, l]) => { const k = p + '.' + s, on = !!tP(t, p) && !!tP(t, k); return h`<button type="button" class="psw" role="switch" aria-checked="${String(on)}" data-act="pmT" data-id="${k}|${t}" ${lock ? 'disabled' : ''}><span>${n}<small>${l < 0 ? 'جزء بيتشاف' : 'حاجة بتتعمل'}</small></span><i class="${on ? 'on' : ''}">${L(on ? 'Active' : 'Inactive')}</i></button>`; })}</div>`;
+}
+const pmPanel = t => { const lock = tLock(t); return h`<h2 style="margin-top:16px">الصلاحيات</h2><p class="note">كل دوسة بتتحفظ على طول. ${t[0] === 'u' ? 'اللي هتغيّره هنا للشخص ده بس.' : 'بيمشي على كل اللي في الوظيفة دي، إلا اللي صلاحيته متغيّرة لوحده.'}</p>${lock ? h`<div class="info">${lock}</div>` : h`<div class="chips"><button type="button" data-act="pmAll" data-id="full|${t}">${L('Full access')} للكل</button><button type="button" data-act="pmAll" data-id="view|${t}">${L('View only')} للكل</button><button type="button" data-act="pmAll" data-id="base|${t}">${t[0] === 'u' ? 'رجّعها زي الوظيفة' : 'رجّعها زي الأول'}</button></div>`}${PAGES.map(p => pmRow(t, p[0], p[1]))}`; };
+const pmSheet = p => h`<div class="top"><h1>صلاحيات: ${PG.get(p)[1]}</h1><button type="button" data-act="mClose" aria-label="قفل">✕</button></div><p class="note">مين يدخل الصفحة دي، ويعمل إيه جواها. كل دوسة بتتحفظ على طول.</p><h2>الوظايف</h2>${Object.keys(ROLES).filter(r => r !== 'dev').map(r => pmRow('r:' + r, p, ROLES[r][0]))}<h2>المستخدمين</h2>${[...S.users.values()].filter(x => x.role !== 'dev').map(x => pmRow('u:' + x.u, p, h`${L(x.name || x.u)} <small>${ROLES[x.role][0]}${x.off && ' · موقوف'}</small>`))}${![...S.users.values()].some(x => x.role !== 'dev') && h`<p class="note">لسه مفيش مستخدمين غيرك.</p>`}`;
+function drawPm() {
+  const f = document.activeElement, id = f && f.dataset.id, a = f && f.dataset.act, y = sheet.scrollTop;
+  if (V.pmP && sheet.open) { put(sheet, pmSheet(V.pmP)); sheet.scrollTop = y; } else put($('#pe'), V.uSel ? pmPanel('u:' + V.uSel) : V.pmRole ? pmPanel('r:' + V.pmRole) : '');
+  if (a) { const n = [...document.querySelectorAll(`[data-act="${a}"]`)].find(x => x.dataset.id === id); if (n) n.focus({ preventScroll: true }); }
+}
+const cut1 = s => { const i = s.indexOf('|'); return [s.slice(0, i), s.slice(i + 1)]; };
+const pSet = (p, st) => { const v = { [p]: st === 'no' ? 0 : 1 }; if (st !== 'no') subs(p).forEach(k => { v[k] = st === 'full' || PLV.get(k) < 0 ? 1 : 0; }); return v; };
+Object.assign(ACT, {
+  pmX(id) { V.pmO = V.pmO === id ? '' : id; drawPm(); },
+  async pmS(id) { const [st, b] = cut1(id), [p, t] = cut1(b); await setP(t, pSet(p, st)); },
+  async pmT(id) { const [k, t] = cut1(id), p = k.split('.')[0], off = !tP(t, p), v = { [k]: off || !tP(t, k) ? 1 : 0 }; if (off) { v[p] = 1; subs(p).forEach(q => { if (q !== k) v[q] = 0; }); } await setP(t, v); },
+  async pmAll(id) {
+    const [st, t] = cut1(id), x = tUser(t), n = x ? L(x.name || x.u) : ROLES[t.slice(2)][0]; if (!await ask(h`<h2>${st === 'base' ? 'ترجّع الصلاحيات زي الأول؟' : h`${L(PST[st])} لكل الصفحات؟`}</h2><p>${n}. الصلاحيات اللي مختارها دلوقتي هتتغيّر.</p>`, 'غيّرها')) return;
+    // Handing out "everything" stops at what the person giving it has.
+    const v = {}; if (st === 'base') PK.forEach(k => { v[k] = tBase(t, k); }); else PAGES.forEach(p => Object.assign(v, pSet(p[0], st))); if (st !== 'base' && !isDev()) PK.forEach(k => { if (v[k] && !can(me(), k)) delete v[k]; }); if (st === 'view' && !tP(t, 'users')) { v.users = 0; } await setP(t, v);
+  },
+  pmR(r) { V.uSel = ''; V.pmRole = V.pmRole === r ? '' : r; V.pmO = ''; render(); const x = $('#pe'); if (V.pmRole && x) x.scrollIntoView({ block: 'start' }); },
+  pgPm(p) { V.sh = null; V.pmP = p; V.pmO = ''; put(sheet, pmSheet(p)); sheet.showModal(); sheet.scrollTop = 0; }
+});
+sheet.addEventListener('close', () => { V.pmP = ''; });
 const setWho = u => { who = u; try { u ? localStorage.setItem('user', u) : localStorage.removeItem('user'); } catch (_) {} };
 // SHA-256 in plain JS: the browser's own version is switched off on http:// addresses.
 const K256 = (() => { const k = [], q = (x, p) => { const r = Math.pow(x, 1 / p); return ((r - Math.floor(r)) * 4294967296) | 0; }; const h0 = []; for (let n = 2; k.length < 64; n++) { let pr = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { pr = false; break; } if (pr) { if (h0.length < 8) h0.push(q(n, 2)); k.push(q(n, 3)); } } return { k, h0 }; })();
@@ -1955,23 +2044,24 @@ VIEWS.users = () => {
   const e = V.uSel && S.users.get(V.uSel), l = [...S.users.values()].sort((a, b) => (b.role === 'dev') - (a.role === 'dev') || ulv(b) - ulv(a) || a.u.localeCompare(b.u));
   return h`<h1>المستخدمين</h1><p class="note">${linked() ? 'الحسابات مشتركة بين كل الأجهزة المتوصلة.' : 'الحسابات محفوظة على الجهاز ده بس. لازم تتعمل على كل جهاز.'} الدخول بينظّم الشغل، مش حماية قوية للبيانات.</p>
   <div class="card"><h2>مستخدم جديد</h2><div class="row"><div><label for="nu">اليوزر نيم</label><input id="nu" class="ltr" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div><label for="nn">الاسم</label><input id="nn" autocomplete="off"></div></div>${roleSel('nr', 'lsop')}<label for="np">باسورد أول مرة</label><input id="np" class="ltr" autocomplete="off" value="123"><p class="note">أول ما يدخل، التطبيق هيطلب منه يعمل باسورد خاص بيه.</p><button type="button" class="wide pri big" data-act="uAdd">ضيف المستخدم</button></div>
-  ${e && h`<div class="card" id="uE" style="border-color:var(--teal)"><h2>${L(e.u)}</h2><label for="en">الاسم</label><input id="en" autocomplete="off" value="${e.name}">${roleSel('er', e.role)}${isDev() && e.role !== 'dev' && h`<label for="ea">الصلاحية</label><select id="ea"><option value="">حسب الوظيفة</option><option value="1" ${e.all ? 'selected' : ''}>كل حاجة</option></select>`}<label for="eo">الحالة</label><select id="eo"><option value="">شغال</option><option value="1" ${e.off ? 'selected' : ''}>موقوف</option></select><div class="row" style="margin-top:12px"><button type="button" class="pri" data-act="uSave">احفظ</button><button type="button" data-act="uReset">صفّر الباسورد</button><button type="button" class="dan" data-act="uDel">امسح الحساب</button></div></div>`}
-  <details class="card"><summary>صلاحيات الوظايف</summary><p class="note">كل مستوى فيه اللي قبله.</p>${Object.keys(ROLES).filter(r => r !== 'dev').map(r => h`<label for="lv-${r}">${ROLES[r][0]}</label><select id="lv-${r}">${LV.map((x, i) => h`<option value="${i}" ${lvl(r) === i ? 'selected' : ''}>${x}</option>`)}</select>`)}<button type="button" class="wide pri" style="margin-top:12px" data-act="lvSave">احفظ الصلاحيات</button></details>
-  ${isDev() && h`<div class="card"><h2>البرنامج كله</h2><p class="note">الديفلوبر بس اللي يقدر يقفله ويشغّله. ${linked() ? 'ده على كل الأجهزة المتوصلة.' : 'ده على الجهاز ده بس.'}</p><button type="button" class="wide big ${S.meta.shut ? 'pri' : 'dan'}" data-act="shut">${S.meta.shut ? 'شغّل البرنامج' : 'اقفل البرنامج'}</button></div>`}<h2>كل المستخدمين: ${L(l.length)}</h2><div class="list">${l.map(x => h`<button type="button" class="rg dv" data-act="uSel" data-id="${x.u}" aria-pressed="${String(V.uSel === x.u)}"><b>${L(x.u)}</b><span>${x.name && h`${L(x.name)} · `}${ROLES[x.role][0]}${x.all && h` · كل الصلاحيات`}</span><span class="tag ${x.off ? 'r' : x.must ? 'a' : 'g'}">${x.off ? 'موقوف' : x.must ? 'لسه ما دخلش' : 'شغال'}</span></button>`)}</div>`;
+  ${e && h`<div class="card" id="uE" style="border-color:var(--teal)"><h2>${L(e.u)}</h2><label for="en">الاسم</label><input id="en" autocomplete="off" value="${e.name}">${roleSel('er', e.role)}${isDev() && e.role !== 'dev' && h`<label for="ea">الصلاحية</label><select id="ea"><option value="">حسب الوظيفة</option><option value="1" ${e.all ? 'selected' : ''}>كل حاجة</option></select>`}<label for="eo">الحالة</label><select id="eo"><option value="">شغال</option><option value="1" ${e.off ? 'selected' : ''}>موقوف</option></select><div class="row" style="margin-top:12px"><button type="button" class="pri" data-act="uSave">احفظ</button><button type="button" data-act="uReset">صفّر الباسورد</button><button type="button" class="dan" data-act="uDel">امسح الحساب</button></div><div id="pe">${allowed('pmT') && pmPanel('u:' + e.u)}</div></div>`}
+  ${allowed('pmT') && h`<div class="card" id="rC"><h2>صلاحيات كل وظيفة</h2><p class="note">افتح الوظيفة واختار لكل صفحة: يدخل ولا لأ، يتفرج بس ولا يعدّل.</p><div class="chips">${Object.keys(ROLES).filter(x => x !== 'dev').map(x => h`<button type="button" data-act="pmR" data-id="${x}" aria-pressed="${String(V.pmRole === x)}">${ROLES[x][0]}</button>`)}</div>${!e && V.pmRole && h`<h2>${ROLES[V.pmRole][0]}</h2><div id="pe">${pmPanel('r:' + V.pmRole)}</div>`}</div>`}
+  <details class="card" data-part="users.perm"><summary>المستوى الأساسي لكل وظيفة</summary><p class="note">كل مستوى فيه اللي قبله. ده بيحدد نقطة البداية، واللي غيّرته بإيدك فوق بيفضل زي ما هو.</p>${Object.keys(ROLES).filter(r => r !== 'dev').map(r => h`<label for="lv-${r}">${ROLES[r][0]}</label><select id="lv-${r}">${ROLES[r][2] && h`<option value="">${L('View only')}</option>`}${LV.map((x, i) => h`<option value="${i}" ${lvl(r) === i && !(ROLES[r][2] && (S.meta.roles || {})[r] === undefined) ? 'selected' : ''}>${x}</option>`)}</select>`)}<button type="button" class="wide pri" style="margin-top:12px" data-act="lvSave">احفظ الصلاحيات</button></details>
+  ${isDev() && h`<div class="card"><h2>البرنامج كله</h2><p class="note">الديفلوبر بس اللي يقدر يقفله ويشغّله. ${linked() ? 'ده على كل الأجهزة المتوصلة.' : 'ده على الجهاز ده بس.'}</p><button type="button" class="wide big ${S.meta.shut ? 'pri' : 'dan'}" data-act="shut">${S.meta.shut ? 'شغّل البرنامج' : 'اقفل البرنامج'}</button></div>`}<h2>كل المستخدمين: ${L(l.length)}</h2><div class="list">${l.map(x => h`<button type="button" class="rg dv" data-act="uSel" data-id="${x.u}" aria-pressed="${String(V.uSel === x.u)}"><b>${L(x.u)}</b><span>${x.name && h`${L(x.name)} · `}${ROLES[x.role][0]}${x.all && h` · كل الصلاحيات`}${Object.keys(x.pm || {}).length > 0 && h` · صلاحيات خاصة`}</span><span class="tag ${x.off ? 'r' : x.must ? 'a' : 'g'}">${x.off ? 'موقوف' : x.must ? 'لسه ما دخلش' : 'شغال'}</span></button>`)}</div>`;
 };
 // Someone must always be able to manage the others.
-const lastBoss = u => ![...S.users.values()].some(x => x.u !== u && !x.off && !x.must && ulv(x) === 3);
+const lastBoss = u => ![...S.users.values()].some(x => x.u !== u && !x.off && !x.must && can(x, 'users.edit'));
 Object.assign(ACT, {
   lSwap() { V.must = ''; V.lErr = ''; V.lOk = ''; loginScreen(); scrollTo(0, 0); },
   logout() { setWho(''); V.must = ''; V.lu = ''; V.lErr = ''; render(); },
   async pwSave() { const x = me(), a = $('#p1').value, b = badPw(a, $('#p2').value); if (pwHash($('#p0').value, x.salt) !== x.hash) { toast(h`الباسورد الحالي غلط.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(a))); render(); toast(h`الباسورد اتغيّر.`); },
-  async uAdd() { const u = userKey($('#nu').value), pw = $('#np').value, b = badPw(pw, pw); if (!u) { toast(h`اكتب اليوزر نيم.`); return; } if (S.users.has(u) || (u === 'admin' && !isDev())) { toast(h`اليوزر نيم ده موجود.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({ u, name: $('#nn').value.trim(), role: $('#nr').value, must: true, off: false, ts: Date.now() }, newPw(pw))); V.uSel = ''; render(); toast(h`المستخدم ${L(u)} اتضاف.`); },
-  async lvSave() { const o = {}; Object.keys(ROLES).forEach(r => { if (r !== 'dev') o[r] = +$('#lv-' + r).value; }); if (ulv(me()) === 3 && !me().all && me().role !== 'dev' && o[me().role] < 3) { toast(h`مش هينفع تشيل صلاحيتك انت.`); return; } await setMeta('roles', o); tell(); render(); toast(h`اتحفظ.`); },
+  async uAdd() { const u = userKey($('#nu').value), pw = $('#np').value, b = badPw(pw, pw); if (!u) { toast(h`اكتب اليوزر نيم.`); return; } if (S.users.has(u) || (u === 'admin' && !isDev())) { toast(h`اليوزر نيم ده موجود.`); return; } if (b) { toast(b); return; } if (above({ role: $('#nr').value })) { toast(h`مش هينفع تدي صلاحية مش عندك.`); return; } await saveUser(Object.assign({ u, name: $('#nn').value.trim(), role: $('#nr').value, must: true, off: false, ts: Date.now() }, newPw(pw))); V.uSel = ''; render(); toast(h`المستخدم ${L(u)} اتضاف.`); },
+  async lvSave() { const o = {}; Object.keys(ROLES).forEach(r => { const v = $('#lv-' + r); if (r !== 'dev' && v.value !== '') o[r] = +v.value; }); if (ulv(me()) === 3 && !me().all && me().role !== 'dev' && o[me().role] < 3) { toast(h`مش هينفع تشيل صلاحيتك انت.`); return; } if (!isDev() && Object.keys(o).some(r => o[r] > lvl(r) && PK.some(k => PLV.get(k) <= o[r] && !can(me(), k)))) { toast(h`مش هينفع تدي صلاحية مش عندك.`); return; } await setMeta('roles', o); tell(); render(); toast(h`اتحفظ.`); },
   async shut() { if (!isDev()) return; if (!S.meta.shut && !await ask(h`<h2>تقفل البرنامج؟</h2><p>محدش غيرك هيقدر يدخل على الجهاز ده لحد ما تشغّله تاني. البيانات محفوظة.</p>`, 'اقفل البرنامج', 'رجوع', true)) return; await setMeta('shut', S.meta.shut ? 0 : 1); tell(); render(); },
-  uSel(u) { if (S.users.get(u).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } V.uSel = V.uSel === u ? '' : u; render(); const x = $('#uE'); if (x) x.scrollIntoView({ block: 'center' }); },
-  async uSave() { if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const x = S.users.get(V.uSel), n = Object.assign({}, x, { name: $('#en').value.trim(), role: $('#er').value, off: !!$('#eo').value }); if ($('#ea')) n.all = !!$('#ea').value; if (x.role === 'dev' && (n.role !== 'dev' || n.off) && ![...S.users.values()].some(o => o.u !== x.u && o.role === 'dev' && !o.off && !o.must)) { toast(h`ده الديفلوبر الوحيد. اعمل ديفلوبر تاني الأول.`); return; } if ((n.off || ulv(n) < 3) && ulv(x) === 3 && lastBoss(x.u)) { toast(h`ده آخر حساب أدمن شغال. اعمل أدمن تاني الأول.`); return; } await saveUser(n); V.uSel = ''; render(); toast(h`اتحفظ.`); },
-  async uReset() { if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const x = S.users.get(V.uSel); if (x.u === who) { toast(h`غيّر الباسورد بتاعك من «حسابي».`); return; } const p = await ask(h`<h2>باسورد جديد للمستخدم ${L(x.u)}</h2><label for="rp">باسورد أول مرة</label><input id="rp" class="ltr" value="123" autocomplete="off"><p class="note">هيتطلب منه يغيّره أول ما يدخل.</p>`, 'صفّر الباسورد'); if (!p) return; const b = badPw(p, p); if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(p), { must: true })); render(); toast(h`اتحفظ.`); },
-  async uDel() { if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const u = V.uSel; if (u === who || lastBoss(u)) { toast(h`مش هينفع تمسح الحساب ده.`); return; } if (!await ask(h`<h2>تمسح حساب ${L(u)}؟</h2><p>الشغل اللي سجله هيفضل محفوظ.</p>`, 'امسح الحساب', 'رجوع', true)) return; await tx(['users'], t => { t.objectStore('users').delete(u); }); S.users.delete(u); V.uSel = ''; tell(); render(); }
+  uSel(u) { if (S.users.get(u).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } V.uSel = V.uSel === u ? '' : u; V.pmO = ''; render(); const x = $('#uE'); if (x) x.scrollIntoView({ block: 'start' }); },
+  async uSave() { if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const x = S.users.get(V.uSel), n = Object.assign({}, x, { name: $('#en').value.trim(), role: $('#er').value, off: !!$('#eo').value }); if ($('#ea')) n.all = !!$('#ea').value; if (above(x) || above(n)) { toast(h`مش هينفع تدي صلاحية مش عندك.`); return; } if (x.role === 'dev' && (n.role !== 'dev' || n.off) && ![...S.users.values()].some(o => o.u !== x.u && o.role === 'dev' && !o.off && !o.must)) { toast(h`ده الديفلوبر الوحيد. اعمل ديفلوبر تاني الأول.`); return; } if ((n.off || !can(n, 'users.edit')) && can(x, 'users.edit') && lastBoss(x.u)) { toast(h`ده آخر حساب أدمن شغال. اعمل أدمن تاني الأول.`); return; } await saveUser(n); V.uSel = ''; render(); toast(h`اتحفظ.`); },
+  async uReset() { if (V.uSel && above(S.users.get(V.uSel))) { toast(h`الشخص ده عنده صلاحيات أعلى منك.`); return; } if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const x = S.users.get(V.uSel); if (x.u === who) { toast(h`غيّر الباسورد بتاعك من «حسابي».`); return; } const p = await ask(h`<h2>باسورد جديد للمستخدم ${L(x.u)}</h2><label for="rp">باسورد أول مرة</label><input id="rp" class="ltr" value="123" autocomplete="off"><p class="note">هيتطلب منه يغيّره أول ما يدخل.</p>`, 'صفّر الباسورد'); if (!p) return; const b = badPw(p, p); if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(p), { must: true })); render(); toast(h`اتحفظ.`); },
+  async uDel() { if (V.uSel && above(S.users.get(V.uSel))) { toast(h`الشخص ده عنده صلاحيات أعلى منك.`); return; } if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const u = V.uSel; if (u === who || lastBoss(u)) { toast(h`مش هينفع تمسح الحساب ده.`); return; } if (!await ask(h`<h2>تمسح حساب ${L(u)}؟</h2><p>الشغل اللي سجله هيفضل محفوظ.</p>`, 'امسح الحساب', 'رجوع', true)) return; await tx(['users'], t => { t.objectStore('users').delete(u); }); S.users.delete(u); V.uSel = ''; tell(); render(); }
 });
 
 
@@ -2070,13 +2160,14 @@ VIEWS.gate = () => {
   <div class="stick" style="margin-top:10px">${m === 'out' && h`<label for="gL">طالع لأنهي خط؟</label><input id="gL" list="gLl" value="${V.gl || ''}" autocomplete="off"><datalist id="gLl">${linesG().map(x => h`<option value="${x}"></option>`)}</datalist>`}${scanbar(m === 'in' ? 'امسح تيكت داخل' : 'امسح الترولي أو التيكت', false)}<div id="gres">${gRes()}</div></div>
   ${m === 'out' && (t ? h`<div class="card"><h2>ترولي ${L(t.no)}</h2>${us.length ? us.map(u => h`<div class="unit"><b>${u.p ? L(u.p) : 'من غير كود'}</b> ${u.wk && h`<span class="tag">${wkName(u.wk)}</span>`} ${u.del ? h`<span class="tag g">اتصرف ${L(fmt(u.del).slice(0, 16))}</span>` : h`<b>${L(u.pct + '%')}</b>`}${two(u.pct, u.del ? u.pct : 0)}</div>`) : h`<p>الترولي فاضي.</p>`}${us.some(u => !u.del) && h`<p class="note">امسح تيكت علشان يطلع لوحده، أو طلّع الترولي كله.</p><button type="button" class="wide big pri" data-act="gAll">طلّع الترولي كله</button>`}<button type="button" class="wide" style="margin-top:8px" data-act="gClr">ترولي تاني</button></div>` : h`<div class="info">امسح الترولي الأول، وبعده التيكت اللي طالع. التيكت اللي لسه ما اتحملش على ترولي امسحه على طول.</div>`)}
   ${wkBar(allWks())}${flowKpi(st, E)}
-  ${m === 'in' && h`<div class="card" id="exp"><h2>التيكتات المطلوب استلامها</h2><p>${frac(E.n, E.need)} تيكت · فاضل <b>${L(n0(E.left))}</b></p>${two(E.need ? Math.floor(100 * E.n / E.need) : 0, 0)}<p class="note">عدد التيكتات = كمية أمر الشغل ÷ حجم الربطة، والاتنين من تقرير MLS.${E.noB > 0 && h` ${L(n0(E.noB))} أمر من غير كمية أو ربطة واضحة، فمش محسوبين.`}${E.outN > 0 && h` ${L(n0(E.outN))} أمر خارج نطاق CST.`}</p>${E.l.length > 0 ? h`<div class="row"><button type="button" data-act="gLeft" aria-pressed="${String(!V.gAllJ)}">الناقص بس</button><button type="button" data-act="gX">صدّر ${L('CSV')}</button></div><div class="dbt" tabindex="0" style="margin-top:8px"><table><thead><tr><th>أمر الشغل</th><th>الأطراف</th><th>السلك</th><th>الكمية</th><th>الربطة</th><th>تيكتات</th><th>اتستلم</th><th>لسه ما وصلش</th></tr></thead><tbody>${E.l.filter(x => V.gAllJ || x.left).sort((a, b) => b.n - a.n || a.s.localeCompare(b.s)).slice(0, 100).map(x => h`<tr><td>${L(x.s)}</td><td>${L(x.e)}</td><td>${L(x.w)}</td><td>${L(n0(x.pq))}</td><td>${L(x.b)}</td><td>${L(x.need)}</td><td>${L(x.n)}</td><td><b>${L(x.left)}</b></td></tr>`)}</tbody></table></div>` : h`<p>استورد تقرير MLS علشان العدد المطلوب يظهر.</p>`}</div>`}
+  ${m === 'in' && h`<div class="card" id="exp" data-part="gate.exp"><h2>التيكتات المطلوب استلامها</h2><p>${frac(E.n, E.need)} تيكت · فاضل <b>${L(n0(E.left))}</b></p>${two(E.need ? Math.floor(100 * E.n / E.need) : 0, 0)}<p class="note">عدد التيكتات = كمية أمر الشغل ÷ حجم الربطة، والاتنين من تقرير MLS.${E.noB > 0 && h` ${L(n0(E.noB))} أمر من غير كمية أو ربطة واضحة، فمش محسوبين.`}${E.outN > 0 && h` ${L(n0(E.outN))} أمر خارج نطاق CST.`}</p>${E.l.length > 0 ? h`<div class="row"><button type="button" data-act="gLeft" aria-pressed="${String(!V.gAllJ)}">الناقص بس</button><button type="button" data-act="gX">صدّر ${L('CSV')}</button></div><div class="dbt" tabindex="0" style="margin-top:8px"><table><thead><tr><th>أمر الشغل</th><th>الأطراف</th><th>السلك</th><th>الكمية</th><th>الربطة</th><th>تيكتات</th><th>اتستلم</th><th>لسه ما وصلش</th></tr></thead><tbody>${E.l.filter(x => V.gAllJ || x.left).sort((a, b) => b.n - a.n || a.s.localeCompare(b.s)).slice(0, 100).map(x => h`<tr><td>${L(x.s)}</td><td>${L(x.e)}</td><td>${L(x.w)}</td><td>${L(n0(x.pq))}</td><td>${L(x.b)}</td><td>${L(x.need)}</td><td>${L(x.n)}</td><td><b>${L(x.left)}</b></td></tr>`)}</tbody></table></div>` : h`<p>استورد تقرير MLS علشان العدد المطلوب يظهر.</p>`}</div>`}
   <button type="button" class="wide big" data-go="log">سجل الحركة كله</button>${camNote()}`;
 };
 const gRes = () => { const r = V.gr; return h`<div class="res ${!r ? '' : r.bad ? 'bad' : r.ask ? 'ask' : 'ok'}" role="${r && r.bad ? 'alert' : 'status'}">${r ? h`<b>${r.t}</b><span>${r.s}</span>` : h`<b>جاهز</b><span>${V.gt === 'out' ? 'امسح الترولي أو التيكت' : 'امسح تيكت داخل'}</span>`}</div>${r && r.undo && h`<button type="button" class="wide" style="margin-top:6px" data-act="gUndo" data-id="${r.undo}">إلغاء آخر حركة</button>`}`; };
 const kpi = (n, q, x, c) => h`<div class="${c || ''}"><b>${L(n0(n))}</b>${x}${q !== null && h`<br><small>${L(n0(q))} سلكة</small>`}</div>`;
-const flowKpi = (st, E) => h`<div class="kpi" id="fk">${kpi(st.got.n, st.got.q, 'تيكت دخل', 't')}${kpi(st.store.n, st.store.q, 'في الستور لسه ما اتحملش')}${kpi(st.on.n, st.on.q, 'على التروليات')}${kpi(st.out.n, st.out.q, 'تيكت طلع', 'a')}${E.need > 0 && kpi(E.left, null, 'تيكت لسه ما وصلش', 'r')}</div>`;
+const flowKpi = (st, E) => h`<div class="kpi" id="fk" data-part="gate.kpi">${kpi(st.got.n, st.got.q, 'تيكت دخل', 't')}${kpi(st.store.n, st.store.q, 'في الستور لسه ما اتحملش')}${kpi(st.on.n, st.on.q, 'على التروليات')}${kpi(st.out.n, st.out.q, 'تيكت طلع', 'a')}${E.need > 0 && kpi(E.left, null, 'تيكت لسه ما وصلش', 'r')}</div>`;
 async function gScan(raw) {
+  if (!allowed(V.gt === 'out' ? 'gOut' : 'gIn')) { V.gr = { bad: 1, t: 'مش مسموح', s: V.gt === 'out' ? 'حسابك مالوش صلاحية صرف. كلّم الأدمن.' : 'حسابك مالوش صلاحية استلام. كلّم الأدمن.' }; beep(); return render(); }
   const bad = (t, s) => { V.gr = { bad: 1, t, s }; beep(); render(); }, tn = trolleyFrom(raw, true);
   if (V.gt === 'out') { V.gl = ($('#gL') || {}).value || V.gl || ''; if (tn) { if (!S.trolleys.has(tn)) return bad(h`ترولي ${L(tn)} فاضي`, 'مفيش عليه شغل متسجل.'); V.gno = tn; if (!V.gl) V.gl = (S.layout.get(tn) || {}).zone || ''; V.gr = { t: h`ترولي ${L(tn)}`, s: 'امسح التيكت، أو طلّع الترولي كله.' }; return render(); } }
   else if (tn) return bad('ده ترولي', 'شاشة الاستلام للتيكتات بس.');
@@ -2145,13 +2236,13 @@ VIEWS.vsm = () => {
   return h`<h1>خريطة الـ VSM</h1><p class="note">الأرقام بتتحدّث لوحدها من البيانات. دوس على أي خطوة علشان تكتب اللي قستوه، ترتّبها أو تخفيها. الأصفر لسه محتاج قياس.</p>${wkBar(allWks())}
   ${!C && h`<div class="warn">علشان الطلب والتروليات يظهروا، استورد ملف اللاي أوت اللي فيه شيت ${L('Capacity Per Line')} من شاشة اللاي أوت.</div>`}${!F.J.some(j => j.tm[1]) && h`<div class="warn">علشان أوقات القص تظهر، استورد تقرير MLS تاني.</div>`}
   <div class="kpi" id="vk"><div class="r"><b>${ws.length ? span(W + A) : '؟'}</b>${all ? 'الوقت الكلي' : 'الوقت الكلي (اللي اتقاس بس)'}</div><div class="t"><b>${A ? span(A) : '؟'}</b>وقت الشغل الفعلي</div><div><b>${all && W + A ? L((100 * A / (W + A)).toFixed(1) + '%') : '؟'}</b>كفاءة الوقت (${L('PCE')})</div><div><b>${takt ? span(takt * 50) : '؟'}</b>تاكت ربطة ${L('50')}</div><div class="a"><b>${P.n ? L((100 - 100 * P.bad / P.n).toFixed(1) + '%') : '؟'}</b>مسح صح من أول مرة</div></div>
-  ${act.length > 0 && h`<div class="card" id="act"><h2>ابدأ بإيه دلوقتي</h2>${act.map(([x, r], i) => h`<div class="kaz"><b>${L(i + 1)}</b><span>${x}</span>${r && h`<button type="button" data-go="${r}">افتح</button>`}</div>`)}</div>`}
+  ${act.length > 0 && h`<div class="card" id="act" data-part="vsm.act"><h2>ابدأ بإيه دلوقتي</h2>${act.map(([x, r], i) => h`<div class="kaz"><b>${L(i + 1)}</b><span>${x}</span>${r && h`<button type="button" data-go="${r}">افتح</button>`}</div>`)}</div>`}
   <div class="card vs" tabindex="0" style="--n:${L0.length}"><div><div class="vt"><div class="bx">الموردين<small>سلك وترمنالات وسيل</small></div><div class="ar">طلب الخامات</div><div class="bx">تخطيط الإنتاج: MLS<small>بلان الـ CPS${C && C.days && h` كل ${L(C.days)} يوم`}</small></div><div class="ar">الطلب بالـ CPS</div><div class="bx">خطوط التجميع<small>${tot ? h`${L(n0(Math.round(tot.q)))} ليد في الـ CPS` : 'الطلب مش معروف'}</small></div></div>
   <div class="vf">${L0.map(([k, n, f]) => h`<section><div><div class="tri">I</div><small class="wp">${wip[k] ? h`<b>${L(n0(wip[k][0]))}</b> تيكت ${wip[k][1]}` : ''}</small><i>${lang === 'ar' ? '⬅' : '➡'}</i></div><button type="button" class="vb ${top && top[0] === k ? 'top' : ''}" data-act="vsEd" data-id="${k}"><b>${n}</b>${auto[k].map(([a, v]) => h`<span class="${v ? '' : 'q'}"><span>${a}</span><b>${v || 'محتاج قياس'}</b></span>`)}${f.filter(x => x[0] !== 'w' && !(k === 'cut' && x[0] === 'ct')).map(([i, a]) => { const v = (m[k] || {})[i]; return h`<span class="${v ? '' : 'q'}"><span>${a}</span><b>${v ? L(v) : 'محتاج قياس'}</b></span>`; })}</button></section>`)}</div>
   <div class="vl">${L0.map(([k]) => h`<div><i>${wt[k] === null ? h`<b style="color:var(--red)">؟</b>` : span(wt[k])}</i><s>${va[k] === null ? h`<b style="color:var(--red)">؟</b>` : span(va[k])}</s></div>`)}</div></div></div>
   ${hid.length > 0 && h`<div class="chips">${hid.map(k => h`<button type="button" data-act="vsHide" data-id="${k}">أظهر «${nm(k)}»</button>`)}</div>`}
   <p class="note">فوق: الانتظار. تحت: الشغل. الإطار الأحمر: أطول انتظار. السرعة من آخر ${L(24)} ساعة. التاكت محسوب على ${L(24)} ساعة من غير راحات. الأوقات هي الوسيط، مش المتوسط.</p>
-  ${P.bad > 0 && h`<div class="card" id="par"><h2>أسباب مشاكل المسح (باريتو)</h2>${P.l.slice(0, 6).map(([w, n]) => h`<div class="pr"><span>${WHY[w] || '-'}</span><div><i style="width:${100 * n / P.l[0][1]}%"></i></div><b>${L(n0(n))} · ${L(Math.round(100 * n / P.bad) + '%')}</b></div>`)}</div>`}
+  ${P.bad > 0 && h`<div class="card" id="par" data-part="vsm.par"><h2>أسباب مشاكل المسح (باريتو)</h2>${P.l.slice(0, 6).map(([w, n]) => h`<div class="pr"><span>${WHY[w] || '-'}</span><div><i style="width:${100 * n / P.l[0][1]}%"></i></div><b>${L(n0(n))} · ${L(Math.round(100 * n / P.bad) + '%')}</b></div>`)}</div>`}
   ${C && h`<div class="kpi"><div><b>${L(tot.has)}</b>تروليات متخصصة</div><div><b>${L(tot.need.toFixed(1))}</b>المحتاج</div><div class="r"><b>${L(short.reduce((a, r) => a + Math.ceil(r.need - .01) - r.has, 0))}</b>ناقصين على ${L(short.length)} خط</div><div class="t"><b>${L(spare.reduce((a, x) => a + x.n, 0))}</b>زيادة ممكن تتنقل</div></div><div class="pjc"><div class="card"><h2>خطوط ناقصها تروليات</h2>${tb(short, r => h`<tr><td>${L(r.p + ' ' + r.l)}</td><td>${L(r.need.toFixed(1))}</td><td>${L(r.has)}</td><td><b style="color:var(--red)">${L('+' + (Math.ceil(r.need - .01) - r.has))}</b></td></tr>`, 'زوّد')}</div><div class="card"><h2>خطوط عندها زيادة</h2>${tb(spare, ({ r, n }) => h`<tr><td>${L(r.p + ' ' + r.l)}</td><td>${L(r.need.toFixed(1))}</td><td>${L(r.has)}</td><td><b style="color:var(--teal)">${L(n)}</b></td></tr>`, 'زيادة')}</div></div>`}`;
 };
 const vsSet = o => setMeta('vsm', Object.assign({}, S.meta.vsm, o));
@@ -4104,7 +4195,78 @@ const EN = {
 "كل شيفت":"Shift",
 "كل يوم":"Day",
 "اجمع الأرقام":"Group by",
-"لسه ما وصلش":"Not here yet"
+"لسه ما وصلش":"Not here yet",
+". الصلاحيات اللي مختارها دلوقتي هتتغيّر.":". The current choices will change.",
+"· تقدر تتفرج بس.":"· you can look, not change.",
+"· صلاحيات خاصة":"· own permissions",
+"· موقوف":"· off",
+"أجزاء الصفحة:":"Parts of the page:",
+"أرقام الدخول والخروج":"In and out numbers",
+"أسباب مشاكل المسح":"Reasons for scan problems",
+"إرجاع التسليم":"Undo a delivery",
+"إضافة ترولي":"Add a trolley",
+"إضافة كود وشيله":"Add and remove a code",
+"إضافة وتعديل المستخدمين":"Add and edit users",
+"إضافة وتعديل ومسح":"Add, edit and delete",
+"إلغاء حركة وإرجاعها":"Cancel and restore a movement",
+"استلام تيكت":"Receive a ticket",
+"استيراد تقرير MLS":"Import MLS report",
+"استيراد قايمة التجهيز":"Import kitting list",
+"استيراد ملف اللاي أوت":"Import layout file",
+"افتح الوظيفة واختار لكل صفحة: يدخل ولا لأ، يتفرج بس ولا يعدّل.":"Open a role and choose for every page: no access, look only, or full access.",
+"الداشبورد والبروجكتات":"Dashboard and projects",
+"الديفلوبر عنده كل الصلاحيات دايماً.":"The developer always has full access.",
+"الشخص ده عنده صلاحيات أعلى منك.":"This person has more access than you.",
+"الصلاحيات":"Permissions",
+"اللي هتغيّره هنا للشخص ده بس.":"Changes here are for this person only.",
+"المستوى الأساسي لكل وظيفة":"Starting level of each role",
+"الوظايف":"Roles",
+"بيمشي على كل اللي في الوظيفة دي، إلا اللي صلاحيته متغيّرة لوحده.":"Applies to everyone in this role, except people with their own permissions.",
+"تحديد صف التيكت أو استبعاده":"Place a ticket or exclude it",
+"ترجّع الصلاحيات زي الأول؟":"Reset the permissions?",
+"تسجيل نسبة الترولي":"Set trolley percent",
+"تسليم ترولي وبداية حمولة جديدة":"Deliver a trolley and start a new load",
+"تعليم شكل التيكت":"Teach the ticket format",
+"جزء بيتشاف":"Section to see",
+"حاجة بتتعمل":"Action",
+"حسابك بيتفرج بس على المسح. كلّم الأدمن.":"Your account can only look at scanning. Ask an admin.",
+"حسابك مالوش صلاحية استلام. كلّم الأدمن.":"Your account cannot receive tickets. Ask an admin.",
+"حسابك مالوش صلاحية صرف. كلّم الأدمن.":"Your account cannot issue tickets. Ask an admin.",
+"حفظ التعديل والمقاسات والأماكن":"Save edits, sizes and areas",
+"ربط الأجهزة والفولدر المشترك":"Link devices and shared folder",
+"ربط الأكواد بالترولي":"Put codes on a trolley",
+"رجّعها زي الأول":"Reset to default",
+"رجّعها زي الوظيفة":"Reset to role",
+"صرف تيكت أو ترولي":"Issue a ticket or trolley",
+"صلاحيات كل وظيفة":"Permissions by role",
+"صلاحيات:":"Permissions:",
+"غيّرها":"Change",
+"فتح ترولي مقفول":"Reopen a closed trolley",
+"قايمة الأكواد الناقصة":"Missing codes list",
+"قايمة المستعجل":"Urgent list",
+"قفل كود أو ترولي وحمولة جديدة":"Close a code or trolley, new load",
+"كتابة القياسات وترتيب الخطوات":"Type measurements and reorder steps",
+"كل دوسة بتتحفظ على طول.":"Every tap is saved right away.",
+"كل مستوى فيه اللي قبله. ده بيحدد نقطة البداية، واللي غيّرته بإيدك فوق بيفضل زي ما هو.":"Each level includes the one before. This is the starting point; what you switched above stays as it is.",
+"لسه مفيش مستخدمين غيرك.":"There are no other users yet.",
+"لكل الصفحات؟":"for every page?",
+"مختلف عن الوظيفة":"Differs from role",
+"مسح التيكتات":"Scan tickets",
+"مسح القواعد المحفوظة":"Delete saved rules",
+"مسح بلان":"Delete a plan",
+"مسح بيانات المسح":"Delete scan data",
+"مسح سيركتس كود":"Delete a code's circuits",
+"مش هينفع تدي صلاحية مش عندك.":"You cannot give access you do not have.",
+"مش هينفع تغيّر صلاحيات وظيفتك انت.":"You cannot change your own role's permissions.",
+"مش هينفع تغيّر صلاحياتك انت.":"You cannot change your own permissions.",
+"مواعيد التسليم":"Delivery times",
+"مواعيد الشيفتات":"Shift times",
+"مين يدخل الصفحة دي، ويعمل إيه جواها. كل دوسة بتتحفظ على طول.":"Who can open this page and what they can do in it. Every tap is saved right away.",
+"نطاق الشغل":"Work scope",
+"مانيفاكتشر مانجر":"Manufacturing Manager",
+"برودكشن مانجر":"Production Manager",
+"ديبيوتي برودكشن مانجر":"Deputy Production Manager",
+"مينتنس مانجر":"Maintenance Manager"
 };
 /* ===== 10. Start ===== */
 (async () => {
