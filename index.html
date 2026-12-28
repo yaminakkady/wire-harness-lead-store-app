@@ -6,6 +6,9 @@
     Replaces pencil ticks on the paper kitting list. Scan a trolley, then scan each
     batch ticket; the app says what is still missing. Everything is stored in this
     browser (IndexedDB). There is no server part: two handhelds do NOT see each other.
+    English and Egyptian Arabic; a layout dashboard, a value stream map and user roles.
+    Sign-in: the first person on a device creates the developer account. Accounts are
+    local to the device and organise the work; they are not server-grade security.
 
   HOW TO HOST IT
     Put this one file in any folder on the internal web server and open its address.
@@ -101,14 +104,51 @@ nav button[aria-current=page]{border-top-color:var(--teal);color:var(--teal)}nav
 dialog{border:0;border-radius:10px;padding:16px;width:min(94vw,520px);max-height:88vh;overflow:auto;color:var(--ink)}dialog::backdrop{background:#0009}
 dialog video{width:100%;max-height:58vh;background:#000;border-radius:8px}
 #toast{position:fixed;inset-inline:12px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--bar);color:#fff;padding:12px 14px;border-radius:8px;z-index:20;font-weight:600}
+/* ----- stronger look, icons, motion ----- */
+body{background:linear-gradient(180deg,#dfe9e6 0,#eef2f0 320px);padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.card,.tr{border-radius:14px;box-shadow:0 1px 2px #12302d14,0 6px 18px #12302d0f}button,.btn,input,select,textarea{border-radius:11px}
+button,.btn{transition:transform .12s,background .15s,box-shadow .15s}button:active,.btn:active{transform:scale(.97)}.pri{box-shadow:0 3px 10px #0b6e6440}
+header{align-items:center;background:linear-gradient(120deg,#0b2422,#12473f);position:relative;z-index:6}
+header .hb{display:flex;gap:4px}header button{min-height:44px;min-width:44px;padding:0 8px;background:#ffffff14;border-color:#ffffff30;color:#fff;font-size:15px}header button:active{background:#ffffff38}header button:disabled{opacity:.35}
+header .ht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;font-size:15px}header .ht #hR{font-weight:400;font-size:13px;color:#c9dfda;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}[dir=rtl] .flip{transform:scaleX(-1)}
+nav{grid-template-columns:repeat(6,1fr);box-shadow:0 -6px 20px #12302d1f}nav button{position:relative;font-size:12.5px;line-height:1.2;gap:2px;min-width:0}nav button[aria-current=page]{background:linear-gradient(180deg,var(--teal2),#fff)}nav em{position:absolute;top:2px;inset-inline-end:6px}
+main.in>*{animation:rise .32s both cubic-bezier(.2,.7,.3,1)}main.in>:nth-child(2){animation-delay:.04s}main.in>:nth-child(3){animation-delay:.08s}main.in>:nth-child(n+4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes grow{from{width:0}}main.in .pb i{animation:grow .7s .1s both}@keyframes pulse{50%{box-shadow:0 0 0 4px #b3141c55}}
+main.xl{max-width:1680px}.pb i{border-radius:6px}.pb.two{position:relative}.pb.two i{position:absolute;inset-block:0;inset-inline-start:0;background:#e0a400}.pb.two i+i{background:var(--teal)}
+.hero{background:linear-gradient(130deg,#0b2422,#0f5a50);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.hero h1{margin:0 0 4px}.hero p{margin:0;color:#d5e8e4}.hero>div:last-child{flex:1 1 180px;min-width:0}.hero button{color:var(--ink);margin-top:10px}
+.ring{--p:0;--d:0;width:108px;height:108px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#43d1bb calc(var(--d)*1%),#ffd24d 0 calc(var(--p)*1%),#ffffff2b 0)}.ring>span{width:82px;height:82px;border-radius:50%;background:#0d3632;color:#fff;display:grid;place-items:center;font-size:25px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:10px;margin-bottom:12px}.tiles button{flex-direction:column;align-items:flex-start;text-align:start;min-height:112px;padding:14px;justify-content:space-between;border-color:var(--line);border-radius:16px;box-shadow:0 6px 18px #12302d12;line-height:1.3}.tiles .ic{width:32px;height:32px;color:var(--teal)}.tiles button:first-child{background:var(--teal);color:#fff}.tiles button:first-child .ic{color:#ffd24d}.tiles small{font-weight:400;font-size:13px;color:var(--mute)}.tiles button:first-child small{color:#d5efea}
+@media(hover:hover){.tiles button:hover,.cell:hover,.pjc .dr:hover{transform:translateY(-2px);box-shadow:0 8px 20px #12302d2e}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--mute)}.kpi b{display:block;font-size:26px;line-height:1.25;color:var(--ink)}.kpi .r b{color:var(--red)}.kpi .t b{color:var(--teal)}.kpi .a b{color:var(--amb)}
+/* ----- interactive layout ----- */
+.map{direction:ltr;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;-webkit-overflow-scrolling:touch}.map h3{margin:4px 0 6px;font-size:16px;position:sticky;left:0;width:max-content}.mr{display:flex;gap:6px;margin-bottom:12px;min-width:max-content}.mz{flex:1 1 auto}.mz>p{direction:auto;font-size:12.5px;line-height:1.3;margin:4px 0 0;color:var(--mute);text-align:center;contain:inline-size;overflow-wrap:normal}.mz>div{display:flex;gap:3px}
+.cell{--p:0;flex:1 0 46px;width:46px;height:62px;min-height:62px;padding:3px 0;border-radius:8px;flex-direction:column;gap:0;font-size:14px;line-height:1.25;border:1px solid #a9b9b4;background:linear-gradient(0deg,#ffd24d calc(var(--p)*1%),#fff 0);color:var(--ink)}.cell small{font-size:12px;font-weight:600}
+.cell.non{background:#edf1ef;color:var(--mute);border-style:dashed}.cell.full{background:var(--teal);color:#fff;border-color:var(--teal)}.cell.del{background:#2f4a78;color:#fff;border-color:#2f4a78}.cell.late{outline:3px solid var(--red);outline-offset:-1px;animation:pulse 1.6s infinite}.cell.dim{opacity:.28}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:12px}.lg span::before{content:"";display:inline-block;width:16px;height:16px;border-radius:4px;margin-inline-end:6px;vertical-align:-3px;background:var(--c);border:1px solid #0003}
+.pjc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-bottom:12px}.pjc .card{margin:0}.pjc .hd{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:20px}
+.dr{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;padding:9px 11px;margin-top:8px;font-weight:400;border-color:var(--line);align-items:center;justify-items:start}.dr>:nth-child(2){justify-self:end;font-weight:800}.dr .pb,.dr small{grid-column:1/-1;width:100%;margin:2px 0;font-size:13.5px;color:var(--mute)}.dr.l{border-color:var(--red);background:#fff6f6}
+#sheet{width:min(96vw,600px);border-radius:18px;max-height:92vh}#sheet[open]{animation:fade .2s}@keyframes fade{from{opacity:0}}#sheet .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.pc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.pc button{padding:0;min-height:48px}.pc button[aria-pressed=true],.du button[aria-pressed=true]{background:var(--bar);color:#fff}
+.unit{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+/* ----- value stream map ----- */
+.vs{overflow-x:auto;padding-bottom:8px;margin-bottom:12px}.vs>div{min-width:1180px}.vt{display:grid;grid-template-columns:220px 1fr 300px 1fr 260px;align-items:center;text-align:center;font-size:14px}.vt .bx{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px;font-weight:700;font-size:17px}.vt .bx small{display:block;font-weight:400}.ar{position:relative;padding:0 10px 10px;border-bottom:2px solid var(--ink);margin:0 10px}.ar::after{content:"";position:absolute;bottom:-7px;inset-inline-start:-3px;border:6px solid transparent;border-inline-end:10px solid var(--ink);border-inline-start:0}.ar.on::after{inset-inline:auto -3px;border-inline-start:10px solid var(--ink);border-inline-end:0}
+.vi{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:14px;margin:12px 0 4px;color:var(--mute)}.vi span::after{content:"↓";display:block;font-size:24px;line-height:1;color:var(--ink)}
+.vf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.vf section{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:start}.tri{width:44px;height:38px;margin:10px auto 0;background:#ffd24d;clip-path:polygon(50% 0,100% 100%,0 100%);display:grid;place-items:end center;font-weight:800}.tri+i{display:block;text-align:center;font-style:normal;font-size:24px;line-height:1}
+.vb{display:block;width:100%;padding:0;overflow:hidden;border:2px solid var(--ink);text-align:start;border-radius:10px}.vb>b{display:block;text-align:center;padding:9px 4px;border-bottom:2px solid var(--ink);font-size:17px}.vb>span{display:flex;justify-content:space-between;gap:6px;padding:5px 9px;border-bottom:1px solid var(--line);font-size:14px;font-weight:400}.vb>span:last-child{border:0}.vb .q{background:#fff3c4;color:#8a1016;font-weight:700}
+.vl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px}.vl div{display:grid;grid-template-columns:62px 1fr;text-align:center;font-weight:700;font-size:14px}.vl i{font-style:normal;border-top:3px solid var(--ink);border-inline-end:3px solid var(--ink);height:44px;padding-top:4px;white-space:nowrap}.vl s{text-decoration:none;border-bottom:3px solid var(--ink);border-inline-end:3px solid var(--ink);height:44px;padding-top:12px}.vl div:last-child s{border-inline-end:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
+#hT{white-space:nowrap}
+@media(max-width:420px){#hT{display:none}#hR{white-space:normal;font-size:13px}#nav button{font-size:11px;letter-spacing:-.2px;overflow-wrap:normal;padding-inline:0}}
+.vb span.q b{font-size:12px;white-space:nowrap}
 </style>
 </head>
 <body>
-<header><span id="hT">مخزن الليدات</span><span id="hR"></span></header>
+<header id="hd"></header>
 <main id="main"><p>بيفتح البيانات…</p></main>
 <nav id="nav" aria-label="الشاشات"></nav>
 <div id="toast" role="status" hidden></div>
+<dialog id="sheet" tabindex="-1"></dialog>
 <dialog id="dlg" tabindex="-1"></dialog>
 <script>
 'use strict';
@@ -116,8 +156,17 @@ dialog video{width:100%;max-height:58vh;background:#000;border-radius:8px}
 const $ = (q, r = document) => r.querySelector(q);
 class Safe { constructor(s) { this.s = s; } }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const val = x => Array.isArray(x) ? x.map(val).join('') : x instanceof Safe ? x.s : (x === null || x === undefined || x === false || x === true) ? '' : esc(x);
-const h = (st, ...v) => new Safe(st.reduce((o, s, i) => o + val(v[i - 1]) + s));   // escaping template
+/* Two languages: Arabic is the source text, EN (end of file) maps each piece of it to English. */
+let lang = 'en'; try { if (localStorage.getItem('lang') === 'ar') lang = 'ar'; } catch (_) {}
+const AR = /[\u0600-\u06FF]/, noTr = new Set();
+const word = t => { const k = t.trim(), e = EN[k]; if (e === undefined) { noTr.add(k); return t; } return t.replace(k, () => e); };
+// A value: whole string first, then every Arabic piece in it ("ناقص 50").
+const tr = s => lang === 'ar' || typeof s !== 'string' || !AR.test(s) ? s : EN[s.trim()] !== undefined ? word(s) : s.replace(/[\u0600-\u06FF](?:[\u0600-\u06FF\s.:()«»%-]*[\u0600-\u06FF؟])?/g, t => EN[t] ?? t);
+let trCache = new WeakMap();
+function trParts(st) { let c = trCache.get(st); if (!c) trCache.set(st, c = st.map(s => AR.test(s) ? s.replace(/[^<>"=]*[\u0600-\u06FF][^<>"=]*/g, word) : s)); return c; }
+const val = x => Array.isArray(x) ? x.map(val).join('') : x instanceof Safe ? x.s : (x === null || x === undefined || x === false || x === true) ? '' : esc(tr(x));
+const RAWAT = /(?:value|data-id|data-arg)="$/;   // these attributes carry data, never text to translate
+const h = (st, ...v) => { const p = lang === 'ar' ? st : trParts(st); return new Safe(p.reduce((o, s, i) => o + (typeof v[i - 1] === 'string' && RAWAT.test(st[i - 1]) ? esc(v[i - 1]) : val(v[i - 1])) + s)); };   // escaping template
 const put = (el, html) => { if (el) el.innerHTML = val(html); };
 const L = x => h`<bdi dir="ltr" class="c">${x}</bdi>`;                              // isolate Latin text and numbers
 const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
@@ -145,12 +194,12 @@ const codeKey = v => { const s = latin(v).trim().toUpperCase().replace(/\s+/g, '
 const trKey = v => { const k = keyOf(v); return /^\d+$/.test(k) ? String(Number(k)) : k; };
 
 /* ===== 2. IndexedDB ===== */
-const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' }, plans: { keyPath: 'k' } };
+const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' }, plans: { keyPath: 'k' }, deliv: { keyPath: 'k' }, users: { keyPath: 'u' } };
 let db = null;
 function openDb() {
   return new Promise((ok, no) => {
     if (!window.indexedDB) return no(new Error('no indexedDB'));
-    const q = indexedDB.open('lead-store', 3);
+    const q = indexedDB.open('lead-store', 4);
     q.onupgradeneeded = () => { for (const s in STORES) if (!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s, STORES[s]); };
     q.onsuccess = () => { db = q.result; db.onclose = () => { db = null; }; db.onversionchange = () => { db.close(); db = null; }; ok(db); };
     q.onerror = () => no(q.error);
@@ -183,7 +232,7 @@ const chan = 'BroadcastChannel' in window ? new BroadcastChannel('lead-store') :
 const tell = () => { if (chan) chan.postMessage(1); };
 
 /* ===== 3. State and indexes (all in memory, so a scan never waits on a query) ===== */
-const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {}, reg: new Map(), plans: new Map(),
+const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {}, reg: new Map(), plans: new Map(), deliv: new Map(), users: new Map(),
   rowById: new Map(), prodLoose: new Map(), commons: new Map(), wires: new Map(), terms: new Set(), ends: new Set(), seals: new Set(), tws: new Map(), view: new Map(), twists: new Map(), prodMasks: new Set(), serMasks: new Set(), jobProducts: new Map(), loads: new Map(), dup: new Map() };
 const DEF_SCOPE = { usual: '50, 25', out: '60', words: 'KOMAX, SCREEN, KAPA, سكرين, كابا' };   // only defaults: editable on Setup
 const scope = () => S.meta.scope || DEF_SCOPE;
@@ -193,10 +242,10 @@ const mask = s => s.replace(/\d/g, '9').replace(/[A-Z]/g, 'A');
 const push = (m, k, v) => { const a = m.get(k); if (a) { if (!a.includes(v)) a.push(v); } else m.set(k, [v]); };
 
 async function loadAll() {
-  const [kit, jobs, layout, trolleys, scans, maps, formats, meta, reg, plans] = await Promise.all(Object.keys(STORES).map(all));
+  const [kit, jobs, layout, trolleys, scans, maps, formats, meta, reg, plans, deliv, users] = await Promise.all(Object.keys(STORES).map(all));
   const M = (a, k) => new Map(a.map(x => [x[k], x]));
   S.kit = M(kit, 'p'); S.jobs = M(jobs, 's'); S.layout = M(layout, 'no'); S.trolleys = M(trolleys, 'no');
-  S.reg = M(reg, 'no'); S.plans = M(plans, 'k'); S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
+  S.reg = M(reg, 'no'); S.plans = M(plans, 'k'); S.deliv = M(deliv, 'k'); S.users = M(users, 'u'); S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
   if (!S.layout.size) S.layout = M(parseLayout(DEFAULT_LAYOUT).list, 'no');
   reindex(); recount();
 }
@@ -541,17 +590,19 @@ async function importKitOne(file) {
   await tx(['kit', 'meta', 'plans'], t => { pl.forEach(x => t.objectStore('plans').put(x)); const s = t.objectStore('kit'); s.clear(); k.docs.forEach(d => s.put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
   S.kit = k.docs; S.meta.kitSum = sum; addPlans(pl); reindex(); recount();
 }
+const timeOf = s => { const n = num(s); if (n !== null) return n > 30000 && n < 80000 ? Math.round((n - 25569) * 864e5) : null; const d = Date.parse(String(s || '').trim().replace(' ', 'T') + 'Z'); return Number.isNaN(d) ? null : d; };
 async function importMls(file) {
   const { rows, hd } = await pickTable(file, MLS, MLS_NAME, ['s', 'bq', 'p']), c = hd.col, g = (r, f) => c[f] === undefined ? '' : (r[c[f]] ?? '').trim();
   // Columns that can tell where a job runs, so Komax / screen / kapa work can be labelled.
   const mach = hd.keys.map((k, i) => /mach|process|work|station|line|type|group|area|remark|desc|wire/.test(k) && i !== c.st ? i : -1).filter(i => i >= 0);
-  const jobs = new Map(), st = {}, bq = {}; let n = 0, skipped = 0;
+  const jobs = new Map(), st = {}, bq = {}, tm = ['lockeddt', 'cutdt', 'completedt'].map(k => hd.keys.indexOf(k)); let n = 0, skipped = 0;
   for (const r of rows) {
     const s = keyOf(g(r, 's')); if (!s) { skipped++; continue; } n++;
     let j = jobs.get(s);
     if (!j) { let dt = g(r, 'dt'); const dn = num(dt); if (dn > 30000 && dn < 80000) dt = new Date(Math.round((dn - 25569) * 864e5)).toISOString().slice(0, 16).replace('T', ' ');
       jobs.set(s, j = { s, n: 0, bq: [], p: codeKey(g(r, 'p')), ps: uniq(g(r, 'list').split(',').map(codeKey).filter(Boolean)), tw: !!g(r, 'wB') || /twist/i.test(g(r, 'ty')), common: g(r, 'common'), mk: (g(r, 'mk') || g(r, 'wo')).replace(/\s+/g, ' ').trim(), pq: num(g(r, 'pq')), aq: num(g(r, 'aq')), dt, wA: g(r, 'wA'), lA: g(r, 'lA'), tA: g(r, 'tA'), sA: g(r, 'sA'), tB: g(r, 'tB'), sB: g(r, 'sB'), sC: g(r, 'sC'), sD: g(r, 'sD'), wB: g(r, 'wB'), lB: g(r, 'lB'), m: uniq(mach.map(i => (r[i] || '').toUpperCase()).filter(Boolean)).join(' ') }); }
     if (!j.n) { if (!j.ps.length && j.p) j.ps = [j.p]; const X = [['ta', 'tb'], ['aa', 'ab'], ['ba', 'bb']].map(x => x.map(f => g(r, f))); j.pairs = (j.tw ? X : [X[1]]).filter(x => x[0] && x[1]); if (j.tw && j.pairs.length < 3) j.pairs = []; ['wA', 'wB', 'common'].forEach(f => { j[f] = j[f].replace(/\s+/g, ' ').trim(); }); if (!j.pairs.length) delete j.pairs; if (X[0][0] && X[0][1]) j.twp = X[0]; }
+    if (!j.tm) j.tm = tm.map(i => i < 0 ? null : timeOf(r[i]));
     j.n++; j.st = g(r, 'st') || j.st || ''; const b = num(g(r, 'bq')); if (b > 0 && !j.bq.includes(b)) j.bq.push(b);
     const sn = g(r, 'st') || '—', bn = b > 0 ? String(b) : '—'; (st[sn] = st[sn] || { rows: 0, jobs: new Set() }).rows++; st[sn].jobs.add(s); bq[bn] = (bq[bn] || 0) + 1;
   }
@@ -584,8 +635,8 @@ async function saveLayout(text, isDefault) {
   const { list, bad } = parseLayout(text);
   if (!list.length) throw new Fail(h`مفيش ولا سطر مفهوم. كل سطر لازم يكون: رقم الترولي، المنطقة، السعة. التوزيع القديم زي ما هو.`);
   const sum = { ts: Date.now(), n: list.length, bad: bad.slice(0, 5), badN: bad.length, isDefault: !!isDefault };
-  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'); s.clear(); list.forEach(x => s.put(x)); t.objectStore('meta').put({ k: 'layoutSum', v: sum }); });
-  S.layout = new Map(list.map(x => [x.no, x])); S.meta.layoutSum = sum;
+  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'); s.clear(); list.forEach(x => s.put(x)); t.objectStore('meta').put({ k: 'layoutSum', v: sum }); t.objectStore('meta').delete('map'); });
+  S.layout = new Map(list.map(x => [x.no, x])); S.meta.layoutSum = sum; delete S.meta.map;
 }
 
 /* ===== 5. Ticket parser =====
@@ -796,7 +847,7 @@ const rowText = r => r ? [r.w, r.l, r.ta || '-', r.tb || '-'].join(' | ') : '';
 
 /* Store one scan. The green light is shown only after the data is committed. */
 async function commit(raw, v) {
-  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw };
+  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw, by: me() ? me().u : '' };
   let m = null; if (v.map) m = Object.assign({}, v.map, { n: v.map.n + 1, last: sc.ts });
   await tx(['scans', 'maps'], x => { const q = x.objectStore('scans').add(sc); q.onsuccess = () => { sc.id = q.result; }; if (m) x.objectStore('maps').put(m); });
   if (m) S.maps.set(m.k, m); S.scans.push(sc); count(sc); tell(); return sc;
@@ -824,7 +875,8 @@ async function assign(sc, ids, qty) {
 const V = { route: '', arg: '', res: null, code: '', filter: '', missOnly: false, zone: '', liveOnly: false, qAll: false, qSel: null, qFilter: '', qTwin: [], qTwist: false, add: null, tRaw: null, teach: null, tHist: [], msg: {}, kb: false, last: [] };
 const main = $('#main'), dlg = $('#dlg');
 let toastT = 0;
-function toast(html, ms = 4500) { const t = $('#toast'); put(t, html); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); }
+const toastEl = $('#toast'), sheet = $('#sheet');
+function toast(html, ms = 4500) { const t = toastEl; (dlg.open ? dlg : sheet.open ? sheet : document.body).append(t); put(t, html); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); }
 let ac = null;
 const unlock = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (_) {} };
 addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
@@ -885,7 +937,7 @@ main.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.
 let queue = Promise.resolve();
 const onScan = raw => { queue = queue.then(() => routeScan(raw)).catch(e => { console.error(e); toast(dbErr(e), 9000); beep(); }); return queue; };
 async function routeScan(raw) {
-  $('#toast').hidden = true;
+  toastEl.hidden = true;
   if (V.route === 'scan') return doScan(raw);
   if (V.route === 'trolley') return openByPayload(raw);
   if (V.route === 'add') return findCode(raw);
@@ -916,14 +968,15 @@ const go = (r, a) => { const x = '#/' + r + (a ? '/' + encodeURIComponent(a) : '
 addEventListener('hashchange', () => { readRoute(); render(); scrollTo(0, 0); });
 function readRoute() {
   const [r, a] = location.hash.replace(/^#\/?/, '').split('/'); let arg = ''; try { arg = decodeURIComponent(a || ''); } catch (_) {}
-  V.route = VIEWS[r] ? r : S.kit.size ? 'trolley' : 'test'; V.arg = arg; V.res = null; V.msg = {}; V.qSel = null; V.qTwin = []; if (V.route !== 'add') V.add = null;
+  V.route = VIEWS[r] ? r : 'home'; if (sheet.open) sheet.close(); V.fresh = true; V.arg = arg; V.res = null; V.msg = {}; V.qSel = null; V.qTwin = []; if (V.route !== 'add') V.add = null;
 }
 function render() {
-  const t = cur(); put(main, VIEWS[V.route]());
+  if (!me()) return loginScreen(); $('#nav').hidden = false;
+  const t = cur(); main.className = (V.fresh ? 'in ' : '') + (['map', 'vsm'].includes(V.route) ? 'xl' : ''); V.fresh = false; put(main, allowed(V.route) ? VIEWS[V.route]() : h`<h1>مش مسموح</h1><div class="info">الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.</div>`); headerBar();
   put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
-  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${n}${x > 0 && h`<em>${x}</em>`}</button>`;
-  put($('#nav'), h`${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
-  if (V.route === 'setup') storageBox();
+  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb', 'vsm', 'dbs', 'me', 'users'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${icon(r)}${n}${x > 0 && h`<em>${x}</em>`}</button>`;
+  put($('#nav'), h`${tab('map', 'اللاي أوت')}${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
+  if (V.route === 'setup' && allowed('setup')) storageBox();
   keepFocus();
 }
 if (chan) chan.onmessage = () => { queue = queue.then(loadAll).then(() => { if (!main.contains(document.activeElement) || !/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) || (document.activeElement.matches('.scan') && !document.activeElement.value)) render(); }).catch(() => {}); };
@@ -955,7 +1008,7 @@ VIEWS.trolley = () => {
 };
 function trolleyCard(t) {
   const s = trolleyStat(t), lay = S.layout.get(t.no), cap = lay && lay.cap, closed = t.status === 'closed';
-  return h`<div class="card"><h1>ترولي ${L(t.no)} ${closed ? h`<span class="tag r">مقفول</span>` : h`<span class="tag g">مفتوح</span>`}</h1>
+  return h`<div class="card"><h1>ترولي ${L(t.no)} ${closed ? h`<span class="tag r">${t.codes.length && t.codes.every(c => c.del) ? 'اتسلّم' : 'مقفول'}</span>` : h`<span class="tag g">مفتوح</span>`}</h1>
   <dl class="kv"><dt>المنطقة</dt><dd>${L(zoneOf(t.no))}</dd><dt>الأكواد</dt><dd>${L(cap ? `${t.codes.length} / ${cap}` : t.codes.length)}</dd>${s.pct !== null && h`<dt>الإجمالي</dt><dd>${frac(s.got, s.req)} (${L(s.pct + '%')})</dd>`}</dl>
   ${cap && t.codes.length > cap && h`<div class="warn">عدد الأكواد أكتر من سعة الترولي.</div>`}
   ${closed ? h`<div class="row"><button type="button" class="big pri" data-act="reopen">افتح الترولي تاني</button><button type="button" class="big" data-act="newload">ابدأ حمولة جديدة</button></div><p class="note" style="margin-top:8px">«افتح تاني» بيكمّل على نفس العدّ. «حمولة جديدة» بتبدأ من صفر والسجل القديم بيفضل محفوظ.</p>`
@@ -1130,15 +1183,15 @@ function cell(v) {
 }
 const hosted = window.claude && typeof window.claude.use === 'function' ? window.claude.use('downloads').catch(() => null) : null;
 function saveCsv(name, rows) {
-  const file = name + '-' + fmt(Date.now()).replace(/[: ]/g, '-') + '.csv', data = new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  const file = name + '-' + fmt(Date.now()).replace(/[: ]/g, '-') + '.csv', data = new Blob(['\uFEFF' + rows.map(r => r.map(v => cell(tr(v))).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   // Opened as a claude.ai link: plain downloads are blocked there, the host saves the file instead.
   if (hosted) { hosted.then(d => { if (!d) throw 0; return d.save({ filename: file, data }); }).then(() => toast('الملف اتحفظ.')).catch(() => toast('الملف ما اتحفظش. اللينك ده مش سامح بالتنزيل أو انت رفضته.', 7000)); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(data);
   a.download = file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 function exportLog(list, name) {
-  saveCsv(name, [['الوقت', 'الترولي', 'الكود', 'سيريال التيكت', 'الترتيب', 'الكمية', 'النتيجة', 'الصف المطابق', 'المسحة الخام', 'السبب', 'مصدر الكمية', 'طريقة المطابقة', 'رقم الحمولة'],
-    ...list.map(s => [fmt(s.ts), s.tr, s.p, s.serial, s.seq, s.qty || '', RES[s.res], s.rows.map(id => rowText(S.rowById.get(id)) || id).join(' + '), s.raw, WHY[s.why] || '', { mls: 'Bundle_Qty', ticket: 'Q', hand: 'يدوي' }[s.qs] || '', { attr: 'مواصفات', map: 'قاعدة محفوظة', hand: 'اختيار يدوي' }[s.via] || '', s.load || ''])]);
+  saveCsv(name, [['الوقت', 'الترولي', 'الكود', 'سيريال التيكت', 'الترتيب', 'الكمية', 'النتيجة', 'الصف المطابق', 'المسحة الخام', 'السبب', 'مصدر الكمية', 'طريقة المطابقة', 'رقم الحمولة', 'المستخدم'],
+    ...list.map(s => [fmt(s.ts), s.tr, s.p, s.serial, s.seq, s.qty || '', RES[s.res], s.rows.map(id => rowText(S.rowById.get(id)) || id).join(' + '), s.raw, WHY[s.why] || '', { mls: 'Bundle_Qty', ticket: 'Q', hand: 'يدوي' }[s.qs] || '', { attr: 'مواصفات', map: 'قاعدة محفوظة', hand: 'اختيار يدوي' }[s.via] || '', s.load || '', s.by || ''])]);
 }
 function exportMissing(t) {
   saveCsv('missing-' + t.no, [['الترولي', 'المنطقة', 'الكود', 'تويست', 'السلك', 'الطول', 'ترمنال A', 'سيل A', 'ترمنال B', 'سيل B', 'طرف A', 'طرف B', 'المطلوب', 'الممسوح', 'الناقص'], ...missingOf(t).map(({ r, c, g, q }) => [t.no, zoneOf(t.no), c.p, r.tw ? 'T' + r.tw.x.n : '', r.w, r.l, r.ta, sealWord(r, 'sa'), r.tb, sealWord(r, 'sb'), r.as, r.bs, q ?? 'مش معروف', g, q === null ? 'مش معروف' : q - g])]);
@@ -1234,7 +1287,7 @@ VIEWS.setup = () => {
   <h2>حسب الحالة</h2><table id="mSt"><tr><th>الحالة</th><th>صفوف</th><th>أوامر</th></tr>${m.st.map(([s, r, j]) => h`<tr><td>${L(s)}</td><td>${L(n0(r))}</td><td>${L(n0(j))}</td></tr>`)}</table>
   <h2 style="margin-top:12px">حسب مقاس الربطة</h2><table><tr><th>${L('Bundle_Qty')}</th><th>صفوف</th><th>النطاق</th></tr>${m.bq.map(([b, r]) => h`<tr><td>${L(b)}</td><td>${L(n0(r))}</td><td>${outS.includes(+b) ? h`<span class="tag r">خارج النطاق</span>` : inS.includes(+b) ? h`<span class="tag g">CST</span>` : h`<span class="tag a">مقاس تاني، بيتحسب</span>`}</td></tr>`)}</table>${jobOut > 0 && h`<p class="note" style="margin-top:8px">أوامر خارج النطاق: ${L(n0(jobOut))}. بتتعدّ لوحدها وما بتتحسبش على الترولي.</p>`}` : h`<p class="note">لسه ما اتستوردش. من غيره الكمية بتتاخد من ${L('Q')} اللي على التيكت.</p>`}</div>
   <div class="card"><h2>٣. توزيع التروليات</h2>${!l || l.isDefault ? h`<div class="warn">ده توزيع افتراضي للتجربة، مش توزيع المصنع. حط التوزيع الحقيقي.</div>` : h`<p>${L(n0(l.n))} ترولي · ${L(fmt(l.ts))}</p>`}${l && l.badN > 0 && h`<div class="warn">${L(l.badN)} سطر مش مفهوم واتساب: ${L(l.bad.join(' ⏎ '))}</div>`}
-  <p class="note">المناطق: ${uniq([...S.layout.values()].map(x => x.zone)).map((z, i) => [i ? '، ' : '', L(z), ' (', L([...S.layout.values()].filter(x => x.zone === z).length), ')'])}</p><p>ملف ${L('CSV')}</p><label class="btn wide file" for="fl">اختار الملف</label><input type="file" class="vh" id="fl" data-file="layout" accept=".csv,.tsv,.txt,text/csv">
+  <p class="note">المناطق: ${uniq([...S.layout.values()].map(x => x.zone)).map((z, i) => [i ? '، ' : '', L(z), ' (', L([...S.layout.values()].filter(x => x.zone === z).length), ')'])}</p><p>ملف اللاي أوت ${L('XLSX / CSV')}</p><label class="btn wide file" for="fl">اختار الملف</label><input type="file" class="vh" id="fl" data-file="layout" accept=".xlsx,.csv,.tsv,.txt,text/csv">
   <label for="lt">أو الزق هنا: رقم الترولي، المنطقة، السعة. النطاق ${L('1-45')} مسموح.</label><textarea id="lt" dir="ltr">${V.layText ?? (l && !l.isDefault ? 'trolley,zone,capacity\n' + [...S.layout.values()].map(x => [x.no, x.zone, x.cap ?? ''].join(',')).join('\n') : DEFAULT_LAYOUT)}</textarea>${errBox('layout')}<div class="row" style="margin-top:8px"><button type="button" class="pri" data-act="laySave">احفظ التوزيع</button><button type="button" data-act="layDef">رجّع الافتراضي</button></div></div>
   <div class="card"><h2>٤. نطاق الشغل</h2><label for="sU">مقاسات الربط المعتادة في CST</label><input id="sU" class="ltr" value="${sc.usual}"><label for="sO">مقاسات خارج النطاق</label><input id="sO" class="ltr" value="${sc.out}"><label for="sW">كلمات بتحدد شغل خارج النطاق (Komax / سكرين / كابا)</label><input id="sW" class="ltr" value="${sc.words}"><p class="note" style="margin-top:6px">أي صف أو أمر شغل فيه كلمة من دول بيتعدّ لوحده ومش بيدخل في الناقص.</p>${errBox('scope')}<button type="button" class="pri wide" data-act="scopeSave">احفظ النطاق</button></div>
   <div class="card"><h2>٥. التخزين</h2>${hosted && h`<div class="warn">انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.</div>`}<div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>`;
@@ -1378,6 +1431,7 @@ const DB = {
   trolleys: ['التروليات', () => [...S.trolleys.values()], [['الترولي', t => t.no], ['المنطقة', t => zoneOf(t.no)], ['الحالة', t => t.status === 'open' ? 'مفتوح' : 'مقفول'], ['الأكواد', t => t.codes.map(c => c.p).join(', ')], ['صفوف كاملة', t => { const x = trolleyStat(t); return x.done + ' / ' + x.rows; }], ['صفوف ناقصة', t => trolleyStat(t).miss]]],
   reg: ['داتابيز التروليات', () => regList(), [['الترولي', x => x.no], ['البروجكت', x => x.proj], ['كود البروجكت', x => x.code], ['المنطقة', x => zoneOf(x.no)], ['وقت التسجيل', x => fmt(x.ts)]]],
   maps: ['اللي اتعلمه', () => [...S.maps.values()], [['نوع التيكت', m => m.k], ['الصف المطابق', m => m.rows.map(id => rowText(S.rowById.get(id)) || id).join(' + ')], ['اتستخدم كام مرة', m => m.n || 0]]],
+  deliv: ['سجل التسليم', () => [...S.deliv.values()].sort((a, b) => b.del - a.del), [['الترولي', x => x.no], ['الكود', x => x.p], ['البروجكت', x => x.pj], ['الأسبوع', x => x.wk], ['النسبة', x => x.pct + '%'], ['وقت التسليم', x => fmt(x.del)], ['سلّمه', x => x.by]]],
   layout: ['توزيع التروليات', () => [...S.layout.values()], [['الترولي', x => x.no], ['المنطقة', x => x.zone], ['السعة', x => x.cap]]],
   formats: ['قواعد القراية', () => [...S.formats.values()], [['القاعدة', f => f.k], ['التفاصيل', f => JSON.stringify(f)]]]
 };
@@ -1394,7 +1448,7 @@ VIEWS.db = () => {
   return h`<h1>كل الجداول المتسجلة</h1><p class="note">للعرض بس، مفيش حاجة بتتغير من هنا. دي البيانات المتسجلة على الجهاز والمتصفح ده.</p><div class="chips">${Object.keys(DB).map(k => h`<button type="button" data-act="dbT" data-id="${k}" aria-pressed="${String(k === V.db)}">${DB[k][0]} ${L(n0(DB[k][1]().length))}</button>`)}</div>
   <input class="ltr" data-live="db" aria-label="دور في الجدول" placeholder="دور في الجدول" value="${V.dbF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div id="dbx">${dbTable()}</div><button type="button" class="big pri wide" style="margin-top:10px" data-act="dbX">صدّر الجدول ${L('CSV')}</button>`;
 };
-VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="trdb">داتابيز التروليات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="projdb">داتابيز البروجكتات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="plandb">داتابيز البلان</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="db">كل الجداول المتسجلة</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
+VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="me">حسابي</button>${allowed('users') && h`<button type="button" class="wide big" style="margin-bottom:10px" data-go="users">المستخدمين</button>`}<button type="button" class="wide big" style="margin-bottom:10px" data-go="vsm">خريطة الـ VSM</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="dbs">قواعد البيانات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
 
 /* ===== 9. Actions ===== */
 async function guard(fn) { try { await fn(); } catch (e) { console.error(e); toast(e instanceof Fail ? e.html : dbErr(e), 9000); beep(); } }
@@ -1414,7 +1468,7 @@ const ACT = {
   async codeToggle(p) {
     const t = clone(cur()), c = codeOf(t, p), s = codeStat(cur(), c);
     if (!c.closed && s.miss && !await ask(h`<h2>الكود ${L(p)} لسه ناقص ${L(n0(s.miss))} صف</h2><p>لو قفلته، أي ليد بتاعه هيترفض لحد ما تفتحه تاني.</p>`, 'اقفل الكود', 'رجوع', true)) return;
-    c.closed = !c.closed; await saveTr(t); render();
+    c.closed = !c.closed; if (!c.closed) delete c.del; await saveTr(t); render();
   },
   async codeDel(p) { const t = clone(cur()); if (!await ask(h`<h2>تشيل الكود ${L(p)} من الترولي؟</h2><p>لسه ما اتمسحش عليه حاجة.</p>`, 'شيله', 'رجوع', true)) return; t.codes = t.codes.filter(c => c.p !== p); await saveTr(t); render(); },
   async closeTr() {
@@ -1422,11 +1476,11 @@ const ACT = {
     if (!await ask(h`<h2>تقفل ترولي ${L(t.no)}؟</h2><p>${s.miss ? h`لسه ناقص ${L(n0(s.miss))} صف.` : s.rows ? 'كل الصفوف كاملة.' : 'الترولي مفيهوش صفوف.'}${s.pend > 0 && h` وفيه ${L(s.pend)} مسحة ما اتحددتش.`}</p>`, 'اقفل الترولي', 'رجوع', true)) return;
     t.status = 'closed'; t.closedAt = Date.now(); await saveTr(t); V.res = null; if (V.route === 'trolley') render(); else go('trolley');
   },
-  async reopen() { const t = clone(cur()); t.status = 'open'; await saveTr(t); render(); },
-  async newload() { const t = clone(cur()), n = bucket(loadKey(t)).pend.size; if (!await ask(h`<h2>حمولة جديدة على ترولي ${L(t.no)}؟</h2><p>الأكواد هتتشال من على الترولي والعدّ هيبدأ من صفر. السجل القديم محفوظ.${n > 0 && h` فيه ${L(n)} مسحة ما اتحددتش ومش هتقدر تحددها بعد كده.`}</p>`, 'ابدأ')) return; Object.assign(t, { load: t.load + 1, codes: [], status: 'open', openedAt: Date.now() }); await saveTr(t); render(); },
+  async reopen() { const t = clone(cur()); t.status = 'open'; t.codes.forEach(c => { if (c.del) { delete c.del; c.closed = false; } }); await saveTr(t); render(); },
+  async newload() { const t = clone(cur()), n = bucket(loadKey(t)).pend.size; if (!await ask(h`<h2>حمولة جديدة على ترولي ${L(t.no)}؟</h2><p>الأكواد هتتشال من على الترولي والعدّ هيبدأ من صفر. السجل القديم محفوظ.${n > 0 && h` فيه ${L(n)} مسحة ما اتحددتش ومش هتقدر تحددها بعد كده.`}</p>`, 'ابدأ')) return; await newLoad(t); render(); },
   pickCode(p) { V.add = { p }; render(); },
   async addOk() {
-    const t = clone(cur()), i = $('#planq'), c = { p: V.add.p, plan: null, closed: false, at: Date.now() };
+    const t = clone(cur()), i = $('#planq'), c = { p: V.add.p, plan: null, closed: false, at: Date.now() }; if (t.w) { if (t.w.wk) c.wk = t.w.wk; if (t.w.man && loose(t.w.p) === loose(c.p)) c.man = t.w.man; }
     if (i) { const q = num(i.value); if (!(q > 0)) { toast(h`اكتب كمية الخطة الأول.`); return i.focus(); } c.plan = q; }
     if (codeOf(t, c.p)) return; t.codes.push(c); await saveTr(t); V.code = c.p; V.add = null; go('trolley'); toast(h`الكود ${L(c.p)} اتضاف على ترولي ${L(t.no)}.`);
   },
@@ -1483,12 +1537,12 @@ const ACT = {
   async layDef() { if (await ask(h`<h2>ترجّع التوزيع الافتراضي؟</h2><p>التوزيع اللي عندك هيتمسح.</p>`, 'رجّعه', 'رجوع', true)) await importWith('layout', () => saveLayout(DEFAULT_LAYOUT, true)); },
   async scopeSave() { await setMeta('scope', { usual: $('#sU').value, out: $('#sO').value, words: $('#sW').value }); reindex(); tell(); render(); toast(h`النطاق اتحفظ.`); },
   async wipe() {
-    if (!await ask(h`<h2>تمسح كل بيانات المسح؟</h2><p>هيتمسح: ${L(n0(S.scans.length))} مسحة وكل التروليات المفتوحة. القوايم والقواعد المحفوظة هتفضل. كشف التكرار مش هيعرف التيكتات القديمة.</p><p><b>صدّر السجل الأول، مفيش رجوع.</b></p>`, 'امسح نهائي', 'رجوع', true)) return;
-    await tx(['scans', 'trolleys', 'meta'], x => { x.objectStore('scans').clear(); x.objectStore('trolleys').clear(); x.objectStore('meta').delete('cur'); }); S.scans = []; S.trolleys.clear(); delete S.meta.cur; recount(); tell(); render(); toast(h`بيانات المسح اتمسحت.`);
+    if (!await ask(h`<h2>تمسح كل بيانات المسح؟</h2><p>هيتمسح: ${L(n0(S.scans.length))} مسحة وكل التروليات المفتوحة وسجل التسليم والمواعيد. القوايم والقواعد المحفوظة هتفضل. كشف التكرار مش هيعرف التيكتات القديمة.</p><p><b>صدّر السجل الأول، مفيش رجوع.</b></p>`, 'امسح نهائي', 'رجوع', true)) return;
+    await tx(['scans', 'trolleys', 'meta', 'deliv'], x => { x.objectStore('deliv').clear(); x.objectStore('meta').delete('due'); x.objectStore('scans').clear(); x.objectStore('trolleys').clear(); x.objectStore('meta').delete('cur'); }); S.scans = []; S.trolleys.clear(); S.deliv.clear(); delete S.meta.cur; delete S.meta.due; recount(); tell(); render(); toast(h`بيانات المسح اتمسحت.`);
   },
 };
 async function importWith(k, fn) {
-  V.msg = {}; if (k === 'layout') V.layText = $('#lt').value;
+  V.msg = {}; if (k === 'layout' && $('#lt')) V.layText = $('#lt').value;
   try { await fn(); if (k === 'layout') V.layText = null; V.msg[k] = h`<div class="good" style="margin-top:8px">${k === 'layout' ? 'التوزيع اتحفظ.' : 'الاستيراد تم.'}</div>`; tell(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
   catch (e) { console.warn(e); V.msg[k] = h`<div class="err" role="alert" style="margin-top:8px"><b>الاستيراد فشل.</b> ${e instanceof Fail ? e.html : e instanceof DOMException ? dbErr(e) : h`الملف مش راضي يتقري. ${L(e.message)}`}</div>`; }
   render(); const b = $(`[data-file=${k}]`); if (b) b.previousElementSibling.scrollIntoView({ block: 'center' });
@@ -1501,21 +1555,1191 @@ main.addEventListener('change', async e => {
   if (d.change === 'tCode') { V.tCode = el.value; put($('#trows'), totalRows(totals())); }
   if (d.change === 'zone') { V.zone = el.value; render(); }
   if (d.teach !== undefined) { V.teach[+d.teach][d.k] = el.value.trim(); }
-  if (d.file && el.files[0]) { const f = el.files[0], fs = [...el.files]; el.disabled = true; el.insertAdjacentHTML('afterend', '<p class="info">بيتقري… استنى ثواني.</p>'); await nextFrame(); await nextFrame(); await (queue = queue.then(() => importWith(d.file, async () => d.file === 'kit' ? importKit(fs) : d.file === 'mls' ? importMls(f) : saveLayout(decode(await f.arrayBuffer()))))); }
+  if (d.file && !allowed('setup')) { el.value = ''; return toast(h`مش مسموح لحسابك. كلّم الأدمن.`); }
+  if (d.file && el.files[0]) { const f = el.files[0], fs = [...el.files]; el.disabled = true; el.insertAdjacentHTML('afterend', '<p class="info">بيتقري… استنى ثواني.</p>'); await nextFrame(); await nextFrame(); await (queue = queue.then(() => importWith(d.file, async () => d.file === 'kit' ? importKit(fs) : d.file === 'mls' ? importMls(f) 
+    : importLayout(f)))); }
 });
 let busy = false;
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-go],[data-act]'); if (!b || b.disabled || dlg.contains(b)) return;
   if (b.dataset.go) return go(b.dataset.go, b.dataset.arg);
-  if (busy) return; busy = true; await guard(() => ACT[b.dataset.act](b.dataset.id)); busy = false; setTimeout(keepFocus, 0);
+  if (!allowed(b.dataset.act)) return toast(h`مش مسموح لحسابك. كلّم الأدمن.`); if (busy) return; busy = true; await guard(() => ACT[b.dataset.act](b.dataset.id)); busy = false; setTimeout(keepFocus, 0);
 });
 
+/* ===== 9b. Language, header, home ===== */
+const ICON = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-6 8-6s8 2 8 6"/>', users: '<circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-3.500 3-5 7-5s7 1.500 7 5M16 5a3.500 3.500 0 0 1 0 6.500M18 15c2.500.5 4 2 4 5"/>',
+  home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>', map: '<rect x="3" y="4" width="7" height="6"/><rect x="14" y="4" width="7" height="6"/><rect x="3" y="14" width="7" height="6"/><rect x="14" y="14" width="7" height="6"/>',
+  trolley: '<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>', scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>', queue: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 17h.01"/>',
+  finish: '<path d="M5 21V4h12l-2 4 2 4H5"/>', more: '<path d="M4 7h16M4 12h16M4 17h16"/>', vsm: '<rect x="2" y="9" width="5" height="6"/><rect x="17" y="9" width="5" height="6"/><path d="M8 12h8M13 9l3 3-3 3"/>', dbs: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
+  board: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', totals: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', test: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>', setup: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'
+};
+const icon = (k, c = '') => new Safe(`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON.more}</svg>`);
+function setLang(l) { lang = l; trCache = new WeakMap(); document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; document.title = tr('مخزن الليدات'); try { localStorage.setItem('lang', l); } catch (_) {} }
+// Position inside this app's own history, so Back and Forward are only offered when they lead somewhere.
+const H = { i: 0, max: 0 };
+function track() {
+  const s = history.state; if (s && typeof s.i === 'number') H.i = s.i; else { H.i = H.on ? H.i + 1 : 0; H.max = H.i; try { history.replaceState({ i: H.i }, ''); } catch (_) {} }
+  if (H.on) H.max = Math.max(H.max, H.i); else try { H.max = Math.max(H.i, +sessionStorage.getItem('hmax') || 0); } catch (_) {} H.on = true; try { sessionStorage.setItem('hmax', H.max); } catch (_) {}
+}
+function headerBar() {
+  track(); const t = cur();
+  put($('#hd'), h`<div class="hb"><button type="button" data-go="home" aria-label="الرئيسية">${icon('home')}</button><button type="button" data-act="hBack" aria-label="رجوع" ${H.i > 0 ? '' : 'disabled'}>${icon('back', 'flip')}</button><button type="button" data-act="hFwd" aria-label="تقدّم" ${H.i < H.max ? '' : 'disabled'}>${icon('fwd', 'flip')}</button></div><div class="ht"><span id="hT">مخزن الليدات</span><span id="hR">${t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : 'مفيش ترولي مفتوح'}</span></div><button type="button" data-act="lang" lang="${lang === 'ar' ? 'en' : 'ar'}" id="lang" aria-label="${new Safe(lang === 'ar' ? 'English' : 'عربي')}">${new Safe(lang === 'ar' ? 'EN' : 'ع')}</button>${me() && h`<button type="button" data-go="me" aria-label="حسابي">${icon('user')}</button>`}`);
+}
+const ring = (pct, del) => h`<div class="ring" style="--p:${pct};--d:${del}"><span>${L(pct + '%')}</span></div>`;
+const TILES = [['map', 'اللاي أوت'], ['trolley', 'الترولي'], ['scan', 'المسح'], ['queue', 'غير مطابق'], ['finish', 'الإنهاء'], ['board', 'لوحة المشرف'], ['vsm', 'خريطة الـ VSM'], ['totals', 'إجمالي المطلوب'], ['dbs', 'قواعد البيانات'], ['test', 'شاشة الاختبار'], ['users', 'المستخدمين'], ['setup', 'الإعداد والاستيراد']];
+const other = ar => new Safe(esc(lang === 'ar' ? EN[ar] || '' : ar));
+VIEWS.home = () => {
+  const D = dash(V.wk), late = D.todo.filter(x => x.rank < 2).length;
+  return h`<div class="hero">${ring(D.pct, D.del)}<div><h1>${V.wk ? h`شغل ${L(V.wk)}` : 'كل الشغل'}</h1><p>${D.ders.length ? h`اتملى ${L(D.pct + '%')} · اتسلّم ${L(D.del + '%')} · فاضل ${L(n0(D.todo.length))} كود` : 'لسه مفيش شغل متسجل.'}</p>${late > 0 && h`<button type="button" data-go="map">${L(late)} لازم يخلصوا الشيفت ده</button>`}</div></div>
+  ${!S.kit.size && h`<div class="warn">لسه مفيش قايمة تجهيز متحملة. <button type="button" data-go="setup">الإعداد والاستيراد</button></div>`}
+  <div class="tiles">${TILES.filter(x => allowed(x[0])).map(([r, n]) => h`<button type="button" data-go="${r}">${icon(r)}<span>${n}<br><small lang="${lang === 'ar' ? 'en' : 'ar'}">${other(n)}</small></span></button>`)}</div>`;
+};
+VIEWS.dbs = () => {
+  const c = [['trdb', 'trolley', 'داتابيز التروليات', S.reg.size, 'كل ترولي وبروجكته'], ['projdb', 'map', 'داتابيز البروجكتات', uniq([...S.kit.keys(), ...S.jobProducts.keys()]).length, 'السيركتس لكل ديريفيتيف'], ['plandb', 'totals', 'داتابيز البلان', S.plans.size, 'المطلوب واللي اتقطع لكل بلان']];
+  return h`<h1>قواعد البيانات</h1><p class="note">كل اللي متسجل على الجهاز ده. دوس على أي داتابيز علشان تفتحها، تدور فيها وتصدّرها.</p><div class="grid" style="margin-bottom:12px">${c.map(([r, i, n, x, d]) => h`<button type="button" class="card tr" style="margin:0" data-go="${r}"><span class="t"><span>${icon(i)} ${n}</span><span>${L(n0(x))}</span></span><span class="note">${d}</span></button>`)}</div>
+  <h2>الجداول</h2><div class="grid">${Object.keys(DB).filter(k => k !== 'reg').map(k => h`<button type="button" class="card tr" style="margin:0" data-act="dbGo" data-id="${k}"><span class="t"><span>${DB[k][0]}</span><span>${L(n0(DB[k][1]().length))}</span></span><span class="note">${DB[k][2].slice(0, 4).map((x, i) => [i ? ' · ' : '', x[0]])}</span></button>`)}</div>`;
+};
+
+/* ===== 9c. Layout workbook: floor map and trolley capacity, read from the factory's own file ===== */
+// A map sheet has rows of position numbers with the zone names printed in a row below them.
+function parseMap(rows) {
+  const isN = v => /^\d{1,4}$/.test(v || ''), secs = new Map(); let n = 0;
+  rows.forEach((r, i) => {
+    if (r.filter(isN).length < 10) return; const runs = []; let run = null;
+    for (let c = 0; c <= r.length; c++) { if (isN(r[c])) (run = run || []).push(c); else if (run) { if (run.length > 1) runs.push(run); run = null; } }
+    let lab = null; for (let k = i + 1; k < rows.length && k < i + 4; k++) { if (rows[k].filter(isN).length >= 10) break; if (rows[k].some(v => v && !isN(v))) { lab = rows[k]; break; } } if (!lab) return;
+    for (const cols of runs) {
+      const zones = []; let last = null;
+      for (const c of cols) { const v = lab[c]; if (v && !isN(v)) zones.push(last = { z: v.replace(/\s+/g, ' ').trim(), nos: [] }); if (last) { last.nos.push(trKey(r[c])); n++; } }
+      if (!zones.length) continue; let name = '';
+      for (let k = 0; k < i && !name; k++) for (let c = cols[0]; c >= 0; c--) if (/location|موقع/i.test((rows[k] || [])[c] || '')) { name = rows[k][c]; break; }
+      if (!secs.has(name)) secs.set(name, []); secs.get(name).push(zones);
+    }
+  });
+  return { n, secs: [...secs].map(([name, rows]) => ({ name, rows })) };
+}
+// Capacity sheet: a line with an empty "Actual" shares the trolleys of the line above it (merged cell).
+function parseCap(rows) {
+  const at = rows.findIndex(r => { const k = r.map(hk); return k.includes('project') && k.includes('line') && k.includes('capacity') && k.includes('actual'); }); if (at < 0) return null;
+  const k = rows[at].map(hk), c = f => k.indexOf(f), qi = k.findIndex(x => /^qty/.test(x)), out = []; let per = null; const dm = /(\d+)\s*days?/i.exec(rows[at][qi] || '');
+  for (const r of rows.slice(at + 1)) {
+    const p = (r[c('project')] || '').trim(), l = (r[c('line')] || '').replace(/\s+/g, ' ').trim(), q = num(r[qi]) || 0, need = num(r[c('capacity')]) || 0, a = num(r[c('actual')]); if (!p || !l) continue;
+    if (need > 0) per = Math.round(q / need); const g = out[out.length - 1];
+    if (a === null && g) { g.q += q; g.need += need; g.n++; } else out.push({ p, l, q, need, has: a || 0, n: 1 });
+  }
+  return out.length ? { rows: out, per, days: dm ? +dm[1] : null } : null;
+}
+async function importLayout(f) {
+  const buf = await f.arrayBuffer(), u = new Uint8Array(buf); if (u[0] !== 0x50 || u[1] !== 0x4B) return saveLayout(decode(buf));
+  const all = []; for (const get of await readTables(f)) all.push(await get());
+  const map = all.map(parseMap).sort((a, b) => b.n - a.n)[0], cap = all.map(parseCap).find(Boolean) || null;
+  if (!map || !map.n) { if (cap) return setMeta('cap', cap); const t = all.find(r => parseLayout(r.map(x => x.join('\t')).join('\n')).list.length); if (t) return saveLayout(t.map(x => x.join('\t')).join('\n')); throw new Fail(h`مش لاقي في الملف أرقام أماكن تحتها أسامي مناطق. اللاي أوت القديمة زي ما هي.`); }
+  const list = [], seen = new Set(); map.secs.forEach(s => s.rows.forEach(r => r.forEach(z => z.nos.forEach(no => { if (!seen.has(no)) { seen.add(no); list.push({ no, zone: z.z, cap: (S.layout.get(no) || {}).cap || null }); } }))));
+  const sum = { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false, file: f.name };
+  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'), m = t.objectStore('meta'); s.clear(); list.forEach(x => s.put(x)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'map', v: map.secs }); if (cap) m.put({ k: 'cap', v: cap }); });
+  S.layout = new Map(list.map(x => [x.no, x])); Object.assign(S.meta, { layoutSum: sum, map: map.secs }, cap && { cap });
+}
+// Without a floor plan the map is drawn from the plain trolley list, 30 places a row.
+function mapSecs() {
+  if (S.meta.map) return S.meta.map; const g = new Map(); S.layout.forEach(x => { if (!g.has(x.zone)) g.set(x.zone, []); g.get(x.zone).push(x.no); });
+  const rows = []; g.forEach((nos, z) => { for (let i = 0; i < nos.length; i += 30) rows.push([{ z, nos: nos.slice(i, i + 30) }]); }); return [{ name: '', rows }];
+}
+
+/* ===== 9d. Loads: what is on every trolley, how full it is, and whether it was delivered ===== */
+const wkOf = m => { const s = latin(m).toUpperCase().trim(), x = /(?:WK|WEEK|W)\s*\.?\s*(\d{1,2})(?!\d)/.exec(s) || /^(\d{1,2})$/.exec(s); return x ? 'WK' + x[1] : s; };
+function planIdx() {
+  const byP = new Map(), wks = new Map();
+  for (const x of S.plans.values()) {
+    if (x.t !== 'J' || isDel(x)) continue; const w = wkOf(x.mk); if (!w) continue; let o = wks.get(w); if (!o) wks.set(w, o = { wk: w, ps: new Map(), cut: new Map() });
+    const pj = projKey(x.c), c = o.cut.get(pj) || [0, 0]; c[0] += x.pq || 0; c[1] += Math.min(x.aq || 0, x.pq || 0); o.cut.set(pj, c);
+    for (const p of x.ps) { o.ps.set(p, pj); const b = byP.get(p); if (!b || x.d > b.d) byP.set(p, { wk: w, d: x.d }); }
+  }
+  return { byP, wks };
+}
+const dueKey = (wk, p, no) => (wk || '') + '|' + (p || '#' + no);
+function unitsOf(t, I) {
+  const l = t.codes.length ? t.codes.map((c, i) => [c, String(i)]) : t.w ? [[t.w, 'w']] : [];
+  return l.map(([c, i]) => {
+    const st = i === 'w' ? null : codeStat(t, c), scan = st && st.pct || 0, r = S.reg.get(t.no), pct = Math.max(scan, c.man || 0), auto = c.p && I.byP.get(c.p), k = projKey(commonOf(c.p));
+    return { t, c, i, no: t.no, p: c.p || '', st, scan, pct, man: (c.man || 0) > scan, del: c.del || 0, wk: c.wk ?? (auto ? auto.wk : ''), pj: c.proj || (c.p && k !== '-' ? k : r ? [r.proj, r.code].filter(Boolean).join(' ') : '') || '-' };
+  });
+}
+const reqSum = p => rowsOf(p).reduce((a, r) => a + (r.out ? 0 : r.req || 0), 0);
+const avg = (l, f) => l.length ? l.reduce((a, x) => a + f(x), 0) / l.length : 0;
+// Share of a project: by number of leads when every code has a kitting list, otherwise every code counts the same.
+function share(ders, f) { const byQ = ders.every(d => d.req > 0), w = d => byQ ? d.req : 1, W = ders.reduce((a, d) => a + w(d), 0); return W ? Math.floor(ders.reduce((a, d) => a + w(d) * d[f], 0) / W + 1e-9) : 0; }
+function dash(wk) {
+  const I = planIdx(), live = [...S.trolleys.values()].flatMap(t => unitsOf(t, I)), hist = [...S.deliv.values()], U = [...live, ...hist], weeks = uniq([...I.wks.keys(), ...U.map(u => u.wk)]).filter(Boolean).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+  const ders = new Map(), get = (p, no, pj) => { const k = p || '#' + no; let d = ders.get(k); if (!d) ders.set(k, d = { k, p, no, pj, us: [], req: p ? reqSum(p) : 0 }); if (d.pj === '-') d.pj = pj; return d; };
+  U.filter(u => !wk || u.wk === wk).forEach(u => get(u.p, u.no, u.pj).us.push(u));
+  (wk ? [I.wks.get(wk)].filter(Boolean) : [...I.wks.values()]).forEach(o => o.ps.forEach((pj, p) => get(p, '', pj)));
+  if (!wk) S.kit.forEach(d => get(d.p, '', projKey(d.common)));
+  const now = Date.now(), end = shiftEnd(0), due = S.meta.due || {}, list = [...ders.values()];
+  for (const d of list) {
+    d.pct = avg(d.us, u => u.pct); d.dl = avg(d.us, u => u.del ? u.pct : 0); d.done = d.us.length > 0 && d.us.every(u => u.del); d.wk = wk || (d.us[0] || {}).wk || (I.byP.get(d.p) || {}).wk || '';
+    const open = d.us.filter(u => !u.del); d.nos = uniq(d.us.map(u => u.no)); d.miss = !d.p || !rowsOf(d.p).length ? null : d.us.length ? open.reduce((a, u) => a + (u.st && u.pct < 100 ? u.st.miss : 0), 0) : rowsOf(d.p).filter(r => !r.out).length; d.left = Math.round(d.req * (d.us.length ? avg(d.us, u => u.del ? 0 : (100 - u.pct) / 100) : 1));
+    d.dk = dueKey(d.wk, d.p, d.no); d.due = d.done ? 0 : due[d.dk] || 0; d.rank = d.due && d.due <= now ? 0 : d.due && d.due <= end ? 1 : d.due ? 2 : d.us.length ? 3 : 4;
+  }
+  const pj = new Map(); list.forEach(d => { if (!pj.has(d.pj)) pj.set(d.pj, { k: d.pj, ders: [] }); pj.get(d.pj).ders.push(d); });
+  const cutOf = k => { let a = 0, b = 0; (wk ? [I.wks.get(wk)].filter(Boolean) : [...I.wks.values()]).forEach(o => { const c = o.cut.get(k); if (c) { a += c[0]; b += c[1]; } }); return a ? [a, b] : null; };
+  const pjs = [...pj.values()].sort((a, b) => a.k.localeCompare(b.k)); pjs.forEach(x => { x.pct = share(x.ders, 'pct'); x.del = share(x.ders, 'dl'); x.cut = cutOf(x.k); x.ders.sort((a, b) => a.rank - b.rank || b.pct - a.pct || a.k.localeCompare(b.k)); });
+  const todo = list.filter(d => !d.done).sort((a, b) => a.rank - b.rank || (a.due - b.due) || b.pct - a.pct || a.k.localeCompare(b.k));
+  return { I, live, weeks, ders: list, pjs, todo, pct: share(list, 'pct'), del: share(list, 'dl'), nDone: list.filter(d => d.done).length };
+}
+/* Shifts: only used to turn "this shift" into a time. Editable on the layout screen. */
+const shiftTimes = () => { const l = (S.meta.shift || '07:00, 15:00, 23:00').split(/[,،;\s]+/).map(x => /^(\d{1,2})(?::(\d\d))?$/.exec(x)).filter(m => m && +m[1] < 24).map(m => +m[1] * 60 + +(m[2] || 0)); return l.length ? uniq(l).sort((a, b) => a - b) : [420, 900, 1380]; };
+function shiftEnd(n) { const l = [], d = new Date(); for (let k = 0; k < n + 3; k++) shiftTimes().forEach(m => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, 0, m).getTime(); if (x > Date.now()) l.push(x); }); return l[n]; }
+const dueText = d => { const m = Math.round((d.due - Date.now()) / 6e4), a = Math.abs(m), s = a < 60 ? h`${L(a)} دقيقة` : a < 2880 ? h`${L(Math.round(a / 60))} ساعة` : h`${L(Math.round(a / 1440))} يوم`; return !d.due ? '' : m <= 0 ? h`<span class="tag r">متأخر ${s}</span>` : h`<span class="tag ${d.rank === 1 ? 'a' : ''}">فاضل له ${s}</span>`; };
+
+/* ----- Interactive layout screen ----- */
+const derName = d => d.p ? L(d.p) : h`ترولي ${L(d.no)}`;
+const two = (p, d) => h`<div class="pb two"><i style="width:${p}%"></i><i style="width:${d}%"></i></div>`;
+function cellHtml(no, D, due) {
+  const us = D.by.get(no) || [], see = us.filter(u => !V.wk || u.wk === V.wk), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}</button>`;
+  const pct = Math.floor(avg(list, u => u.pct)), del = list.every(u => u.del), late = list.some(u => !u.del && due[dueKey(u.wk, u.p, no)] <= Date.now()), st = del ? 'del' : pct >= 100 ? 'full' : 'part';
+  return h`<button type="button" class="cell ${st} ${late ? 'late' : ''} ${V.wk && !see.length ? 'dim' : ''}" style="--p:${pct}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} ${del ? 'اتسلّم' : pct + '%'}">${no}<small>${del ? '✓' : pct + '%'}</small></button>`;
+}
+const todoRow = d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${L(d.wk)}</span>`} ${dueText(d)}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}<small>${!d.us.length ? 'لسه ما بدأش' : [d.nos.length > 1 ? 'تروليات ' : 'ترولي ', L(d.nos.join(', '))]}${d.miss > 0 && h` · ناقص ${L(n0(d.miss))} صف`}${d.left > 0 && h` · فاضل ${L(n0(d.left))} ليد`}${d.miss === null && ' · من غير قايمة تجهيز'}</small></button>`;
+VIEWS.map = () => {
+  const D = dash(V.wk), due = S.meta.due || {}, secs = mapSecs(), on = new Set(), real = S.meta.layoutSum && !S.meta.layoutSum.isDefault; if (V.wk && !D.weeks.includes(V.wk)) { V.wk = ''; return VIEWS.map(); }
+  D.by = new Map(); D.live.forEach(u => { if (!D.by.has(u.no)) D.by.set(u.no, []); D.by.get(u.no).push(u); }); secs.forEach(s => s.rows.forEach(r => r.forEach(z => z.nos.forEach(n => on.add(n)))));
+  const off = [...D.by.keys()].filter(n => !on.has(n)), hot = D.todo.filter(d => d.rank < 2), n = V.allTodo ? D.todo.length : 12;
+  return h`<h1>اللاي أوت</h1>${hot.length > 0 && h`<div class="card" id="hot" style="border-color:var(--red)"><h2>لازم يخلصوا الشيفت ده: ${L(hot.length)}</h2>${hot.map(todoRow)}</div>`}
+  ${!real && h`<div class="warn">دي أماكن افتراضية للتجربة. استورد ملف اللاي أوت بتاعكم.</div>`}${errBox('layout')}
+  <div class="card"><p class="note">دوس على أي ترولي علشان تقول اتملى قد إيه أو اتسلّم. اللي بيتمسح بيتحدّث لوحده.</p>
+  ${secs.map(s => h`<div class="map" tabindex="0">${s.name && h`<h3>${L(s.name)}</h3>`}${s.rows.map(r => h`<div class="mr">${r.map(z => h`<div class="mz" style="flex-grow:${z.nos.length}"><div>${z.nos.map(no => cellHtml(no, D, due))}</div><p dir="auto">${z.z}</p></div>`)}</div>`)}</div>`)}
+  ${off.length > 0 && h`<div class="map"><h3>مش على اللاي أوت</h3><div class="mr"><div class="mz"><div>${off.map(no => cellHtml(no, D, due))}</div></div></div></div>`}
+  <div class="lg"><span style="--c:#edf1ef">فاضي</span><span style="--c:#ffd24d">بيتملى</span><span style="--c:var(--teal)">كامل</span><span style="--c:#2f4a78">اتسلّم</span><span style="--c:#fff;outline:0"><b style="color:var(--red)">إطار أحمر = متأخر</b></span></div>
+  <h2>البلان</h2><div class="chips" id="wks"><button type="button" data-act="mWeek" data-id="" aria-pressed="${String(!V.wk)}">الكل</button>${D.weeks.map(w => h`<button type="button" data-act="mWeek" data-id="${w}" aria-pressed="${String(w === V.wk)}">${L(w)}</button>`)}</div></div>
+  <div class="kpi" id="kpi"><div class="a"><b>${L(D.pct + '%')}</b>اتملى</div><div class="t"><b>${L(D.del + '%')}</b>اتسلّم</div><div class="r"><b>${L((100 - D.del) + '%')}</b>فاضل على التسليم</div><div><b>${L(D.nDone + ' / ' + D.ders.length)}</b>أكواد اتسلّمت</div></div>
+  ${D.pjs.length ? h`<h2>البروجكتات</h2><div class="pjc">${D.pjs.map(x => h`<div class="card"><div class="hd"><span>${x.k === '-' ? 'من غير بروجكت' : L(x.k)}</span><span>${L(x.pct + '%')}</span></div>${two(x.pct, x.del)}<p class="note">اتملى ${L(x.pct + '%')} · اتسلّم ${L(x.del + '%')} · فاضل ${L((100 - x.del) + '%')}${x.cut && h`<br>القص: ${frac(x.cut[1], x.cut[0])} (${L(Math.floor(100 * x.cut[1] / x.cut[0]) + '%')})`}</p>${(V.pjo === x.k ? x.ders : x.ders.slice(0, 6)).map(d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.done && h`<span class="tag g">اتسلّم</span>`}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}</button>`)}${x.ders.length > 6 && h`<button type="button" class="wide" style="margin-top:8px" data-act="mPj" data-id="${x.k}">${V.pjo === x.k ? 'اعرض أقل' : h`اعرض الكل (${L(x.ders.length)})`}</button>`}</div>`)}</div>` : h`<div class="info">لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.</div>`}
+  ${D.todo.length > 0 && h`<div class="card" id="todo"><h2>الأكواد الناقصة: ${L(D.todo.length)}</h2><p class="note">الترتيب: المتأخر، بعده اللي ميعاده الشيفت ده، بعده الأقرب إنه يخلص.</p>${D.todo.slice(0, n).map(todoRow)}${D.todo.length > n && h`<button type="button" class="wide" style="margin-top:8px" data-act="mAll">اعرض الكل (${L(D.todo.length)})</button>`}<button type="button" class="wide pri" style="margin-top:8px" data-act="todoX">صدّر الأكواد الناقصة ${L('CSV')}</button></div>`}
+  <details class="card"><summary>الملف والشيفتات</summary><p>ملف اللاي أوت ${L('XLSX / CSV')}</p><label class="btn wide file" for="fl2">اختار ملف اللاي أوت</label><input type="file" class="vh" id="fl2" data-file="layout" accept=".xlsx,.csv,.tsv,.txt"><label for="shf">بداية كل شيفت</label><input id="shf" class="ltr" value="${S.meta.shift || '07:00, 15:00, 23:00'}"><button type="button" class="wide" style="margin-top:8px" data-act="shiftSave">احفظ الشيفتات</button></details>
+  <p class="note">النسبة بعدد الليدات لو كل الأكواد ليها قايمة تجهيز، وإلا كل كود بيتحسب زي التاني. البيانات على الجهاز ده بس.</p>`;
+};
+
+/* ----- Trolley and code panels ----- */
+const dueBtns = d => h`<div class="row du">${[['0', 'الشيفت ده'], ['1', 'الشيفت الجاي'], ['3', 'بكرة'], ['', 'من غير ميعاد']].map(([n, x]) => h`<button type="button" data-act="mDue" data-id="${d.dk + '~' + n}" aria-pressed="${String(n === '' ? !d.due : d.due === shiftEnd(+n))}">${x}</button>`)}</div>`;
+function unitHtml(u, D) {
+  const d = D.ders.find(x => x.k === (u.p || '#' + u.no)) || {}, key = dueKey(u.wk, u.p, u.no), due = (S.meta.due || {})[key] || 0;
+  return h`<div class="unit"><h2>${u.p ? L(u.p) : 'من غير كود'} ${u.pj !== '-' && h`<span class="tag">${L(u.pj)}</span>`} ${u.del ? h`<span class="tag g">اتسلّم ${L(fmt(u.del).slice(0, 16))}</span>` : u.pct >= 100 ? h`<span class="tag g">كامل ✓</span>` : dueText({ due, rank: 1 })}</h2>
+  ${two(u.pct, u.del ? u.pct : 0)}<p><b>${L(u.pct + '%')}</b> ${u.man ? 'محطوطة بإيدك' : u.st ? 'من المسح' : ''}${u.st && u.st.rows > 0 && h` · صفوف كاملة ${frac(u.st.done, u.st.rows)}`}</p>
+  ${u.del ? h`<button type="button" class="wide" data-act="mUndo" data-id="${u.i}">رجّعه، لسه ما اتسلّمش</button>` : h`<b>اتملى قد إيه؟</b><div class="pc">${[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(n => h`<button type="button" data-act="mPct" data-id="${u.i + ':' + n}" aria-pressed="${String(u.pct === n)}">${L(n + '%')}</button>`)}</div>${u.man && h`<button type="button" class="wide" data-act="mPct" data-id="${u.i}:0">${u.st ? 'رجّع للعدّ من المسح' : 'صفّر النسبة'}</button>`}
+  <p style="margin-top:10px"><b>لازم يتسلّم إمتى؟</b></p>${dueBtns({ dk: key, due })}
+  <button type="button" class="wide big pri" style="margin-top:10px" data-act="mDeliver" data-id="${u.i}">اتسلّم</button>`}
+  <div class="row" style="margin-top:8px;align-items:end"><div><label for="mw${u.i}">الأسبوع</label><input id="mw${u.i}" class="ltr" placeholder="WK49" value="${u.wk}" autocomplete="off"></div><button type="button" data-act="mWk" data-id="${u.i}">احفظ الأسبوع</button></div></div>`;
+}
+function drawSheet() {
+  const s = V.sh; if (!s) return; const D = dash(''), x = h`<button type="button" data-act="mClose" aria-label="قفل">✕</button>`;
+  if (s.no) {
+    const t = S.trolleys.get(s.no), us = t ? unitsOf(t, D.I) : [], r = S.reg.get(s.no) || {}, all = us.length > 0 && us.every(u => u.del), cods = uniq([...S.kit.keys(), ...S.jobProducts.keys()]);
+    put(sheet, h`<div class="top"><h1>ترولي ${L(s.no)}</h1>${x}</div><p class="note">${L(zoneOf(s.no))}</p>${us.map(u => unitHtml(u, D))}
+    ${!us.length ? h`<div class="unit"><h2>الترولي فاضي. حط عليه إيه؟</h2><label for="mp">الكود</label><input id="mp" class="ltr" list="mpl" autocomplete="off" autocapitalize="characters" placeholder="82183-F4040"><datalist id="mpl">${cods.slice(0, 400).map(c => h`<option value="${c}"></option>`)}</datalist><div class="row"><div><label for="mj">البروجكت</label><input id="mj" class="ltr" autocomplete="off" placeholder="100A" value="${[r.proj, r.code].filter(Boolean).join(' ')}"></div><div><label for="mk">الأسبوع</label><input id="mk" class="ltr" autocomplete="off" placeholder="WK49" value="${V.wk || ''}"></div></div><p class="note" style="margin-top:8px">لو الكود موجود في قايمة التجهيز، النسبة هتتحسب من المسح لوحدها.</p><button type="button" class="wide big pri" data-act="mPut">حطه على الترولي</button></div>` : h`<div class="unit"><div class="row">${t.codes.length > 0 && h`<button type="button" data-go="board" data-arg="${s.no}">ليستة الترولي</button>`}${!all && h`<button type="button" data-act="mAdd">ضيف كود</button><button type="button" data-act="mScan">ابدأ المسح</button>`}</div>${all ? h`<button type="button" class="wide big" style="margin-top:8px" data-act="mNew">الترولي رجع فاضي</button>` : us[0].i === 'w' && h`<button type="button" class="wide dan" style="margin-top:8px" data-act="mClear">فضّي الترولي</button>`}</div>`}`);
+  } else {
+    const d = dash(V.wk).ders.find(y => y.k === s.der); if (!d) { sheet.close(); return; }
+    put(sheet, h`<div class="top"><h1>${derName(d)}</h1>${x}</div><p>${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${L(d.wk)}</span>`} ${dueText(d)}</p>${two(d.pct, d.dl)}<dl class="kv"><dt>اتملى</dt><dd>${L(Math.floor(d.pct) + '%')}</dd><dt>اتسلّم</dt><dd>${L(Math.floor(d.dl) + '%')}</dd>${d.req > 0 && h`<dt>المطلوب</dt><dd>${L(n0(d.req))}</dd><dt>الباقي</dt><dd>${L(n0(d.left))}</dd>`}${d.miss !== null && h`<dt>صفوف ناقصة</dt><dd>${L(n0(d.miss))}</dd>`}</dl>
+    ${!d.done && h`<p><b>لازم يتسلّم إمتى؟</b></p>${dueBtns(d)}`}<div class="unit"><h2>التروليات</h2>${d.us.length ? h`<div class="chips">${d.us.map(u => u.t ? h`<button type="button" data-act="mOpen" data-id="${u.no}">${L(u.no + ' · ' + u.pct + '%')}${u.del ? ' ✓' : ''}</button>` : h`<span class="tag g">${L(u.no)} اتسلّم ${L(fmt(u.del).slice(0, 10))}</span>`)}</div>` : h`<p>لسه ما اتحطش على أي ترولي. اكتب رقم الترولي:</p><div class="row"><input id="mt" class="ltr" inputmode="numeric" autocomplete="off" aria-label="رقم الترولي"><button type="button" class="pri" data-act="mPlace">حطه على الترولي</button></div>`}</div>`);
+  }
+  if (!sheet.open) sheet.showModal();
+}
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); }); sheet.addEventListener('close', () => { V.sh = null; keepFocus(); });
+const redraw = () => { const y = scrollY, m = [...document.querySelectorAll('.map')].map(x => x.scrollLeft); render(); document.querySelectorAll('.map').forEach((x, i) => { x.scrollLeft = m[i]; }); scrollTo(0, y); drawSheet(); };
+const blank = no => ({ no, load: 1, status: 'open', codes: [], openedAt: Date.now() });
+const trOf = no => clone(S.trolleys.get(no) || blank(no)), unitC = (t, i) => i === 'w' ? t.w : t.codes[+i];
+// A delivered load leaves a permanent record when the trolley is emptied, so week and project shares stay right.
+async function newLoad(t) {
+  const I = planIdx(), rec = unitsOf(t, I).filter(u => u.del).map(u => ({ k: t.no + '#' + t.load + '#' + (u.p || u.i), no: t.no, load: t.load, p: u.p, pj: u.pj, wk: u.wk, pct: u.pct, del: u.del, by: u.c.by || '' }));
+  Object.assign(t, { load: t.load + 1, codes: [], status: 'open', openedAt: Date.now() }); delete t.w; await tx(['trolleys', 'deliv'], x => { x.objectStore('trolleys').put(t); rec.forEach(r => x.objectStore('deliv').put(r)); }); rec.forEach(r => S.deliv.set(r.k, r)); S.trolleys.set(t.no, t); tell();
+}
+async function putCode(no, code, proj, wk) {
+  const t = trOf(no), k = codeKey(code), kit = k && (S.kit.has(k) ? k : (S.prodLoose.get(loose(k)) || []).filter(p => S.kit.has(p))[0]), w = wkOf(wk);
+  if (t.status === 'closed') { toast(h`ترولي ${L(no)} مقفول. افتحه تاني من شاشة الترولي.`); return false; }
+  if (kit) { if (codeOf(t, kit)) { toast(h`الكود ده موجود على الترولي أصلاً.`); return false; } const c = { p: kit, plan: null, closed: false, at: Date.now() }; if (w) c.wk = w; if (proj && projKey(commonOf(kit)) === '-') c.proj = proj; t.codes.push(c); delete t.w; }
+  else { if (t.codes.length || t.w) { toast(h`الترولي ده عليه شغل. الكود ${L(k)} مش في قايمة التجهيز، فمش هينفع يتضاف عليه.`, 7000); return false; } t.w = { p: k, proj: latin(proj).toUpperCase().replace(/\s+/g, ' ').trim() }; if (w) t.w.wk = w; }
+  await saveTr(t); if (kit && rowsOf(kit).some(r => !r.out && r.req === null)) toast(h`فيه صفوف من غير كمية في الكود ده، فالنسبة مش هتكمل لوحدها.`, 7000); return true;
+}
+Object.assign(ACT, {
+  hBack() { history.back(); }, hFwd() { history.forward(); }, lang() { setLang(lang === 'ar' ? 'en' : 'ar'); render(); drawSheet(); }, dbGo(k) { V.db = k; V.dbF = ''; V.dbP = 0; go('db'); },
+  mWeek(w) { V.wk = w; V.allTodo = false; redraw(); }, mAll() { V.allTodo = true; redraw(); }, mPj(k) { V.pjo = V.pjo === k ? '' : k; redraw(); }, mClose() { sheet.close(); },
+  mOpen(no) { V.sh = { no }; drawSheet(); sheet.scrollTop = 0; }, dOpen(k) { V.sh = k[0] === '#' ? { no: k.slice(1) } : { der: k }; drawSheet(); sheet.scrollTop = 0; },
+  async mPct(x) { const [i, n] = x.split(':'), t = trOf(V.sh.no), c = unitC(t, i), u = unitsOf(S.trolleys.get(t.no), planIdx()).find(y => y.i === i); if (+n) c.man = +n; else delete c.man; await saveTr(t); redraw(); if (+n && u.scan > +n) toast(h`المسح مسجل ${L(u.scan + '%')}، وده أعلى من اللي اخترته، فهيفضل هو اللي ظاهر.`, 7000); },
+  async mDeliver(i) {
+    const no = V.sh.no, u = unitsOf(S.trolleys.get(no), planIdx()).find(y => y.i === i);
+    if (u.pct < 100 && !await ask(h`<h2>ترولي ${L(no)} مليان ${L(u.pct + '%')} بس. تسلّمه ناقص؟</h2><p>${u.st && u.st.miss > 0 && !u.man ? h`لسه ناقص ${L(n0(u.st.miss))} صف.` : 'هيتسجل اتسلّم بالنسبة دي.'}</p>`, 'سلّمه ناقص', 'رجوع', true)) return;
+    const t = trOf(no), c = unitC(t, i); c.del = Date.now(); c.by = me().u; if (i !== 'w') c.closed = true; if (t.codes.every(y => y.del)) { t.status = 'closed'; t.closedAt = Date.now(); } await saveTr(t); redraw(); toast(h`اتسجل إنه اتسلّم.`);
+  },
+  async mUndo(i) { const t = trOf(V.sh.no), c = unitC(t, i); delete c.del; if (i !== 'w') c.closed = false; t.status = 'open'; await saveTr(t); redraw(); },
+  async mWk(i) { const t = trOf(V.sh.no), v = wkOf($('#mw' + i).value); unitC(t, i).wk = v; await saveTr(t); redraw(); toast(h`اتحفظ.`); },
+  async mDue(x) { const j = x.lastIndexOf('~'), d = Object.assign({}, S.meta.due), n = x.slice(j + 1); if (n === '') delete d[x.slice(0, j)]; else d[x.slice(0, j)] = shiftEnd(+n); await setMeta('due', d); tell(); redraw(); },
+  async mPut() { const p = $('#mp').value, j = $('#mj').value; if (!p.trim() && !j.trim()) { toast(h`اكتب الكود أو البروجكت.`); return; } if (await putCode(V.sh.no, p, j, $('#mk').value)) redraw(); },
+  async mPlace() { const no = trKey($('#mt').value), d = dash(V.wk).ders.find(y => y.k === V.sh.der); if (!/\d/.test(no) || !d) { toast(h`رقم الترولي مش مظبوط.`); return; } if (!S.layout.has(no) && !S.trolleys.has(no)) { toast(h`ترولي ${L(no)} مش في التوزيع. اتأكد من الرقم.`); return; } if (await putCode(no, d.p, d.pj === '-' ? '' : d.pj, d.wk)) { V.sh = { no }; redraw(); } },
+  async mClear() { const no = V.sh.no; if (!await ask(h`<h2>تفضّي ترولي ${L(no)}؟</h2><p>الكود والنسبة هيتشالوا من عليه.</p>`, 'فضّيه', 'رجوع', true)) return; const t = trOf(no); delete t.w; await saveTr(t); redraw(); },
+  async mNew() { const t = trOf(V.sh.no), n = bucket(loadKey(t)).pend.size; if (!await ask(h`<h2>ترولي ${L(t.no)} رجع فاضي؟</h2><p>هيبدأ حمولة جديدة. اللي اتسلّم محفوظ في سجل التسليم.${n > 0 && h` فيه ${L(n)} مسحة ما اتحددتش ومش هتقدر تحددها بعد كده.`}</p>`, 'أيوه، ابدأ')) return; await newLoad(t); redraw(); },
+  async mAdd() { const no = V.sh.no; await openTrolley(no); go('add'); }, async mScan() { const no = V.sh.no; await openTrolley(no); go(cur().codes.some(c => !c.closed) ? 'scan' : 'add'); },
+  async shiftSave() { const v = $('#shf').value; if (!/\d/.test(v)) { toast(h`اكتب المواعيد زي ${L('07:00, 15:00, 23:00')}`); return; } await setMeta('shift', v); tell(); redraw(); toast(h`اتحفظ.`); },
+  todoX() { saveCsv('missing-codes', [['الكود', 'الترولي', 'البروجكت', 'الأسبوع', 'اتملى', 'اتسلّم', 'صفوف ناقصة', 'ليدات فاضلة', 'الميعاد', 'الحالة'], ...dash(V.wk).todo.map(d => [d.p, d.nos.join(' + '), d.pj === '-' ? '' : d.pj, d.wk, Math.floor(d.pct) + '%', Math.floor(d.dl) + '%', d.miss ?? '', d.req ? d.left : '', d.due ? fmt(d.due) : '', ['متأخر', 'الشيفت ده', 'له ميعاد', 'بيتملى', 'لسه ما بدأش'][d.rank]])]); }
+});
+setInterval(() => { if (!document.hidden && !sheet.open && !dlg.open && ['map', 'home'].includes(V.route) && !$('details[open]', main)) redraw(); }, 60000);
+
+/* ----- Supervisor board: add a trolley, then see its list, filled and not filled ----- */
+const boardGrid = VIEWS.board;
+VIEWS.board = () => {
+  if (!V.arg) { const s = boardGrid().s, i = s.indexOf('<div class="row"'); return new Safe(s.slice(0, i) + val(h`<div class="card"><h2>ضيف ترولي</h2><div class="row" style="align-items:end"><div><label for="bN">رقم الترولي</label><input id="bN" class="ltr" inputmode="numeric" autocomplete="off"></div><div><label for="bP">الكود</label><input id="bP" class="ltr" list="bpl" autocomplete="off" autocapitalize="characters"></div><button type="button" class="pri" data-act="bAdd">ضيفه وافتح الليستة</button></div><datalist id="bpl">${[...S.kit.keys()].slice(0, 400).map(c => h`<option value="${c}"></option>`)}</datalist></div>`) + s.slice(i)); }
+  const no = V.arg, t = S.trolleys.get(no), back = h`<button type="button" class="wide" data-go="board" style="margin-bottom:10px">رجوع للوحة</button>`; if (!t || (!t.codes.length && !t.w)) return h`${back}<h1>ترولي ${L(no)}</h1><div class="info">لسه مفيش أكواد على الترولي ده.</div><button type="button" class="big pri wide" data-act="mOpen" data-id="${no}">حط عليه كود</button>`;
+  const s = trolleyStat(t), b = bucket(loadKey(t)), rows = t.codes.flatMap(c => viewOf(c.p).filter(r => !r.out).map(r => { const g = b.rows.get(r.id) || 0, q = reqOf(r, c); return { r, c, k: q !== null && g >= q ? 'full' : g ? 'part' : 'none' }; })), n = k => rows.filter(x => x.k === k).length, f = V.bk || '', T = [['', 'الكل', rows.length], ['none', 'مش مملي', n('none')], ['part', 'لسه ناقص', n('part')], ['full', 'اتملى', n('full')]];
+  return h`${back}<div class="hero">${ring(s.pct || 0, 0)}<div><h1>ترولي ${L(no)}</h1><p>${L(zoneOf(no))}<br>صفوف كاملة ${frac(s.done, s.rows)}</p><button type="button" data-act="mOpen" data-id="${no}">النسبة والتسليم</button></div></div>
+  <div class="chips" id="bk">${T.map(([k, x, m]) => h`<button type="button" data-act="bk" data-id="${k}" aria-pressed="${String(f === k)}">${x} ${L(n0(m))}</button>`)}</div>
+  ${t.codes.map(c => { const l = rows.filter(x => x.c === c && (!f || x.k === f)); return h`<h2>${L(c.p)}: ${L(n0(l.length))}</h2>${l.length ? h`<div class="list" style="margin-bottom:12px">${l.map(x => rowHtml(x.r, t, c, 'none'))}</div>` : h`<p class="note">مفيش صفوف هنا.</p>`}`; })}
+  ${!t.codes.length && h`<div class="info">الترولي عليه شغل متسجل بإيدك من غير قايمة تجهيز، فمفيش ليستة سلك.</div>`}${s.pend > 0 && h`<div class="warn">فيه ${L(s.pend)} مسحة لسه ما اتحددتش. ممكن تكون من الناقص.</div>`}
+  <button type="button" class="wide big" data-act="bX" data-id="${no}">الصفوف الناقصة ${L('CSV')}</button><details class="card" style="margin-top:12px"><summary>كل الأعداد</summary>${finishBody(Object.assign({}, t, { codes: t.codes }), false)}</details>`;
+};
+Object.assign(ACT, {
+  bk(k) { V.bk = k; redraw(); }, bX(no) { exportMissing(S.trolleys.get(no)); },
+  async bAdd() { const no = trKey($('#bN').value), p = $('#bP').value; if (!/\d/.test(no)) { toast(h`رقم الترولي مش مظبوط.`); return; } if (!S.layout.has(no) && !S.trolleys.has(no) && !await ask(h`<h2>ترولي ${L(no)} مش في التوزيع</h2><p>اتأكد من الرقم. تكمّل من غير منطقة؟</p>`, 'ضيفه')) return; if (p.trim()) { if (!await putCode(no, p, '', '')) return; } else if (!S.trolleys.has(no)) await saveTr(blank(no)); go('board', no); }
+});
+
+/* ===== 9e. Value stream map: live numbers from this device, the rest typed in after measuring ===== */
+const med = l => { const a = l.filter(x => x > 0).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+const VS = [['cut', 'القص CST', [['chg', 'وقت التغيير'], ['up', 'تشغيل المكن'], ['w', 'انتظار قبلها']]], ['qc', 'فحص الجودة', [['ct', 'وقت الدورة'], ['rej', 'نسبة المرفوض'], ['ops', 'عدد العمال'], ['w', 'انتظار قبلها']]], ['kit', 'التجهيز على الترولي', [['ct', 'وقت الدورة'], ['ops', 'عدد العمال'], ['w', 'انتظار قبلها']]], ['store', 'مخزن الليدات', [['w', 'انتظار قبلها']]], ['out', 'التسليم للخط', [['ct', 'وقت الدورة'], ['w', 'انتظار قبلها']]]];
+VIEWS.vsm = () => {
+  const m = S.meta.vsm || {}, C = S.meta.cap, D = dash(''), J = [...S.jobs.values()].filter(j => j.tm && !isDel(j)), H1 = 36e5, dif = (a, b) => med(J.map(j => j.tm[a] !== null && j.tm[b] !== null ? j.tm[b] - j.tm[a] : 0)), wait = dif(0, 1), run = dif(1, 2), per = med(J.map(j => j.tm[1] && j.tm[2] && j.aq ? (j.tm[2] - j.tm[1]) / 1000 / j.aq : 0)), hrs = x => x === null ? '' : h`${L((x / H1).toFixed(1))} ساعة`, bun = uniq(J.flatMap(j => j.bq)).sort((a, b) => b - a).slice(0, 4);
+  const tot = C ? C.rows.reduce((a, r) => ({ q: a.q + r.q, need: a.need + r.need, has: a.has + r.has }), { q: 0, need: 0, has: 0 }) : null, sec = C && C.days && tot.q ? C.days * 86400 / tot.q : null, pos = [...S.layout.keys()].length, busy = uniq(D.live.map(u => u.no)).length, full = uniq(D.live.filter(u => !u.del && u.pct >= 100).map(u => u.no)).length, dn = D.live.filter(u => u.del).length + S.deliv.size, rowsN = Math.max(0, ...[...S.kit.values()].map(d => d.rows.length));
+  const auto = { cut: [['وقت الليد', per === null ? '' : h`${L(per.toFixed(1))} ثانية`], ['وقت الأمر', hrs(run)], ['الربطة', bun.length ? L(bun.join(', ')) : '']], qc: [], kit: [['أكبر ليستة', rowsN ? h`${L(n0(rowsN))} صف` : ''], ['اتملى دلوقتي', L(D.pct + '%')]], store: [['أماكن', L(n0(pos))], ['تروليات متخصصة', tot ? L(n0(tot.has)) : ''], ['المحتاج', tot ? L(tot.need.toFixed(1)) : ''], ['عليها شغل', L(busy)], ['كاملة', L(full)]], out: [['حمولات اتسلّمت', L(n0(dn))]] };
+  const W = { cut: hrs(wait), store: C && C.days ? h`${L(C.days * 24)} ساعة` : '' }, w = k => (m[k] || {}).w ? L(m[k].w) : W[k] || h`<b style="color:var(--red)">؟</b>`, proc = { cut: hrs(run) }, cell = v => v || 'محتاج قياس';
+  const short = C ? C.rows.filter(r => r.need - r.has > .01).sort((a, b) => (b.need - b.has) - (a.need - a.has)) : [], spare = C ? C.rows.map(r => ({ r, n: r.has - Math.max(1, Math.ceil(r.need - .01)) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n) : [], tb = (l, f, c) => h`<table><tr><th>الخط</th><th>محتاج</th><th>عنده</th><th>${c}</th></tr>${l.map(f)}</table>`;
+  return h`<h1>خريطة الـ VSM</h1><p class="note">الأرقام بتتحدّث لوحدها من البيانات. دوس على أي خطوة علشان تكتب اللي قستوه. الأصفر لسه محتاج قياس.</p>
+  ${!C && h`<div class="warn">علشان الطلب والتروليات يظهروا، استورد ملف اللاي أوت اللي فيه شيت ${L('Capacity Per Line')} من شاشة اللاي أوت.</div>`}${!J.some(j => j.tm[1]) && h`<div class="warn">علشان أوقات القص تظهر، استورد تقرير MLS تاني.</div>`}
+  <div class="card vs" tabindex="0"><div><div class="vt"><div class="bx">الموردين<small>سلك وترمنالات وسيل</small></div><div class="ar">طلب الخامات</div><div class="bx">تخطيط الإنتاج: MLS<small>بلان الـ CPS${C && C.days && h` كل ${L(C.days)} يوم`}</small></div><div class="ar">الطلب بالـ CPS</div><div class="bx">خطوط التجميع<small>${tot ? h`${L(n0(Math.round(tot.q)))} ليد في الـ CPS` : 'الطلب مش معروف'}${sec !== null && h`<br>تاكت: ربطة 50 كل ${L((sec * 50).toFixed(1))} ثانية${C.per && h`<br>ترولي كل ${L(Math.round(sec * C.per / 60))} دقيقة`}`}</small></div></div>
+  <div class="vi"><span>أوامر القص</span><b></b><span>قايمة التجهيز</span><span>توزيع التروليات</span><span>المطلوب في الشيفت</span></div>
+  <div class="vf">${VS.map(([k, n, f]) => h`<section><div><div class="tri">I</div><i>${lang === 'ar' ? '⬅' : '➡'}</i></div><button type="button" class="vb" data-act="vsEd" data-id="${k}"><b>${n}</b>${auto[k].map(([a, v]) => h`<span class="${v ? '' : 'q'}"><span>${a}</span><b>${cell(v)}</b></span>`)}${f.filter(x => x[0] !== 'w').map(([i, a]) => { const v = (m[k] || {})[i]; return h`<span class="${v ? '' : 'q'}"><span>${a}</span><b>${v ? L(v) : 'محتاج قياس'}</b></span>`; })}</button></section>`)}</div>
+  <div class="vl">${VS.map(([k]) => h`<div><i>${w(k)}</i><s>${(m[k] || {}).ct ? L(m[k].ct) : proc[k] || (k === 'store' ? 'تخزين بس' : h`<b style="color:var(--red)">؟</b>`)}</s></div>`)}</div></div></div>
+  <p class="note">فوق: الانتظار. تحت: الشغل. التاكت محسوب على ٢٤ ساعة من غير راحات، ووقت المخزن مفترض إنه CPS كامل. ترتيب الخطوات محتاج تأكيدكم.</p>
+  ${C && h`<div class="kpi"><div><b>${L(tot.has)}</b>تروليات متخصصة</div><div><b>${L(tot.need.toFixed(1))}</b>المحتاج</div><div class="r"><b>${L(short.reduce((a, r) => a + Math.ceil(r.need - .01) - r.has, 0))}</b>ناقصين على ${L(short.length)} خط</div><div class="t"><b>${L(spare.reduce((a, x) => a + x.n, 0))}</b>زيادة ممكن تتنقل</div></div><div class="pjc"><div class="card"><h2>خطوط ناقصها تروليات</h2>${tb(short, r => h`<tr><td>${L(r.p + ' ' + r.l)}</td><td>${L(r.need.toFixed(1))}</td><td>${L(r.has)}</td><td><b style="color:var(--red)">${L('+' + (Math.ceil(r.need - .01) - r.has))}</b></td></tr>`, 'زوّد')}</div><div class="card"><h2>خطوط عندها زيادة</h2>${tb(spare, ({ r, n }) => h`<tr><td>${L(r.p + ' ' + r.l)}</td><td>${L(r.need.toFixed(1))}</td><td>${L(r.has)}</td><td><b style="color:var(--teal)">${L(n)}</b></td></tr>`, 'زيادة')}</div></div>`}`;
+};
+Object.assign(ACT, {
+  vsEd(k) { const x = VS.find(v => v[0] === k), m = (S.meta.vsm || {})[k] || {}; V.sh = null; put(sheet, h`<div class="top"><h1>${x[1]}</h1><button type="button" data-act="mClose" aria-label="قفل">✕</button></div><p class="note">اكتب الرقم ومعاه الوحدة، زي ${L('45 s')} أو ${L('2 h')}. سيبه فاضي لو لسه ما اتقاسش.</p>${x[2].map(([i, n]) => h`<label for="vs-${i}">${n}</label><input id="vs-${i}" class="ltr" autocomplete="off" value="${m[i] || ''}">`)}<button type="button" class="wide big pri" style="margin-top:12px" data-act="vsSave" data-id="${k}">احفظ</button>`); sheet.showModal(); },
+  async vsSave(k) { const o = {}; VS.find(v => v[0] === k)[2].forEach(([i]) => { const v = latin($('#vs-' + i).value).trim(); if (v) o[i] = v; }); await setMeta('vsm', Object.assign({}, S.meta.vsm, { [k]: o })); tell(); sheet.close(); render(); }
+});
+
+/* ===== 9f. Users. Kept on this device; this keeps honest people in their own role, it is not server security ===== */
+// Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work.
+const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
+const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1 };
+const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
+const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
+let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
+const me = () => { const x = S.users.get(who); return x && !x.off && !x.must ? x : null; };
+const allowed = k => !NEED[k] || (me() && lvl(me().role) >= NEED[k]);
+const setWho = u => { who = u; try { u ? localStorage.setItem('user', u) : localStorage.removeItem('user'); } catch (_) {} };
+// SHA-256 in plain JS: the browser's own version is switched off on http:// addresses.
+const K256 = (() => { const k = [], q = (x, p) => { const r = Math.pow(x, 1 / p); return ((r - Math.floor(r)) * 4294967296) | 0; }; const h0 = []; for (let n = 2; k.length < 64; n++) { let pr = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { pr = false; break; } if (pr) { if (h0.length < 8) h0.push(q(n, 2)); k.push(q(n, 3)); } } return { k, h0 }; })();
+function sha(b) {
+  const n = b.length, m = new Uint8Array(((n + 72) >> 6) << 6), d = new DataView(m.buffer), H0 = K256.h0.slice(), w = new Int32Array(64), R = (x, y) => (x >>> y) | (x << (32 - y)); m.set(b); m[n] = 128; d.setUint32(m.length - 4, n * 8);
+  for (let o = 0; o < m.length; o += 64) {
+    for (let i = 0; i < 64; i++) w[i] = i < 16 ? d.getInt32(o + i * 4) : (w[i - 16] + (R(w[i - 15], 7) ^ R(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (R(w[i - 2], 17) ^ R(w[i - 2], 19) ^ (w[i - 2] >>> 10))) | 0;
+    let [a, bb, c, e0, e, f, g, hh] = H0; for (let i = 0; i < 64; i++) { const t1 = (hh + (R(e, 6) ^ R(e, 11) ^ R(e, 25)) + ((e & f) ^ (~e & g)) + K256.k[i] + w[i]) | 0, t2 = ((R(a, 2) ^ R(a, 13) ^ R(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0; hh = g; g = f; f = e; e = (e0 + t1) | 0; e0 = c; c = bb; bb = a; a = (t1 + t2) | 0; }
+    [a, bb, c, e0, e, f, g, hh].forEach((x, i) => { H0[i] = (H0[i] + x) | 0; });
+  }
+  const o = new Uint8Array(32), v = new DataView(o.buffer); H0.forEach((x, i) => v.setInt32(i * 4, x)); return o;
+}
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+function pwHash(pw, salt) { const s = new TextEncoder().encode(salt + '|' + latin(pw)); let x = sha(s); for (let i = 0; i < 4000; i++) { const y = new Uint8Array(32 + s.length); y.set(x); y.set(s, 32); x = sha(y); } return hex(x); }
+const newPw = pw => { const salt = hex(crypto.getRandomValues(new Uint8Array(12))); return { salt, hash: pwHash(pw, salt) }; };
+const userKey = v => latin(v).trim().toLowerCase().replace(/\s+/g, ' ');
+async function saveUser(x) { await tx(['users'], t => { t.objectStore('users').put(x); }); S.users.set(x.u, x); tell(); }
+const pwIn = (id, l, ac = 'current-password') => h`<label for="${id}">${l}</label><input id="${id}" class="ltr" type="password" autocomplete="${ac}">`;
+function loginScreen() {
+  $('#nav').hidden = true; main.className = 'in'; headerBar(); if (sheet.open) sheet.close(); const first = !S.users.size, must = !first && V.must && S.users.get(V.must), e = V.lErr && h`<div class="err" role="alert">${V.lErr}</div>`;
+  put(main, h`<form class="card" data-login style="max-width:440px;margin:24px auto"><h1>${first ? 'اعمل أول حساب' : must ? 'اعمل باسورد خاص بيك' : 'تسجيل الدخول'}</h1>${e}
+  ${first ? h`<p>ده حساب الديفلوبر، وهو اللي بيضيف باقي المستخدمين. اختار اليوزر نيم والباسورد.</p><label for="lu">اليوزر نيم</label><input id="lu" class="ltr" autocomplete="username" autocapitalize="none" spellcheck="false">${pwIn('lp', 'الباسورد', 'new-password')}${pwIn('lq', 'الباسورد تاني', 'new-password')}`
+    : must ? h`<p>أهلاً ${L(must.name || must.u)}. دي أول مرة تدخل، فاختار باسورد جديد ليك انت بس.</p>${pwIn('lp', 'الباسورد الجديد', 'new-password')}${pwIn('lq', 'الباسورد تاني', 'new-password')}`
+    : h`<label for="lu">اليوزر نيم</label><input id="lu" class="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" value="${V.lu || ''}">${pwIn('lp', 'الباسورد')}`}
+  <button class="big pri wide" style="margin-top:14px">${first ? 'اعمل الحساب' : must ? 'احفظ وادخل' : 'ادخل'}</button><p class="note" style="margin-top:12px">الحسابات محفوظة على الجهاز ده بس.</p></form>`);
+}
+const badPw = (a, b) => a.length < 3 ? 'الباسورد لازم يكون ٣ حروف أو أرقام على الأقل.' : a !== b ? 'الباسوردين مش زي بعض.' : '';
+main.addEventListener('submit', e => { if (e.target.dataset.login !== undefined) guard(doLogin); });
+async function doLogin() {
+  const pw = $('#lp').value, first = !S.users.size, must = V.must && S.users.get(V.must), fail = m => { V.lErr = m; loginScreen(); }; V.lErr = '';
+  if (first) { const u = userKey($('#lu').value), b = badPw(pw, $('#lq').value); V.lu = u; if (!u) return fail('اكتب اليوزر نيم.'); if (b) return fail(b); await saveUser(Object.assign({ u, name: '', role: 'dev', must: false, off: false, ts: Date.now() }, newPw(pw))); setWho(u); }
+  else if (must) { const b = badPw(pw, $('#lq').value); if (b) return fail(b); if (pwHash(pw, must.salt) === must.hash) return fail('اختار باسورد غير اللي الأدمن اداهولك.'); await saveUser(Object.assign({}, must, newPw(pw), { must: false })); setWho(must.u); V.must = ''; }
+  else { const u = userKey($('#lu').value), x = S.users.get(u); V.lu = u; if (!x || pwHash(pw, x.salt) !== x.hash) return fail('اليوزر نيم أو الباسورد غلط.'); if (x.off) return fail('الحساب ده موقوف. كلّم الأدمن.'); if (x.must) { V.must = u; return loginScreen(); } setWho(u); }
+  go('home'); readRoute(); render(); scrollTo(0, 0);
+}
+VIEWS.me = () => { const x = me(); return h`<h1>حسابي</h1><div class="card"><dl class="kv"><dt>اليوزر نيم</dt><dd>${L(x.u)}</dd>${x.name && h`<dt>الاسم</dt><dd>${L(x.name)}</dd>`}<dt>الوظيفة</dt><dd>${ROLES[x.role][0]}</dd></dl><button type="button" class="wide big" data-act="logout">تسجيل الخروج</button></div><form class="card" onsubmit="return false"><h2>غيّر الباسورد</h2>${pwIn('p0', 'الباسورد الحالي')}${pwIn('p1', 'الباسورد الجديد', 'new-password')}${pwIn('p2', 'الباسورد تاني', 'new-password')}<button type="button" class="wide pri big" style="margin-top:12px" data-act="pwSave">احفظ الباسورد</button></form>`; };
+const roleSel = (id, r) => h`<label for="${id}">الوظيفة</label><select id="${id}">${Object.keys(ROLES).map(k => h`<option value="${k}" ${k === r ? 'selected' : ''}>${ROLES[k][0]}</option>`)}</select>`;
+VIEWS.users = () => {
+  const e = V.uSel && S.users.get(V.uSel), l = [...S.users.values()].sort((a, b) => lvl(b.role) - lvl(a.role) || a.u.localeCompare(b.u));
+  return h`<h1>المستخدمين</h1><p class="note">الحسابات محفوظة على الجهاز ده بس. لازم تتعمل على كل جهاز. الدخول بينظّم الشغل، مش حماية قوية للبيانات.</p>
+  <div class="card"><h2>مستخدم جديد</h2><div class="row"><div><label for="nu">اليوزر نيم</label><input id="nu" class="ltr" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div><label for="nn">الاسم</label><input id="nn" autocomplete="off"></div></div>${roleSel('nr', 'lsop')}<label for="np">باسورد أول مرة</label><input id="np" class="ltr" autocomplete="off" value="123"><p class="note">أول ما يدخل، التطبيق هيطلب منه يعمل باسورد خاص بيه.</p><button type="button" class="wide pri big" data-act="uAdd">ضيف المستخدم</button></div>
+  ${e && h`<div class="card" id="uE" style="border-color:var(--teal)"><h2>${L(e.u)}</h2><label for="en">الاسم</label><input id="en" autocomplete="off" value="${e.name}">${roleSel('er', e.role)}<label for="eo">الحالة</label><select id="eo"><option value="">شغال</option><option value="1" ${e.off ? 'selected' : ''}>موقوف</option></select><div class="row" style="margin-top:12px"><button type="button" class="pri" data-act="uSave">احفظ</button><button type="button" data-act="uReset">صفّر الباسورد</button><button type="button" class="dan" data-act="uDel">امسح الحساب</button></div></div>`}
+  <details class="card"><summary>صلاحيات الوظايف</summary><p class="note">كل مستوى فيه اللي قبله.</p>${Object.keys(ROLES).filter(r => r !== 'dev').map(r => h`<label for="lv-${r}">${ROLES[r][0]}</label><select id="lv-${r}">${LV.map((x, i) => h`<option value="${i}" ${lvl(r) === i ? 'selected' : ''}>${x}</option>`)}</select>`)}<button type="button" class="wide pri" style="margin-top:12px" data-act="lvSave">احفظ الصلاحيات</button></details>
+  <h2>كل المستخدمين: ${L(l.length)}</h2><div class="list">${l.map(x => h`<button type="button" class="rg dv" data-act="uSel" data-id="${x.u}" aria-pressed="${String(V.uSel === x.u)}"><b>${L(x.u)}</b><span>${x.name && h`${L(x.name)} · `}${ROLES[x.role][0]}</span><span class="tag ${x.off ? 'r' : x.must ? 'a' : 'g'}">${x.off ? 'موقوف' : x.must ? 'لسه ما دخلش' : 'شغال'}</span></button>`)}</div>`;
+};
+// Someone must always be able to manage the others.
+const lastBoss = u => ![...S.users.values()].some(x => x.u !== u && !x.off && !x.must && lvl(x.role) === 3);
+Object.assign(ACT, {
+  logout() { setWho(''); V.must = ''; V.lu = ''; V.lErr = ''; render(); },
+  async pwSave() { const x = me(), a = $('#p1').value, b = badPw(a, $('#p2').value); if (pwHash($('#p0').value, x.salt) !== x.hash) { toast(h`الباسورد الحالي غلط.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(a))); render(); toast(h`الباسورد اتغيّر.`); },
+  async uAdd() { const u = userKey($('#nu').value), pw = $('#np').value, b = badPw(pw, pw); if (!u) { toast(h`اكتب اليوزر نيم.`); return; } if (S.users.has(u)) { toast(h`اليوزر نيم ده موجود.`); return; } if (b) { toast(b); return; } await saveUser(Object.assign({ u, name: $('#nn').value.trim(), role: $('#nr').value, must: true, off: false, ts: Date.now() }, newPw(pw))); V.uSel = ''; render(); toast(h`المستخدم ${L(u)} اتضاف.`); },
+  async lvSave() { const o = {}; Object.keys(ROLES).forEach(r => { if (r !== 'dev') o[r] = +$('#lv-' + r).value; }); if (lvl(me().role) === 3 && me().role !== 'dev' && o[me().role] < 3) { toast(h`مش هينفع تشيل صلاحيتك انت.`); return; } await setMeta('roles', o); tell(); render(); toast(h`اتحفظ.`); },
+  uSel(u) { V.uSel = V.uSel === u ? '' : u; render(); const x = $('#uE'); if (x) x.scrollIntoView({ block: 'center' }); },
+  async uSave() { const x = S.users.get(V.uSel), n = Object.assign({}, x, { name: $('#en').value.trim(), role: $('#er').value, off: !!$('#eo').value }); if ((n.off || lvl(n.role) < 3) && lvl(x.role) === 3 && lastBoss(x.u)) { toast(h`ده آخر حساب أدمن شغال. اعمل أدمن تاني الأول.`); return; } await saveUser(n); V.uSel = ''; render(); toast(h`اتحفظ.`); },
+  async uReset() { const x = S.users.get(V.uSel); if (x.u === who) { toast(h`غيّر الباسورد بتاعك من «حسابي».`); return; } const p = await ask(h`<h2>باسورد جديد للمستخدم ${L(x.u)}</h2><label for="rp">باسورد أول مرة</label><input id="rp" class="ltr" value="123" autocomplete="off"><p class="note">هيتطلب منه يغيّره أول ما يدخل.</p>`, 'صفّر الباسورد'); if (!p) return; const b = badPw(p, p); if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(p), { must: true })); render(); toast(h`اتحفظ.`); },
+  async uDel() { const u = V.uSel; if (u === who || lastBoss(u)) { toast(h`مش هينفع تمسح الحساب ده.`); return; } if (!await ask(h`<h2>تمسح حساب ${L(u)}؟</h2><p>الشغل اللي سجله هيفضل محفوظ.</p>`, 'امسح الحساب', 'رجوع', true)) return; await tx(['users'], t => { t.objectStore('users').delete(u); }); S.users.delete(u); V.uSel = ''; tell(); render(); }
+});
+
+/* ===== 9g. English text, keyed by the Arabic source ===== */
+const EN = {
+"التخزين على الجهاز مليان، فالبيانات الجديدة":"This device's storage is full, so the new data was",
+"ما اتسجلتش":"not saved",
+". صدّر السجل من شاشة الإعداد وامسح القديم.":". Export the log from Setup, then delete the old data.",
+"حصلت مشكلة في التخزين والبيانات الجديدة":"There was a storage problem and the new data was",
+"غير محدد":"Not set",
+"الملف فاضي.":"The file is empty.",
+"ملف الإكسيل مش راضي يتقري. افتحه في Excel واحفظه":"The Excel file could not be read. Open it in Excel and save it as",
+"وجرّب تاني.":"and try again.",
+"ملف":"File",
+"ده مش راضي يتقري. افتحه في Excel واحفظه":"could not be read. Open it in Excel and save it as",
+"الملف ده صفحة ويب مش جدول. افتحه في Excel واحفظه":"This file is a web page, not a table. Open it in Excel and save it as",
+"أو":"or",
+"الملف ما اتستوردش. الأعمدة دي مش موجودة في صف العناوين:":"The file was not imported. These columns are missing from the header row:",
+". البيانات القديمة زي ما هي.":". The old data is unchanged.",
+"،":",",
+"الكمية مش موجودة في رأس القايمة. البيانات القديمة زي ما هي.":"The quantity is missing from the list header. The old data is unchanged.",
+"صف العناوين موجود بس مفيش ولا صف بيانات. البيانات القديمة زي ما هي.":"The header row is there but there are no data rows. The old data is unchanged.",
+"الترولي":"Trolley",
+"ترولي":"Trolley",
+"المنطقة":"Zone",
+"الخط":"Line",
+"السعة":"Capacity",
+"مفيش ولا سطر مفهوم. كل سطر لازم يكون: رقم الترولي، المنطقة، السعة. التوزيع القديم زي ما هو.":"No line could be understood. Each line must be: trolley number, zone, capacity. The old layout is unchanged.",
+"الكود":"Code",
+"رقم أمر الشغل MLS":"MLS job number",
+"سيريال التيكت":"Ticket serial",
+"الترتيب":"Sequence",
+"الكمية Q":"Quantity Q",
+"السلك":"Wire",
+"السلك التاني":"Second wire",
+"الطول":"Length",
+"ترمنال A":"Terminal A",
+"ترمنال B":"Terminal B",
+"السيل":"Seal",
+"طرف A":"Side A",
+"طرف B":"Side B",
+"طرف a":"Side a",
+"طرف b":"Side b",
+"المقاس G":"Gauge G",
+"الوصف":"Description",
+"التاريخ":"Date",
+"الوقت":"Time",
+"قيم تانية":"Other values",
+"قاعدة محفوظة":"Saved rule",
+"موجود في البيانات":"Found in the data",
+"مكتوب جنبه اسمه":"Labelled on the ticket",
+"تخمين من الشكل":"Guessed from its shape",
+"من تقرير MLS":"From the MLS report",
+"مفيش ترولي مفتوح":"No trolley is open",
+"الترولي مقفول":"Trolley is closed",
+"مفيش كود مفتوح على الترولي":"No open code on the trolley",
+"الكود مش على الترولي ده":"Code is not on this trolley",
+"الكود مقفول على الترولي ده":"Code is closed on this trolley",
+"التيكت اتمسح قبل كده":"Ticket was already scanned",
+"شغل خارج نطاق CST":"Outside CST scope",
+"بيانات التيكت مش كفاية للمطابقة":"Not enough ticket details to match",
+"أكتر من صف بنفس المواصفات":"Several rows have the same details",
+"مفيش صف بنفس المواصفات":"No row has these details",
+"الكمية مش معروفة":"Quantity unknown",
+"تيكت تويست محتاج تحديد صفوفه":"Twist ticket needs its rows chosen",
+"أطراف التيكت مش راكبة على السلك أو الطول في القايمة":"Ticket ends do not fit the wire or length on the list",
+"الكود مش باين من التيكت":"Code not visible on the ticket",
+"رجعت من صف":"Taken back from a row",
+"استبعدها المستخدم":"Dismissed by the user",
+"مقبول":"Accepted",
+"مقبول - زيادة":"Accepted - over",
+"غير مطابق":"Unmatched",
+"مكرر":"Duplicate",
+"مرفوض":"Rejected",
+"خارج النطاق":"Out of scope",
+"مستبعد":"Dismissed",
+"امسح الترولي الأول، وبعدين امسح الليدات.":"Scan the trolley first, then scan the leads.",
+"مقفول. افتحه تاني من شاشة الترولي.":"is closed. Reopen it from the Trolley screen.",
+"مفيهوش كود مفتوح. ضيف كود الأول.":"has no open code. Add a code first.",
+"التيكت":"Ticket",
+"رقم":"number",
+"اتمسح قبل كده على ترولي":"was already scanned on trolley",
+"يوم":"days",
+"، وهو مستني في قايمة غير المطابق":", and it is waiting in the unmatched list",
+"مقفول على ترولي":"is closed on trolley",
+". افتحه تاني لو لسه بتحط فيه.":". Reopen it if you are still filling it.",
+"الليد ده بتاع كود":"This lead belongs to code",
+"، مش بتاع ترولي":", not to trolley",
+"الكود ده مفتوح على ترولي":"This code is open on trolley",
+"الكود مش موجود في البيانات المستوردة.":"The code is not in the imported data.",
+"الكود متخمّن من شكله: لو غلط صلّحه من شاشة الاختبار.":"The code was guessed from its shape: if it is wrong, fix it on the Test screen.",
+"مش من شغل CST. اتعدّت لوحدها وما اتحسبتش على الترولي.":"is not CST work. It was counted separately, not on the trolley.",
+"ربطة":"Bundle",
+"أمر الشغل ده":"This job is",
+". اتحطت في قايمة غير المطابق.":". It went to the unmatched list.",
+"الصف معروف بس الكمية مش مكتوبة. اكتبها من قايمة غير المطابق.":"The row is known but the quantity is missing. Type it in the unmatched list.",
+"تمام":"OK",
+"رجوع":"Back",
+"الصفحة مفتوحة من غير HTTPS والمتصفح قافل الكاميرا":"The page is open without HTTPS, so the browser blocks the camera",
+"المتصفح ده مفيهوش قارئ باركود":"This browser has no barcode reader",
+"المتصفح مش سامح بالكاميرا":"The browser does not allow the camera",
+"الكاميرا مش متاحة:":"Camera not available:",
+". استخدم قارئ الباركود أو زرار «كتابة».":". Use a barcode reader or the \"Type\" button.",
+"كتابة":"Type",
+"كاميرا":"Camera",
+"المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.":"That scan was not saved. Open the Scan screen first.",
+"وجّه الكاميرا على الباركود":"Point the camera at the barcode",
+"قفل الكاميرا":"Close camera",
+"مفيش إذن للكاميرا. اسمح بيها من إعدادات المتصفح":"No camera permission. Allow it in the browser settings",
+"مفيش كاميرا على الجهاز":"This device has no camera",
+"قارئ الباركود مش شغال على الجهاز ده":"The barcode reader does not work on this device",
+"الكاميرا مش راضية تفتح":"The camera will not open",
+"الكاميرا مش متاحة":"Camera not available",
+"(مقفول)":"(closed)",
+"اللاي أوت":"Layout",
+"المسح":"Scan",
+"الإنهاء":"Finish",
+"المزيد":"More",
+"زيادة":"over",
+"كامل":"Complete",
+"المطلوب مش معروف":"Required unknown",
+"ناقص":"missing",
+"طول":"length",
+"صف التويست نفسه":"The twist row itself",
+"صف تويست، السلكتين مش معروفين من MLS":"Twist row, its two wires are not known from MLS",
+"من غير":"none",
+"مش معروف":"unknown",
+"ترمنال":"Terminal",
+"سيل":"Seal",
+"من غير سيل":"no seal",
+"رقم الترولي":"Trolley number",
+"لسه مفيش قايمة تجهيز متحملة. استوردها من":"No kitting list is loaded yet. Import it from",
+"الإعداد":"Setup",
+"امسح الـ QR اللي على الترولي، أو دوس «كتابة» واكتب رقمه.":"Scan the QR on the trolley, or press \"Type\" and enter its number.",
+"الأكواد":"Codes",
+"اتسلّم":"Delivered",
+"مقفول":"Closed",
+"مفتوح":"Open",
+"الإجمالي":"Total",
+"عدد الأكواد أكتر من سعة الترولي.":"More codes than this trolley can hold.",
+"افتح الترولي تاني":"Reopen trolley",
+"ابدأ حمولة جديدة":"Start a new load",
+"«افتح تاني» بيكمّل على نفس العدّ. «حمولة جديدة» بتبدأ من صفر والسجل القديم بيفضل محفوظ.":"\"Reopen\" continues the same count. \"New load\" starts from zero and keeps the old log.",
+"ابدأ المسح":"Start scanning",
+"ضيف كود":"Add code",
+"إجمالي المطلوب على الترولي":"Total needed on this trolley",
+"الأكواد على الترولي":"Codes on this trolley",
+"كامل ✓":"Complete ✓",
+"ممسوح / مطلوب":"Scanned / required",
+"النسبة":"Percent",
+"صفوف ناقصة":"Missing rows",
+"من":"of",
+"تويستات":"Twists",
+"صفوف الكود ده مش موجودة في البيانات. استورد القايمة تاني أو الزق صفوفه.":"The rows of this code are not in the data. Import the list again or paste its rows.",
+"افتح الكود":"Open code",
+"اقفل الكود":"Close code",
+"شيل الكود":"Remove code",
+"الترولي فاضي. ضيف كود علشان تبدأ المسح.":"The trolley is empty. Add a code to start scanning.",
+"اقفل الترولي":"Close trolley",
+"احفظ وافتح":"Save and open",
+"افتحه":"Open it",
+"الرمز ده مش معروف":"This code is not known",
+"ده بتاع ترولي رقم كام؟ هيتحفظ وما يسألش تاني.":"Which trolley number is this? It will be saved and not asked again.",
+"رقم الترولي مش مظبوط.":"That trolley number is not valid.",
+"مش في التوزيع":"is not in the layout",
+"اتأكد من الرقم. تكمّل من غير منطقة؟":"Check the number. Continue without a zone?",
+"إضافة كود":"Add code",
+"افتح ترولي الأول.":"Open a trolley first.",
+"شاشة الترولي":"Trolley screen",
+"الاسم المشترك":"Common name",
+"كمية الخطة":"Plan quantity",
+"صفوف التجهيز":"Kitting rows",
+"مش موجودة":"Not available",
+"(مش هتتحسب)":"(not counted)",
+"الكود ده مفتوح كمان على ترولي":"This code is also open on trolley",
+". كل ترولي بيتحسب لوحده.":". Each trolley is counted separately.",
+"الكود ده مش موجود في آخر ملف متستورد. دي صفوف الملف اللي قبله.":"This code is not in the last imported file. These rows come from the file before it.",
+"الكود ده موجود على الترولي أصلاً.":"This code is already on the trolley.",
+"ضيف الكود على ترولي":"Add code to trolley",
+"فيه":"There are",
+"صف من غير كمية. اكتب كمية الخطة:":"rows without a quantity. Type the plan quantity:",
+"الاسم المشترك ده ليه أكتر من كود. اختار:":"This common name has several codes. Choose one:",
+"أقرب أكواد. اختار:":"Closest codes. Choose one:",
+"صف":"rows",
+"مش موجود في قايمة التجهيز المتحملة":"is not in the loaded kitting list",
+"الزق صفوفه من Excel":"Paste its rows from Excel",
+"انسخ الصفوف":"Copy the rows",
+"مع صف العناوين":"with the header row",
+". الأعمدة المطلوبة:":". Required columns:",
+"، ومعاها":", plus",
+"لو موجودة.":"if available.",
+"الصفوف":"Rows",
+"اقرا الصفوف":"Read the rows",
+"، بس موجود في تقرير MLS":", but it is in the MLS report",
+"إضافة كود لترولي":"Add code to trolley",
+"رجوع للترولي":"Back to trolley",
+"رقم الكود":"Code number",
+"امسح تيكت":"Scan a ticket",
+"افتح ترولي":"Open a trolley",
+"الترولي مفيهوش أكواد.":"The trolley has no codes.",
+"فلترة الصفوف":"Filter rows",
+"فلتر الصفوف":"Filter rows",
+"اعرض كل الصفوف":"Show all rows",
+"الناقص بس":"Missing only",
+"جاهز":"Ready",
+"مفيش ترولي":"No trolley",
+"امسح الترولي الأول":"Scan the trolley first",
+"صف كامل":"rows complete",
+"صف ناقص":"rows missing",
+"خارج النطاق (اتعدّت وما اتحسبتش):":"Out of scope (counted separately):",
+"✓ كامل":"✓ complete",
+"مفيش صفوف ناقصة في الكود ده.":"No rows are missing in this code.",
+"مفيش صفوف بالفلتر ده.":"No rows match this filter.",
+"اتفتح. امسح الليدات.":"is open. Scan the leads.",
+"امسحها تاني بعد حل المشكلة.":"Scan it again after fixing the problem.",
+"محتاجة تحديد":"Needs a choice",
+"مكررة":"Duplicate",
+"مرفوضة":"Rejected",
+"· حالة الشغل في MLS:":"· MLS job status:",
+"· انتبه: المكتوب على التيكت":"· Note: the ticket says",
+"· مقاس ربطة مش معتاد":"· unusual bundle size",
+"· طول":"· length",
+"تويست على":"Twist on",
+"صفوف ·":"rows ·",
+"· مقبولة بس أكتر من المطلوب":"· accepted, but more than required",
+"· الصف كمل ✓":"· row complete ✓",
+"· فيه صف تاني بنفس المواصفات لسه ناقص: دوس على الصف لو عايز تنقلها":"· another row with the same details is still missing: tap the row to move this one",
+"· مفيش سيريال وترتيب في التيكت، فالتكرار ما اتراجعش":"· the ticket has no serial and sequence, so duplicates were not checked",
+"ما اتحسبتش على الترولي":"Not counted on the trolley",
+"سيل A":"Seal A",
+"سيل B":"Seal B",
+"الأطراف":"Sides",
+"التيكتات المحسوبة على الصف":"Tickets counted on this row",
+"تويست":"Twist",
+"رجّعها لغير المطابق":"Send back to unmatched",
+"لسه مفيش.":"None yet.",
+"قفل":"Close",
+"رجعت لقايمة غير المطابق.":"Sent back to the unmatched list.",
+"غير المطابق":"Unmatched",
+"دي مسحات محتاجة تختار صفها مرة واحدة، والتطبيق هيفتكر النوع ده بعد كده.":"These scans need their row chosen once. The app then remembers that type.",
+"اللي التطبيق اتعلمه (":"What the app has learned (",
+"كل التروليات:":"All trolleys:",
+"حدد":"Choose",
+"الكود مش معروف":"Code unknown",
+"ظاهر أول 200 بس.":"Only the first 200 are shown.",
+"مفيش مسحات مستنية.":"No scans are waiting.",
+"الصف:":"Row:",
+"اتستخدم":"Used",
+"مرة":"times",
+"انسى القاعدة":"Forget rule",
+"صف مش موجود في آخر قايمة":"A row that is not in the last list",
+"حدد صف التيكت":"Choose the ticket's row",
+"استبعد المسحة":"Dismiss scan",
+"رجوع للقايمة":"Back to list",
+"دور في الصفوف":"Search rows",
+"الأقرب للتيكت فوق. دوسة واحدة بتحدد الصف.":"The closest to the ticket is on top. One tap assigns the row.",
+"الكمية (مش مكتوبة في التيكت)":"Quantity (not on the ticket)",
+"ده تيكت تويست. لو بيغطي أكتر من صف (السلكين وصف التويست)، اختارهم مع بعض.":"This is a twist ticket. If it covers several rows (both wires and the twist row), choose them together.",
+"صف واحد بس":"One row only",
+"التيكت ده على أكتر من صف":"This ticket covers several rows",
+"احسبها على الصفوف المختارة:":"Count it on the chosen rows:",
+"صف كمان. ضيّق البحث.":"more rows. Narrow the search.",
+"مفيش صفوف بالبحث ده.":"No rows match this search.",
+"الأعداد":"Counts",
+"صفوف كاملة":"Complete rows",
+"صفوف فيها زيادة":"Rows over",
+"مفيش صفوف":"No rows",
+"مفيش أكواد":"No codes",
+"· عدد الصفوف اللي لسه ما كملتش":"· rows that are not complete yet",
+"مسحة لسه ما اتحددتش. ممكن تكون من الناقص.":"scans are not assigned yet. They may be part of what is missing.",
+"حددها":"Assign them",
+"صف خارج نطاق CST ما دخلوش في الحساب.":"rows are outside CST scope and not counted.",
+"فيه مسحات على":"There are scans on",
+"صف مش موجودين في آخر قايمة مستوردة، فما بتتحسبش.":"rows that are not in the last imported list, so they are not counted.",
+"تصدير":"Export",
+"سجل المسح":"Scan log",
+"الصفوف الناقصة":"Missing rows",
+"ناقص من":"Missing from",
+"مفيش ترولي مفتوح.":"No trolley is open.",
+"الترولي مقفول.":"The trolley is closed.",
+"الملف اتحفظ.":"The file was saved.",
+"الملف ما اتحفظش. اللينك ده مش سامح بالتنزيل أو انت رفضته.":"The file was not saved. This link does not allow downloads, or you declined.",
+"الكمية":"Quantity",
+"النتيجة":"Result",
+"الصف المطابق":"Matched row",
+"المسحة الخام":"Raw scan",
+"السبب":"Reason",
+"مصدر الكمية":"Quantity source",
+"طريقة المطابقة":"Match method",
+"رقم الحمولة":"Load number",
+"يدوي":"Manual",
+"مواصفات":"Details",
+"اختيار يدوي":"Chosen by hand",
+"المطلوب":"Required",
+"الممسوح":"Scanned",
+"الناقص":"Missing",
+"السلكتين مش معروفين من تقرير MLS":"The two wires are not known from the MLS report",
+"مطلوب":"Required",
+"ممسوح":"Scanned",
+"ظاهر أول 300 من":"First 300 shown of",
+". ضيّق الفلتر، أو صدّر الليستة كلها.":". Narrow the filter, or export the whole list.",
+"مفيش حاجة بالفلتر ده.":"Nothing matches this filter.",
+"إجمالي المطلوب":"Total needed",
+"لسه مفيش قايمة تجهيز متحملة.":"No kitting list is loaded yet.",
+"كل الأكواد:":"All codes:",
+"إجمالي الكمية":"Total quantity",
+"عدد السركتات":"Circuits",
+"منهم تويست":"Of which twists",
+"التويستاية (السلكتين مع بعض) محسوبة قطعة واحدة.":"A twist (both wires together) counts as one piece.",
+"إجمالي كل كود (":"Total per code (",
+"سركتات":"circuits",
+"صدّر الليستة":"Export list",
+"فلترة الليستة":"Filter list",
+"فلتر الليستة":"Filter list",
+"كل الأكواد":"All codes",
+"سطر من غير كمية، ومش داخلين في الإجمالي.":"lines have no quantity and are not in the total.",
+"سطر خارج نطاق CST مش داخلين في الإجمالي.":"lines are outside CST scope and not in the total.",
+"السيل مش معروف في":"Seal unknown on",
+"سطر علشان مالهمش أمر شغل في تقرير MLS المتحمل.":"lines, because they have no job in the loaded MLS report.",
+"اعرض الكل":"Show all",
+"التويست بس":"Twists only",
+"طرف C":"Side C",
+"طرف D":"Side D",
+"طول التاني":"Second length",
+"ترمنال C":"Terminal C",
+"سيل C":"Seal C",
+"ترمنال D":"Terminal D",
+"سيل D":"Seal D",
+"عدد التويستات":"Twist count",
+"رجوع للوحة":"Back to board",
+"لسه ما اتفتحش.":"has not been opened yet.",
+"لوحة المشرف":"Supervisor board",
+"اللوحة دي بتعرض المسح اللي اتعمل على الجهاز والمتصفح ده بس.":"This board shows only the scans made on this device and browser.",
+"كل المناطق":"All zones",
+"تروليات:":"Trolleys:",
+"· عليها شغل:":"· with work:",
+"· كاملة:":"· complete:",
+"المناطق ظاهرة من التوزيع الافتراضي، مش توزيع المصنع. استورد التوزيع من الإعداد.":"The zones come from the default layout, not the factory's. Import the real layout.",
+"اعرض كل التروليات":"Show all trolleys",
+"اللي عليها شغل بس":"Only those with work",
+"· مقفول":"· closed",
+"· فاضي":"· empty",
+"امسح أي تيكت هنا. الشاشة دي بتعرض اللي القارئ بعته بالظبط، و":"Scan any ticket here. This screen shows exactly what the reader sent, and",
+"مش بتسجل حاجة":"saves nothing",
+"على أي ترولي.":"on any trolley.",
+"مسافة":"space",
+"مفيش":"none",
+"المسحة زي ما جت":"The scan as received",
+"حرف":"characters",
+"الفاصل":"Separator",
+"عدد الأجزاء":"Number of parts",
+"كل جزء واتفهم إيه":"Each part and what it was read as",
+"الجزء":"Part",
+"اتفهم إنه":"Read as",
+"خانات التيكت":"Ticket fields",
+"الخانة":"Field",
+"القيمة":"Value",
+"المصدر":"Source",
+"كمية المسحة":"Scan quantity",
+"أمر الشغل":"Job",
+"كشف التكرار":"Duplicate check",
+"لو اتمسح دلوقتي على":"If scanned now on",
+"تجربة بس، مش متسجلة.":"Test only, not saved.",
+"علّم القارئ":"Teach the reader",
+"لو خانة غلط، حدد كل جزء بيمثّل إيه واحفظ. القاعدة بتتطبق على كل مسحة":"If a field is wrong, choose what each part means and save. The rule applies to every scan",
+". «من» و«إلى» لو الخانة جزء من النص بس.":". Use \"from\" and \"to\" when the field is only part of the text.",
+"احفظ القاعدة":"Save rule",
+"فاصل":"separator",
+"متجاهل":"ignored",
+"ما اتلقتش":"not found",
+"على التيكت":"on the ticket",
+"مش معروفة":"unknown",
+"مش موجود في تقرير MLS":"Not in the MLS report",
+"تقرير MLS مش متحمل":"MLS report not loaded",
+"مش ممكن: محتاج سيريال وترتيب":"Not possible: needs serial and sequence",
+"شاشة المسح":"the Scan screen",
+"بنفس الفاصل وعدد الأجزاء (":"with the same separator and number of parts (",
+"من غير فاصل وطولها":"without a separator and with length",
+"من حرف":"from character",
+"إلى":"to",
+"إلى حرف":"to character",
+"خانة تانية من نفس الجزء":"Another field from the same part",
+"(فاضي)":"(empty)",
+"تلقائي":"Automatic",
+"تجاهل":"Ignore",
+"امسح القاعدة":"Delete rule",
+"شاشة الاختبار":"Test screen",
+"لسه مفيش بيانات مستوردة، فالقراية دي تخمين من شكل النص. بعد الاستيراد هتبقى أدق.":"No data is imported yet, so this reading is a guess from the text's shape. It gets better after importing.",
+"افتح الإعداد":"Open Setup",
+"آخر مسحات اختبار":"Recent test scans",
+"آخر مسحة على ترولي خدت":"The last trolley scan took",
+"الملف:":"File:",
+"١. قايمة التجهيز":"1. Kitting list",
+"قايمة MLS:":"MLS list:",
+". لو القايمة مطبوعة لكود واحد، بتتضاف على اللي موجود، وتقدر تختار كذا ملف مرة واحدة.":". A printed list for one code is added to what is already there, and you can choose several files at once.",
+"اختار الملف":"Choose file",
+"٢. تقرير MLS":"2. MLS report",
+"٣. توزيع التروليات":"3. Trolley layout",
+"المناطق:":"Zones:",
+"ملف اللاي أوت":"Layout file",
+"أو الزق هنا: رقم الترولي، المنطقة، السعة. النطاق":"Or paste here: trolley number, zone, capacity. Ranges like",
+"مسموح.":"are allowed.",
+"احفظ التوزيع":"Save layout",
+"رجّع الافتراضي":"Restore default",
+"٤. نطاق الشغل":"4. Work scope",
+"مقاسات الربط المعتادة في CST":"Usual CST bundle sizes",
+"مقاسات خارج النطاق":"Out of scope sizes",
+"كلمات بتحدد شغل خارج النطاق (Komax / سكرين / كابا)":"Words that mark out of scope work (Komax / screen / kapa)",
+"أي صف أو أمر شغل فيه كلمة من دول بيتعدّ لوحده ومش بيدخل في الناقص.":"Any row or job with one of these words is counted separately and never as missing.",
+"احفظ النطاق":"Save scope",
+"٥. التخزين":"5. Storage",
+"بيتحسب…":"Calculating…",
+"صدّر سجل كل التروليات":"Export log for all trolleys",
+"امسح بيانات المسح":"Delete scan data",
+"منتجات":"Products",
+"صفوف":"Rows",
+"راجع أول وآخر صف على القايمة الورق:":"Check the first and last row against the paper list:",
+"تاريخ الخطة":"Plan date",
+"كل الأكواد المتحملة":"All loaded codes",
+"صفوف اتسابت (ناقصها الكود أو السلك)":"Rows skipped (no code or wire)",
+"صفوف من غير كمية":"Rows without a quantity",
+"أكواد ملزوقة يدوي":"Codes pasted by hand",
+"كود شغالين على تروليات ومش في الملف الجديد. سبنا صفوفهم القديمة.":"codes are in use on trolleys but not in the new file. Their old rows were kept.",
+"أعمدة مش موجودة في الملف:":"Columns missing from the file:",
+"أول صف":"First row",
+"آخر صف":"Last row",
+"لسه ما اتستوردتش.":"Not imported yet.",
+"أوامر شغل":"Jobs",
+"أعمدة":"Columns",
+"حسب الحالة":"By status",
+"الحالة":"Status",
+"أوامر":"Jobs",
+"حسب مقاس الربطة":"By bundle size",
+"النطاق":"Scope",
+"أكواد داخلة في الأوامر":"Codes covered by the jobs",
+"صفوف من غير سيريال اتسابت":"Rows skipped (no serial)",
+"مقاس تاني، بيتحسب":"Other size, counted",
+"أوامر خارج النطاق:":"Jobs out of scope:",
+". بتتعدّ لوحدها وما بتتحسبش على الترولي.":". Counted separately, never on the trolley.",
+"لسه ما اتستوردش. من غيره الكمية بتتاخد من":"Not imported yet. Without it, the quantity comes from",
+"اللي على التيكت.":"on the ticket.",
+"ده توزيع افتراضي للتجربة، مش توزيع المصنع. حط التوزيع الحقيقي.":"This is a default layout for testing, not the factory's. Add the real one.",
+"ترولي ·":"trolleys ·",
+"سطر مش مفهوم واتساب:":"lines not understood and skipped:",
+"انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.":"You opened the app from a Claude link. That is for testing: the browser may delete the data, so export the log often.",
+"قايمة التجهيز":"Kitting list",
+"أوامر MLS":"MLS jobs",
+"المسحات":"Scans",
+"التروليات":"Trolleys",
+"داتابيز التروليات":"Trolley database",
+"داتابيز البلان":"Plan database",
+"اللي اتعلمه":"Learned rules",
+"البيانات":"Data",
+"العدد":"Count",
+"الحجم تقريباً":"Approx. size",
+"إجمالي بياناتك تقريباً":"Your data, approx.",
+"المستخدم على القرص":"Used on disk",
+"المسموح من المتصفح":"Allowed by the browser",
+"المتصفح مش بيقول الحد الأقصى":"The browser does not report its limit",
+". لو التخزين اتملى التطبيق هيقولك ساعتها.":". The app will tell you if storage fills up.",
+"البيانات كبرت أوي. صدّر السجل وامسح القديم.":"There is a lot of data. Export the log and delete old scans.",
+"علشان الصفحة من غير HTTPS":"because the page is not on HTTPS",
+"التخزين قرب يتملى. صدّر السجل وامسح بيانات المسح القديمة دلوقتي.":"Storage is almost full. Export the log and delete old scan data now.",
+"المساحة كافية.":"There is enough space.",
+"المتصفح ممكن يمسح البيانات لوحده لو المساحة ضاقت أو التطبيق ما اتفتحش كام يوم (خصوصاً Safari). صدّر السجل كل وردية.":"The browser may delete the data by itself if space runs low or the app is not opened for some days (Safari especially). Export the log every shift.",
+"سجّله":"Register it",
+"امسح أول ترولي":"Scan the first trolley",
+"اتسجل من غير بروجكت. دوس عليه في الليستة وكمّله.":"was saved without a project. Tap it in the list to complete it.",
+"اتغيّر، كان":"Changed, was",
+"متسجل قبل كده":"Already registered",
+"اتسجل ✓":"Registered ✓",
+"البروجكت":"Project",
+"لسه مفيش تروليات متسجلة.":"No trolleys registered yet.",
+"اكتب البروجكت مرة واحدة، وبعدها امسح تروليات البروجكت ده ورا بعض. كل ترولي بيتسجل لوحده.":"Type the project once, then scan its trolleys one after another. Each one is saved by itself.",
+"كود البروجكت":"Project code",
+"التروليات المتسجلة:":"Registered trolleys:",
+"دور في التروليات":"Search trolleys",
+"امسح الترولي":"Scan the trolley",
+"احفظ":"Save",
+"شيل الترولي":"Remove trolley",
+"صدّر التروليات":"Export trolleys",
+"مفيش سيركتس بالفلتر ده.":"No circuits match this filter.",
+"ظاهر":"Showing",
+". حرّك الجدول بالعرض علشان تشوف باقي الأعمدة.":". Scroll the table sideways to see the other columns.",
+"السابق":"Previous",
+"التالي":"Next",
+"داتابيز البروجكتات":"Project database",
+"لسه مفيش بيانات مستوردة. استورد قوايم التجهيز وتقرير MLS الأول.":"No data imported yet. Import the kitting lists and the MLS report first.",
+"سيركتس":"circuits",
+"كومبينيشن":"combinations",
+"ديريفيتيفز":"derivatives",
+"سيركتس في كل الديريفيتيفز":"Circuits in every derivative",
+"تروليات متسجلة للبروجكت":"Trolleys registered to the project",
+"الكومبينيشن":"Combination",
+"سلك + طول + ترمنالات + سيل. السيركتس اللي ليها نفس المواصفات بتتعدّ كومبينيشن واحدة.":"wire + length + terminals + seals. Circuits with the same details count as one combination.",
+"الديريفيتيفز":"Derivatives",
+"دوس على كود علشان تشوف السيركتس بتاعته بس.":"Tap a code to see only its circuits.",
+"دور في السيركتس":"Search circuits",
+"صدّر الجدول":"Export table",
+"من غير اسم":"No name",
+"الكل (":"All (",
+"ديريفيتيف معروفين من تقرير MLS بس، فالسيركتس بتاعتهم ناقصة. استورد قايمة التجهيز بتاعتهم علشان يكملوا. علامة ؟ معناها مش معروف.":"derivatives are known only from the MLS report, so their circuits are incomplete. Import their kitting lists to complete them. A ? means unknown.",
+"سيركت ·":"circuits ·",
+"من MLS بس":"MLS only",
+"كل السيركتس":"All circuits",
+"عدد الديريفيتيفز":"Derivative count",
+"من غير CPS":"No CPS",
+"اتقطع":"Cut",
+"الباقي":"Left",
+"تاريخ البلان":"Plan date",
+"دور في الأوامر":"Search jobs",
+"صدّر الأوامر":"Export jobs",
+"كل بلان بتستورده بيتسجل هنا بتاريخه، والقديم مش بيتمسح.":"Every plan you import is saved here by date. Older plans are not deleted.",
+"تقرير MLS اللي عندك متحمل من قبل الشاشة دي. استورده تاني علشان الـ CPS يظهر.":"Your MLS report was loaded before this screen existed. Import it again to show the CPS.",
+"لسه مفيش بلان متسجل. استورد قايمة التجهيز وتقرير MLS.":"No plan saved yet. Import the kitting list and the MLS report.",
+"كل البروجكتات":"All projects",
+"صدّر ملخص البلان":"Export plan summary",
+"بلان":"Plan",
+"امسح البلان ده":"Delete this plan",
+"تقرير MLS: قد إيه من كل":"MLS report: how much of each",
+"· اتقطع":"· cut",
+"· باقي":"· left",
+"أمر":"jobs",
+"ممسوح مش محسوب":"deleted, not counted",
+"من غير كمية":"without quantity",
+"قوايم التجهيز (":"Kitting lists (",
+"سطور":"lines",
+"إجمالي القطع":"Total pieces",
+"الملف مفيهوش تاريخ بلان، فالتاريخ ده يوم الاستيراد.":"The file has no plan date, so this is the import date.",
+"مختلفة":"varies",
+"أوامر ممسوحة":"Deleted jobs",
+"الربطة":"Bundle",
+"الكمية الفعلية":"Actual quantity",
+"المكنة":"Machine",
+"وقت التسجيل":"Registered at",
+"نوع التيكت":"Ticket type",
+"اتستخدم كام مرة":"Times used",
+"سجل التسليم":"Delivery log",
+"الأسبوع":"Week",
+"وقت التسليم":"Delivered at",
+"توزيع التروليات":"Trolley layout",
+"قواعد القراية":"Reading rules",
+"القاعدة":"Rule",
+"التفاصيل":"Details",
+"الجدول ده فاضي على الجهاز ده.":"This table is empty on this device.",
+"كل الجداول المتسجلة":"All saved tables",
+"للعرض بس، مفيش حاجة بتتغير من هنا. دي البيانات المتسجلة على الجهاز والمتصفح ده.":"View only, nothing changes from here. This is the data saved on this device and browser.",
+"دور في الجدول":"Search table",
+"خريطة الـ VSM":"VSM map",
+"قواعد البيانات":"Databases",
+"الإعداد والاستيراد":"Setup and import",
+"لسه ناقص":"is still missing",
+"لو قفلته، أي ليد بتاعه هيترفض لحد ما تفتحه تاني.":"If you close it, any lead of this code is rejected until you reopen it.",
+"تشيل الكود":"Remove code",
+"من الترولي؟":"from the trolley?",
+"لسه ما اتمسحش عليه حاجة.":"Nothing has been scanned on it yet.",
+"شيله":"Remove it",
+"تقفل ترولي":"Close trolley",
+"؟":"?",
+"صف.":"rows.",
+"كل الصفوف كاملة.":"All rows are complete.",
+"الترولي مفيهوش صفوف.":"The trolley has no rows.",
+"وفيه":"Also",
+"مسحة ما اتحددتش.":"scans are not assigned.",
+"حمولة جديدة على ترولي":"New load on trolley",
+"الأكواد هتتشال من على الترولي والعدّ هيبدأ من صفر. السجل القديم محفوظ.":"The codes are taken off the trolley and the count starts from zero. The old log is kept.",
+"مسحة ما اتحددتش ومش هتقدر تحددها بعد كده.":"scans are not assigned, and you cannot assign them later.",
+"ابدأ":"Start",
+"اكتب كمية الخطة الأول.":"Type the plan quantity first.",
+"اتضاف على ترولي":"was added to trolley",
+"مفيش صفوف ملزوقة.":"No rows were pasted.",
+"مش لاقي الأعمدة:":"Columns not found:",
+". انسخ الصفوف مع صف العناوين.":". Copy the rows with the header row.",
+"الصفوف دي بتاعة كود":"These rows belong to code",
+"مش":"not",
+"مفيش ولا صف فيه بيانات.":"No row has data.",
+"اتقرا":"Read",
+"صف. راجع وأكّد الإضافة.":"rows. Check them and confirm.",
+"تمسح بلان":"Delete plan",
+"من السجل؟":"from the log?",
+"هيتمسح:":"This deletes:",
+"سطر من سجل البلان. القايمة وأوامر الشغل المتحملين دلوقتي والمسح مش هيتأثروا.":"lines of the plan log. The loaded list, jobs and scans are not affected.",
+"امسح البلان":"Delete plan",
+"اتحفظ.":"Saved.",
+"تشيل ترولي":"Remove trolley",
+"من الداتابيز؟":"from the database?",
+"المسح والأكواد اللي عليه مش هيتأثروا.":"Its scans and codes are not affected.",
+"تستبعد المسحة دي؟":"Dismiss this scan?",
+"هتفضل في السجل بس مش هتتحسب.":"It stays in the log but is not counted.",
+"استبعدها":"Dismiss it",
+"اكتب الكمية الأول.":"Type the quantity first.",
+"اتحسبت":"Counted",
+"أي تيكت من نفس النوع هيتطابق لوحده.":"Every ticket of this type will now match by itself.",
+"التيكت مفيهوش تفاصيل كفاية، فما اتحفظتش قاعدة.":"The ticket has too few details, so no rule was saved.",
+"واتطابق معاه":"It also matched",
+"مستنيين.":"waiting scans.",
+"تنسى القاعدة دي؟":"Forget this rule?",
+"المسحات القديمة مش هتتغير. اللي جاي من النوع ده هيرجع لقايمة غير المطابق.":"Old scans do not change. New ones of this type go back to the unmatched list.",
+"انساها":"Forget it",
+"مفيش مسحات لسه.":"No scans yet.",
+"حدد خانة واحدة على الأقل.":"Set at least one field.",
+"القاعدة اتحفظت واتطبقت.":"The rule was saved and applied.",
+"القاعدة اتمسحت.":"The rule was deleted.",
+"ترجّع التوزيع الافتراضي؟":"Restore the default layout?",
+"التوزيع اللي عندك هيتمسح.":"Your current layout will be deleted.",
+"رجّعه":"Restore it",
+"النطاق اتحفظ.":"The scope was saved.",
+"تمسح كل بيانات المسح؟":"Delete all scan data?",
+"مسحة وكل التروليات المفتوحة وسجل التسليم والمواعيد. القوايم والقواعد المحفوظة هتفضل. كشف التكرار مش هيعرف التيكتات القديمة.":"scans, all open trolleys, the delivery log and the deadlines. Imported lists and saved rules stay. Old tickets can no longer be recognised as duplicates.",
+"صدّر السجل الأول، مفيش رجوع.":"Export the log first. This cannot be undone.",
+"امسح نهائي":"Delete for good",
+"بيانات المسح اتمسحت.":"The scan data was deleted.",
+"التوزيع اتحفظ.":"The layout was saved.",
+"الاستيراد تم.":"Import finished.",
+"الاستيراد فشل.":"The import failed.",
+"الملف مش راضي يتقري.":"The file could not be read.",
+"بيتقري… استنى ثواني.":"Reading… wait a few seconds.",
+"مخزن الليدات":"Lead Store",
+"الرئيسية":"Home",
+"تقدّم":"Forward",
+"شغل":"Work of",
+"كل الشغل":"All work",
+"اتملى":"Filled",
+"· اتسلّم":"· Delivered",
+"· فاضل":"· Remaining",
+"كود":"codes",
+"لسه مفيش شغل متسجل.":"No work recorded yet.",
+"لازم يخلصوا الشيفت ده":"must be finished this shift",
+"كل ترولي وبروجكته":"Every trolley and its project",
+"السيركتس لكل ديريفيتيف":"Circuits of every derivative",
+"المطلوب واللي اتقطع لكل بلان":"Planned and cut for every plan",
+"كل اللي متسجل على الجهاز ده. دوس على أي داتابيز علشان تفتحها، تدور فيها وتصدّرها.":"Everything saved on this device. Tap a database to open, search and export it.",
+"الجداول":"Tables",
+"مش لاقي في الملف أرقام أماكن تحتها أسامي مناطق. اللاي أوت القديمة زي ما هي.":"No position numbers with zone names under them were found in the file. The old layout is unchanged.",
+"دقيقة":"min",
+"ساعة":"h",
+"متأخر":"Late",
+"فاضل له":"Due in",
+"فاضي":"Empty",
+"لسه ما بدأش":"Not started",
+"تروليات":"Trolleys",
+"· ناقص":"· missing",
+"ليد":"leads",
+"· من غير قايمة تجهيز":"· no kitting list",
+"دوس على أي ترولي علشان تقول اتملى قد إيه أو اتسلّم. اللي بيتمسح بيتحدّث لوحده.":"Tap a trolley to say how full it is or that it was delivered. Scanned trolleys update by themselves.",
+"بيتملى":"Filling",
+"إطار أحمر":"Red frame",
+"البلان":"Plan",
+"الكل":"All",
+"فاضل على التسليم":"Left to deliver",
+"أكواد اتسلّمت":"Codes delivered",
+"الملف والشيفتات":"File and shifts",
+"اختار ملف اللاي أوت":"Choose the layout file",
+"بداية كل شيفت":"Start of each shift",
+"احفظ الشيفتات":"Save shifts",
+"النسبة بعدد الليدات لو كل الأكواد ليها قايمة تجهيز، وإلا كل كود بيتحسب زي التاني. البيانات على الجهاز ده بس.":"Percent is by number of leads when every code has a kitting list; otherwise every code counts the same. Data is on this device only.",
+"لازم يخلصوا الشيفت ده:":"Must be finished this shift:",
+"دي أماكن افتراضية للتجربة. استورد ملف اللاي أوت بتاعكم.":"These are default positions for testing. Import your own layout file.",
+"مش على اللاي أوت":"Not on the layout",
+"البروجكتات":"Projects",
+"من غير بروجكت":"No project",
+"القص:":"Cutting:",
+"اعرض أقل":"Show less",
+"اعرض الكل (":"Show all (",
+"لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.":"No work recorded yet. Tap a trolley above to start, or import the kitting list and the MLS report.",
+"الأكواد الناقصة:":"Missing codes:",
+"الترتيب: المتأخر، بعده اللي ميعاده الشيفت ده، بعده الأقرب إنه يخلص.":"Order: late first, then due this shift, then the closest to finishing.",
+"صدّر الأكواد الناقصة":"Export missing codes",
+"الشيفت ده":"This shift",
+"الشيفت الجاي":"Next shift",
+"بكرة":"Tomorrow",
+"من غير ميعاد":"No deadline",
+"احفظ الأسبوع":"Save week",
+"من غير كود":"No code",
+"محطوطة بإيدك":"Set by hand",
+"من المسح":"From scans",
+"· صفوف كاملة":"· complete rows",
+"رجّعه، لسه ما اتسلّمش":"Undo, not delivered yet",
+"اتملى قد إيه؟":"How full is it?",
+"لازم يتسلّم إمتى؟":"When must it be delivered?",
+"رجّع للعدّ من المسح":"Go back to the scan count",
+"صفّر النسبة":"Reset percent",
+"الترولي فاضي. حط عليه إيه؟":"The trolley is empty. What goes on it?",
+"لو الكود موجود في قايمة التجهيز، النسبة هتتحسب من المسح لوحدها.":"If the code is in the kitting list, the percent comes from scans by itself.",
+"حطه على الترولي":"Put on trolley",
+"ليستة الترولي":"Trolley list",
+"الترولي رجع فاضي":"Trolley came back empty",
+"فضّي الترولي":"Empty the trolley",
+"لسه ما اتحطش على أي ترولي. اكتب رقم الترولي:":"Not on any trolley yet. Type the trolley number:",
+"الترولي ده عليه شغل. الكود":"This trolley already has work. Code",
+"مش في قايمة التجهيز، فمش هينفع يتضاف عليه.":"is not in the kitting list, so it cannot be added to it.",
+"فيه صفوف من غير كمية في الكود ده، فالنسبة مش هتكمل لوحدها.":"Some rows of this code have no quantity, so its percent cannot reach 100 by itself.",
+"المسح مسجل":"Scans already show",
+"، وده أعلى من اللي اخترته، فهيفضل هو اللي ظاهر.":", which is higher than your choice, so it stays.",
+"مليان":"is only",
+"بس. تسلّمه ناقص؟":"full. Deliver it incomplete?",
+"هيتسجل اتسلّم بالنسبة دي.":"It will be recorded as delivered at this percent.",
+"سلّمه ناقص":"Deliver incomplete",
+"اتسجل إنه اتسلّم.":"Recorded as delivered.",
+"اكتب الكود أو البروجكت.":"Type the code or the project.",
+"مش في التوزيع. اتأكد من الرقم.":"is not in the layout. Check the number.",
+"تفضّي ترولي":"Empty trolley",
+"الكود والنسبة هيتشالوا من عليه.":"The code and percent will be removed from it.",
+"فضّيه":"Empty it",
+"رجع فاضي؟":"came back empty?",
+"هيبدأ حمولة جديدة. اللي اتسلّم محفوظ في سجل التسليم.":"A new load starts. What was delivered is kept in the delivery log.",
+"أيوه، ابدأ":"Yes, start",
+"اكتب المواعيد زي":"Type the times like",
+"ليدات فاضلة":"Leads left",
+"الميعاد":"Deadline",
+"له ميعاد":"Has a deadline",
+"ضيف ترولي":"Add trolley",
+"ضيفه وافتح الليستة":"Add and open its list",
+"لسه مفيش أكواد على الترولي ده.":"No codes on this trolley yet.",
+"حط عليه كود":"Put a code on it",
+"مش مملي":"Not filled",
+"النسبة والتسليم":"Percent and delivery",
+"كل الأعداد":"All counts",
+"مفيش صفوف هنا.":"No rows here.",
+"الترولي عليه شغل متسجل بإيدك من غير قايمة تجهيز، فمفيش ليستة سلك.":"This trolley's work was entered by hand without a kitting list, so there is no wire list.",
+"ضيفه":"Add it",
+"القص CST":"CST cutting",
+"وقت التغيير":"Changeover time",
+"تشغيل المكن":"Machine uptime",
+"انتظار قبلها":"Waiting before it",
+"فحص الجودة":"Quality check",
+"وقت الدورة":"Cycle time",
+"نسبة المرفوض":"Reject rate",
+"عدد العمال":"Operators",
+"التجهيز على الترولي":"Kitting on trolley",
+"التسليم للخط":"Hand over to line",
+"وقت الليد":"Time per lead",
+"ثانية":"s",
+"وقت الأمر":"Time per job",
+"أكبر ليستة":"Longest list",
+"اتملى دلوقتي":"Filled now",
+"أماكن":"Positions",
+"تروليات متخصصة":"Assigned trolleys",
+"المحتاج":"Needed",
+"عليها شغل":"With work",
+"كاملة":"Complete",
+"حمولات اتسلّمت":"Loads delivered",
+"محتاج قياس":"To measure",
+"محتاج":"Needed",
+"عنده":"Has",
+"الأرقام بتتحدّث لوحدها من البيانات. دوس على أي خطوة علشان تكتب اللي قستوه. الأصفر لسه محتاج قياس.":"The numbers update from the data. Tap a step to type what you measured. Yellow still needs measuring.",
+"الموردين":"Suppliers",
+"سلك وترمنالات وسيل":"Wire, terminals, seals",
+"طلب الخامات":"Material orders",
+"تخطيط الإنتاج: MLS":"Production control: MLS",
+"بلان الـ CPS":"CPS plan",
+"الطلب بالـ CPS":"CPS demand",
+"خطوط التجميع":"Assembly lines",
+"أوامر القص":"Cutting jobs",
+"المطلوب في الشيفت":"Needed this shift",
+"فوق: الانتظار. تحت: الشغل. التاكت محسوب على ٢٤ ساعة من غير راحات، ووقت المخزن مفترض إنه CPS كامل. ترتيب الخطوات محتاج تأكيدكم.":"Upper line: waiting. Lower line: working. Takt assumes 24 hours a day with no breaks, and the store time assumes one full CPS. Please confirm the order of the steps.",
+"علشان الطلب والتروليات يظهروا، استورد ملف اللاي أوت اللي فيه شيت":"To show demand and trolleys, import the layout file with the sheet",
+"من شاشة اللاي أوت.":"from the Layout screen.",
+"علشان أوقات القص تظهر، استورد تقرير MLS تاني.":"To show the cutting times, import the MLS report again.",
+"كل":"every",
+"ليد في الـ CPS":"leads per CPS",
+"الطلب مش معروف":"Demand unknown",
+"تاكت: ربطة 50 كل":"Takt: a bundle of 50 every",
+"ترولي كل":"A trolley every",
+"تخزين بس":"Storage only",
+"ناقصين على":"missing on",
+"خط":"lines",
+"زيادة ممكن تتنقل":"spare, could move",
+"خطوط ناقصها تروليات":"Lines short of trolleys",
+"خطوط عندها زيادة":"Lines with spare trolleys",
+"زوّد":"Add",
+"اكتب الرقم ومعاه الوحدة، زي":"Type the number with its unit, like",
+". سيبه فاضي لو لسه ما اتقاسش.":". Leave it empty if it was not measured.",
+"التطبيق مش قادر يفتح التخزين":"The app cannot open its storage",
+"المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.":"The browser blocks storage, which happens in private browsing. Open the page in a normal window. The app cannot work without it, because scans would be lost.",
+"مش مسموح":"Not allowed",
+"الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.":"This screen needs a higher role. Ask the admin.",
+"مش مسموح لحسابك. كلّم الأدمن.":"Your account is not allowed to do this. Ask the admin.",
+"حسابي":"My account",
+"المستخدمين":"Users",
+"المستخدم":"User",
+"سلّمه":"Delivered by",
+"ديفلوبر":"Developer",
+"أدمن":"Admin",
+"مهندس":"Engineer",
+"شيفت ليدر":"Shift Leader",
+"ليد ستور تيم ليدر":"Lead Store Team Leader",
+"ليد ستور ليدنج":"Lead Store Leading",
+"أوبريتور":"Operator",
+"ليد ستور أوبريتور":"Lead Store Operator",
+"اعمل أول حساب":"Create the first account",
+"اعمل باسورد خاص بيك":"Create your own password",
+"تسجيل الدخول":"Sign in",
+"ده حساب الديفلوبر، وهو اللي بيضيف باقي المستخدمين. اختار اليوزر نيم والباسورد.":"This is the developer account, which adds all other users. Choose a username and password.",
+"اليوزر نيم":"Username",
+"الباسورد":"Password",
+"الباسورد تاني":"Password again",
+"الباسورد الجديد":"New password",
+"أهلاً":"Welcome",
+"دي أول مرة تدخل، فاختار باسورد جديد ليك انت بس.":"This is your first sign-in, so please create your own password.",
+". دي أول مرة تدخل، فاختار باسورد جديد ليك انت بس.":". This is your first sign-in, so please create your own password.",
+"اعمل الحساب":"Create account",
+"احفظ وادخل":"Save and sign in",
+"ادخل":"Sign in",
+"الحسابات محفوظة على الجهاز ده بس.":"Accounts are saved on this device only.",
+"الباسورد لازم يكون ٣ حروف أو أرقام على الأقل.":"The password needs at least 3 characters.",
+"الباسوردين مش زي بعض.":"The two passwords do not match.",
+"اكتب اليوزر نيم.":"Type the username.",
+"اختار باسورد غير اللي الأدمن اداهولك.":"Choose a password different from the one the admin gave you.",
+"اليوزر نيم أو الباسورد غلط.":"Wrong username or password.",
+"الحساب ده موقوف. كلّم الأدمن.":"This account is disabled. Ask the admin.",
+"الاسم":"Name",
+"الوظيفة":"Role",
+"تسجيل الخروج":"Sign out",
+"غيّر الباسورد":"Change password",
+"الباسورد الحالي":"Current password",
+"احفظ الباسورد":"Save password",
+"الحسابات محفوظة على الجهاز ده بس. لازم تتعمل على كل جهاز. الدخول بينظّم الشغل، مش حماية قوية للبيانات.":"Accounts are saved on this device only and must be created on each device. Sign-in organises the work; it is not strong data protection.",
+"مستخدم جديد":"New user",
+"باسورد أول مرة":"First password",
+"أول ما يدخل، التطبيق هيطلب منه يعمل باسورد خاص بيه.":"At first sign-in the app asks them to create their own password.",
+"ضيف المستخدم":"Add user",
+"شغال":"Active",
+"موقوف":"Disabled",
+"صفّر الباسورد":"Reset password",
+"امسح الحساب":"Delete account",
+"كل المستخدمين:":"All users:",
+"لسه ما دخلش":"Not signed in yet",
+"الباسورد الحالي غلط.":"The current password is wrong.",
+"الباسورد اتغيّر.":"Password changed.",
+"اليوزر نيم ده موجود.":"This username already exists.",
+"اتضاف.":"was added.",
+"ده آخر حساب أدمن شغال. اعمل أدمن تاني الأول.":"This is the last active admin account. Create another admin first.",
+"غيّر الباسورد بتاعك من «حسابي».":"Change your own password from \"My account\".",
+"باسورد جديد للمستخدم":"New password for",
+"هيتطلب منه يغيّره أول ما يدخل.":"They will be asked to change it at sign-in.",
+"مش هينفع تمسح الحساب ده.":"This account cannot be deleted.",
+"تمسح حساب":"Delete account",
+"الشغل اللي سجله هيفضل محفوظ.":"The work they recorded is kept.",
+"الشغل على الأرض":"Floor work",
+"وكمان المواعيد وإرجاع التسليم":"Plus deadlines and undoing a delivery",
+"وكمان الاستيراد والإعدادات":"Plus imports and settings",
+"كل حاجة والمستخدمين":"Everything, including users",
+"صلاحيات الوظايف":"Role permissions",
+"كل مستوى فيه اللي قبله.":"Each level includes the ones before it.",
+"احفظ الصلاحيات":"Save permissions",
+"مش هينفع تشيل صلاحيتك انت.":"You cannot remove your own access."
+};
 /* ===== 10. Start ===== */
 (async () => {
   try { await loadAll(); } catch (e) {
     console.error(e); put(main, h`<div class="err"><h2>التطبيق مش قادر يفتح التخزين</h2><p>المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.</p><p>${L(e.message || e.name)}</p></div>`); return;
   }
-  readRoute(); render();
+  setLang(lang); readRoute(); render();
 })();
 </script>
 </body>
