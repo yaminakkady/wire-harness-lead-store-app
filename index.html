@@ -145,12 +145,12 @@ const codeKey = v => { const s = latin(v).trim().toUpperCase().replace(/\s+/g, '
 const trKey = v => { const k = keyOf(v); return /^\d+$/.test(k) ? String(Number(k)) : k; };
 
 /* ===== 2. IndexedDB ===== */
-const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' } };
+const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' }, plans: { keyPath: 'k' } };
 let db = null;
 function openDb() {
   return new Promise((ok, no) => {
     if (!window.indexedDB) return no(new Error('no indexedDB'));
-    const q = indexedDB.open('lead-store', 2);
+    const q = indexedDB.open('lead-store', 3);
     q.onupgradeneeded = () => { for (const s in STORES) if (!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s, STORES[s]); };
     q.onsuccess = () => { db = q.result; db.onclose = () => { db = null; }; db.onversionchange = () => { db.close(); db = null; }; ok(db); };
     q.onerror = () => no(q.error);
@@ -183,7 +183,7 @@ const chan = 'BroadcastChannel' in window ? new BroadcastChannel('lead-store') :
 const tell = () => { if (chan) chan.postMessage(1); };
 
 /* ===== 3. State and indexes (all in memory, so a scan never waits on a query) ===== */
-const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {}, reg: new Map(),
+const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {}, reg: new Map(), plans: new Map(),
   rowById: new Map(), prodLoose: new Map(), commons: new Map(), wires: new Map(), terms: new Set(), ends: new Set(), seals: new Set(), tws: new Map(), view: new Map(), twists: new Map(), prodMasks: new Set(), serMasks: new Set(), jobProducts: new Map(), loads: new Map(), dup: new Map() };
 const DEF_SCOPE = { usual: '50, 25', out: '60', words: 'KOMAX, SCREEN, KAPA, سكرين, كابا' };   // only defaults: editable on Setup
 const scope = () => S.meta.scope || DEF_SCOPE;
@@ -193,10 +193,10 @@ const mask = s => s.replace(/\d/g, '9').replace(/[A-Z]/g, 'A');
 const push = (m, k, v) => { const a = m.get(k); if (a) { if (!a.includes(v)) a.push(v); } else m.set(k, [v]); };
 
 async function loadAll() {
-  const [kit, jobs, layout, trolleys, scans, maps, formats, meta, reg] = await Promise.all(Object.keys(STORES).map(all));
+  const [kit, jobs, layout, trolleys, scans, maps, formats, meta, reg, plans] = await Promise.all(Object.keys(STORES).map(all));
   const M = (a, k) => new Map(a.map(x => [x[k], x]));
   S.kit = M(kit, 'p'); S.jobs = M(jobs, 's'); S.layout = M(layout, 'no'); S.trolleys = M(trolleys, 'no');
-  S.reg = M(reg, 'no'); S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
+  S.reg = M(reg, 'no'); S.plans = M(plans, 'k'); S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
   if (!S.layout.size) S.layout = M(parseLayout(DEFAULT_LAYOUT).list, 'no');
   reindex(); recount();
 }
@@ -457,9 +457,9 @@ async function readTables(file) {
 class Fail extends Error { constructor(html) { super('fail'); this.html = html; } }
 
 /* ----- Column mapping by header name, never by position ----- */
-const KIT = { p: ['productno', 'productnumber', 'product'], common: ['commonproductno', 'commonproduct', 'commonproductnumber'], plan: ['planqty', 'planquantity', 'quantity', 'qty'], as: ['aside'], bs: ['bside'], cc: ['ccvc'], cg: ['cktgrp', 'cktgroup', 'ckt'], w: ['wire', 'wirespec'], l: ['length', 'wirelength'], ta: ['terminala', 'terma'], tb: ['terminalb', 'termb'], sub: ['subassy', 'subassembly'], ksa: ['seala'], ksb: ['sealb'] };
+const KIT = { p: ['productno', 'productnumber', 'product'], common: ['commonproductno', 'commonproduct', 'commonproductnumber'], plan: ['planqty', 'planquantity', 'quantity', 'qty'], as: ['aside'], bs: ['bside'], cc: ['ccvc'], cg: ['cktgrp', 'cktgroup', 'ckt'], w: ['wire', 'wirespec'], l: ['length', 'wirelength'], ta: ['terminala', 'terma'], tb: ['terminalb', 'termb'], sub: ['subassy', 'subassembly'], ksa: ['seala'], ksb: ['sealb'], d: ['planissuedate', 'planissdt', 'planissuedt', 'plandate'] };
 const KIT_NAME = { p: 'product_no', common: 'common_product_no', plan: 'plan_qty', as: 'a_side', bs: 'b_side', cc: 'ccvc', cg: 'ckt_grp', w: 'wire', l: 'length', ta: 'terminal_a', tb: 'terminal_b', sub: 'sub_assy' };
-const MLS = { s: ['serialno', 'serial'], st: ['jobstatusdescription', 'jobstatusdesc', 'jobstatus'], pq: ['productionqty'], aq: ['actualqty'], bq: ['bundleqty'], dt: ['planissdt', 'planissuedate', 'planissuedt'], common: ['commonproductno'], p: ['productno'], wA: ['wirea'], lA: ['wirealength'], tA: ['terminala'], sA: ['seala'], tB: ['terminalb'], sB: ['sealb'], wB: ['wireb'], lB: ['wireblength'], list: ['productnolist'], ty: ['machinetypedescription', 'machinetype'], ta: ['twasdcktcd'], tb: ['twbsdcktcd'], aa: ['laasdcktcd'], ab: ['labsdcktcd'], ba: ['lbasdcktcd'], bb: ['lbbsdcktcd'], sC: ['sealc'], sD: ['seald'] };
+const MLS = { s: ['serialno', 'serial'], st: ['jobstatusdescription', 'jobstatusdesc', 'jobstatus'], pq: ['productionqty'], aq: ['actualqty'], bq: ['bundleqty'], dt: ['planissdt', 'planissuedate', 'planissuedt'], common: ['commonproductno'], p: ['productno'], wA: ['wirea'], lA: ['wirealength'], tA: ['terminala'], sA: ['seala'], tB: ['terminalb'], sB: ['sealb'], wB: ['wireb'], lB: ['wireblength'], list: ['productnolist'], ty: ['machinetypedescription', 'machinetype'], ta: ['twasdcktcd'], tb: ['twbsdcktcd'], aa: ['laasdcktcd'], ab: ['labsdcktcd'], ba: ['lbasdcktcd'], bb: ['lbbsdcktcd'], sC: ['sealc'], sD: ['seald'], mk: ['jobmark'], wo: ['workordno', 'workorderno'] };
 const MLS_NAME = { s: 'serial_no', st: 'Job_Status_Description', pq: 'Production_Qty', aq: 'Actual_Qty', bq: 'Bundle_Qty', dt: 'Plan_Iss_DT', common: 'Common_Product_no', p: 'Product_no', wA: 'wire_A', lA: 'wire_A_length', tA: 'Terminal_A', sA: 'Seal_A', tB: 'Terminal_B', sB: 'Seal_B', wB: 'wire_B', lB: 'wire_B_length' };
 const hk = s => latin(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 function findHeader(rows, spec) {
@@ -491,13 +491,22 @@ function buildKit(rows, col, fixedProduct) {
     if (x.req === null) noQty++;
     let id = [p, keyOf(x.w), x.l, x.ta, x.tb, x.as, x.bs, x.cc, x.cg, x.sub].join('|'); const k = (seen.get(id) || 0) + 1; seen.set(id, k); if (k > 1) id += '#' + k; x.id = id;
     let d = docs.get(p); if (!d) docs.set(p, d = { p, common: '', rows: [] });
-    if (!d.common) d.common = g(r, 'common');
+    if (!d.common) d.common = g(r, 'common'); if (!d.date) d.date = dayOf(isDate(g(r, 'd')));
     d.rows.push(x); n++; const lite = { p, common: g(r, 'common'), plan: g(r, 'plan'), as: x.as, bs: x.bs, cc: x.cc, cg: x.cg, w: x.w, l: x.l, ta: x.ta, tb: x.tb, sub: x.sub };
     first = first || lite; last = lite;
   }
   for (const d of docs.values()) { const qs = uniq(d.rows.map(r => r.req).filter(q => q !== null)); d.plan = qs.length === 1 ? qs[0] : null; if (d.plan !== null) d.rows.forEach(r => { if (r.req === null) { r.req = d.plan; noQty--; } }); }
   return { docs, n, skipped, noQty, first, last };
 }
+const dayOf = s => { const m = /^\d{4}-\d\d-\d\d/.exec(String(s || '').trim()); return m ? m[0] : String(s || '').trim(); };
+// Plan history: every import adds its plan here, by plan date, so a new plan never erases the previous ones.
+function kitPlans(docs, date) {
+  const now = Date.now(), day = fmt(now).slice(0, 10), out = [];
+  docs.forEach(d => { if (d.kept) return; const own = dayOf(date || d.date); delete d.date; out.push({ k: 'K|' + (own || day) + '|' + d.p, t: 'K', d: own || day, guess: !own, p: d.p, c: d.common, q: d.plan, n: d.rows.length, sum: d.rows.reduce((a, r) => a + (r.req || 0), 0), ts: now }); });
+  return out;
+}
+const mlsPlans = jobs => [...jobs.values()].map(j => ({ k: 'J|' + j.s, t: 'J', s: j.s, d: dayOf(j.dt), mk: j.mk || '', c: j.common, ps: j.ps, st: j.st, pq: j.pq, aq: j.aq, w: j.wA, l: j.lA, e: (j.tw ? [j.twp] : j.pairs || []).filter(Boolean).slice(0, 1).map(x => x.join(' / '))[0] || '', tw: j.tw, ts: Date.now() }));
+const addPlans = l => l.forEach(x => S.plans.set(x.k, x));
 const bare = d => ({ p: d.p, common: d.common, plan: d.plan, pasted: d.pasted, kept: d.kept, rows: d.rows.map(({ id, w, l, ta, tb, as, bs, cc, cg, sub, ksa, ksb, req }) => ({ id, w, l, ta, tb, as, bs, cc, cg, sub, ksa, ksb, req })) });
 // The printed "Product Kitting List": product and quantity sit above the table, so each block is flattened to normal rows.
 const isDate = v => { const n = num(v); return n > 30000 && n < 80000 ? new Date(Math.round((n - 25569) * 864e5)).toISOString().slice(0, 10) : v; };
@@ -520,17 +529,17 @@ async function importKitOne(file) {
   const rep = flattenReport(tables);
   if (rep) {                                                // one report = one product: add it, keep the others
     const k = buildKit(rep.rows, rep.col); if (k.noQty) throw new Fail(h`الكمية مش موجودة في رأس القايمة. البيانات القديمة زي ما هي.`);
-    const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size, skipped: k.skipped, noQty: 0, kept: 0, first: k.first, last: k.last, lack: [], report: true, date: rep.date };
-    await tx(['kit', 'meta'], t => { k.docs.forEach(d => t.objectStore('kit').put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
-    k.docs.forEach((d, p) => S.kit.set(p, d)); S.meta.kitSum = sum; reindex(); recount(); return;
+    const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size, skipped: k.skipped, noQty: 0, kept: 0, first: k.first, last: k.last, lack: [], report: true, date: rep.date }, pl = kitPlans(k.docs, rep.date);
+    await tx(['kit', 'meta', 'plans'], t => { pl.forEach(x => t.objectStore('plans').put(x)); k.docs.forEach(d => t.objectStore('kit').put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
+    k.docs.forEach((d, p) => S.kit.set(p, d)); S.meta.kitSum = sum; addPlans(pl); reindex(); recount(); return;
   }
   const { rows, hd } = await pickTable(file, KIT, KIT_NAME, ['p', 'plan', 'w', 'l', 'ta', 'tb']), k = buildKit(rows, hd.col);
   if (!k.n) throw new Fail(h`صف العناوين موجود بس مفيش ولا صف بيانات. البيانات القديمة زي ما هي.`);
   // Keep products that are on a trolley now but absent from the new file.
   let kept = 0; for (const t of S.trolleys.values()) for (const c of t.codes) if (!k.docs.has(c.p) && S.kit.has(c.p)) { k.docs.set(c.p, Object.assign(bare(S.kit.get(c.p)), { kept: true })); kept++; }
-  const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size - kept, skipped: k.skipped, noQty: k.noQty, kept, first: k.first, last: k.last, lack: Object.keys(KIT_NAME).filter(f => hd.col[f] === undefined).map(f => KIT_NAME[f]) };
-  await tx(['kit', 'meta'], t => { const s = t.objectStore('kit'); s.clear(); k.docs.forEach(d => s.put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
-  S.kit = k.docs; S.meta.kitSum = sum; reindex(); recount();
+  const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size - kept, skipped: k.skipped, noQty: k.noQty, kept, first: k.first, last: k.last, lack: Object.keys(KIT_NAME).filter(f => hd.col[f] === undefined).map(f => KIT_NAME[f]) }, pl = kitPlans(k.docs, '');
+  await tx(['kit', 'meta', 'plans'], t => { pl.forEach(x => t.objectStore('plans').put(x)); const s = t.objectStore('kit'); s.clear(); k.docs.forEach(d => s.put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
+  S.kit = k.docs; S.meta.kitSum = sum; addPlans(pl); reindex(); recount();
 }
 async function importMls(file) {
   const { rows, hd } = await pickTable(file, MLS, MLS_NAME, ['s', 'bq', 'p']), c = hd.col, g = (r, f) => c[f] === undefined ? '' : (r[c[f]] ?? '').trim();
@@ -541,15 +550,15 @@ async function importMls(file) {
     const s = keyOf(g(r, 's')); if (!s) { skipped++; continue; } n++;
     let j = jobs.get(s);
     if (!j) { let dt = g(r, 'dt'); const dn = num(dt); if (dn > 30000 && dn < 80000) dt = new Date(Math.round((dn - 25569) * 864e5)).toISOString().slice(0, 16).replace('T', ' ');
-      jobs.set(s, j = { s, n: 0, bq: [], p: codeKey(g(r, 'p')), ps: uniq(g(r, 'list').split(',').map(codeKey).filter(Boolean)), tw: !!g(r, 'wB') || /twist/i.test(g(r, 'ty')), common: g(r, 'common'), pq: num(g(r, 'pq')), aq: num(g(r, 'aq')), dt, wA: g(r, 'wA'), lA: g(r, 'lA'), tA: g(r, 'tA'), sA: g(r, 'sA'), tB: g(r, 'tB'), sB: g(r, 'sB'), sC: g(r, 'sC'), sD: g(r, 'sD'), wB: g(r, 'wB'), lB: g(r, 'lB'), m: uniq(mach.map(i => (r[i] || '').toUpperCase()).filter(Boolean)).join(' ') }); }
+      jobs.set(s, j = { s, n: 0, bq: [], p: codeKey(g(r, 'p')), ps: uniq(g(r, 'list').split(',').map(codeKey).filter(Boolean)), tw: !!g(r, 'wB') || /twist/i.test(g(r, 'ty')), common: g(r, 'common'), mk: (g(r, 'mk') || g(r, 'wo')).replace(/\s+/g, ' ').trim(), pq: num(g(r, 'pq')), aq: num(g(r, 'aq')), dt, wA: g(r, 'wA'), lA: g(r, 'lA'), tA: g(r, 'tA'), sA: g(r, 'sA'), tB: g(r, 'tB'), sB: g(r, 'sB'), sC: g(r, 'sC'), sD: g(r, 'sD'), wB: g(r, 'wB'), lB: g(r, 'lB'), m: uniq(mach.map(i => (r[i] || '').toUpperCase()).filter(Boolean)).join(' ') }); }
     if (!j.n) { if (!j.ps.length && j.p) j.ps = [j.p]; const X = [['ta', 'tb'], ['aa', 'ab'], ['ba', 'bb']].map(x => x.map(f => g(r, f))); j.pairs = (j.tw ? X : [X[1]]).filter(x => x[0] && x[1]); if (j.tw && j.pairs.length < 3) j.pairs = []; ['wA', 'wB', 'common'].forEach(f => { j[f] = j[f].replace(/\s+/g, ' ').trim(); }); if (!j.pairs.length) delete j.pairs; if (X[0][0] && X[0][1]) j.twp = X[0]; }
     j.n++; j.st = g(r, 'st') || j.st || ''; const b = num(g(r, 'bq')); if (b > 0 && !j.bq.includes(b)) j.bq.push(b);
     const sn = g(r, 'st') || '—', bn = b > 0 ? String(b) : '—'; (st[sn] = st[sn] || { rows: 0, jobs: new Set() }).rows++; st[sn].jobs.add(s); bq[bn] = (bq[bn] || 0) + 1;
   }
   if (!n) throw new Fail(h`صف العناوين موجود بس مفيش ولا صف بيانات. البيانات القديمة زي ما هي.`);
-  const sum = { file: file.name, ts: Date.now(), rows: n, jobs: jobs.size, products: uniq([...jobs.values()].map(j => j.p).filter(Boolean)).length, skipped, codes: uniq([...jobs.values()].flatMap(j => j.ps)).length, cols: hd.names.filter(Boolean).length, st: Object.entries(st).map(([k, v]) => [k, v.rows, v.jobs.size]).sort((a, b) => b[1] - a[1]), bq: Object.entries(bq).sort((a, b) => b[1] - a[1]), lack: Object.keys(MLS_NAME).filter(f => c[f] === undefined).map(f => MLS_NAME[f]) };
-  await tx(['jobs', 'meta'], t => { const s = t.objectStore('jobs'); s.clear(); jobs.forEach(j => s.put(j)); t.objectStore('meta').put({ k: 'mlsSum', v: sum }); });
-  S.jobs = jobs; S.meta.mlsSum = sum; reindex();
+  const sum = { file: file.name, ts: Date.now(), rows: n, jobs: jobs.size, products: uniq([...jobs.values()].map(j => j.p).filter(Boolean)).length, skipped, codes: uniq([...jobs.values()].flatMap(j => j.ps)).length, cols: hd.names.filter(Boolean).length, st: Object.entries(st).map(([k, v]) => [k, v.rows, v.jobs.size]).sort((a, b) => b[1] - a[1]), bq: Object.entries(bq).sort((a, b) => b[1] - a[1]), lack: Object.keys(MLS_NAME).filter(f => c[f] === undefined).map(f => MLS_NAME[f]) }, pl = mlsPlans(jobs);
+  await tx(['jobs', 'meta', 'plans'], t => { pl.forEach(x => t.objectStore('plans').put(x)); const s = t.objectStore('jobs'); s.clear(); jobs.forEach(j => s.put(j)); t.objectStore('meta').put({ k: 'mlsSum', v: sum }); });
+  S.jobs = jobs; S.meta.mlsSum = sum; addPlans(pl); reindex();
 }
 // Built-in layout: a placeholder so the app works before the real list is loaded. Ranges are allowed.
 const DEFAULT_LAYOUT = `trolley,zone,capacity
@@ -912,7 +921,7 @@ function readRoute() {
 function render() {
   const t = cur(); put(main, VIEWS[V.route]());
   put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
-  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${n}${x > 0 && h`<em>${x}</em>`}</button>`;
+  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${n}${x > 0 && h`<em>${x}</em>`}</button>`;
   put($('#nav'), h`${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
   if (V.route === 'setup') storageBox();
   keepFocus();
@@ -1231,7 +1240,7 @@ VIEWS.setup = () => {
   <div class="card"><h2>٥. التخزين</h2>${hosted && h`<div class="warn">انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.</div>`}<div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>`;
 };
 async function storageBox() {
-  const size = o => { try { return JSON.stringify(o).length; } catch (_) { return 0; } }, parts = [['قايمة التجهيز', S.rowById.size, size([...S.kit.values()].map(bare))], ['أوامر MLS', S.jobs.size, size([...S.jobs.values()])], ['المسحات', S.scans.length, size(S.scans)], ['التروليات', S.trolleys.size, size([...S.trolleys.values()])], ['داتابيز التروليات', S.reg.size, size([...S.reg.values()])], ['اللي اتعلمه', S.maps.size, size([...S.maps.values()])]];
+  const size = o => { try { return JSON.stringify(o).length; } catch (_) { return 0; } }, parts = [['قايمة التجهيز', S.rowById.size, size([...S.kit.values()].map(bare))], ['أوامر MLS', S.jobs.size, size([...S.jobs.values()])], ['المسحات', S.scans.length, size(S.scans)], ['التروليات', S.trolleys.size, size([...S.trolleys.values()])], ['داتابيز التروليات', S.reg.size, size([...S.reg.values()])], ['داتابيز البلان', S.plans.size, size([...S.plans.values()])], ['اللي اتعلمه', S.maps.size, size([...S.maps.values()])]];
   const own = parts.reduce((a, p) => a + p[2], 0); let e = null, kept = null;
   try { if (navigator.storage && navigator.storage.estimate) e = await navigator.storage.estimate(); if (navigator.storage && navigator.storage.persisted) kept = await navigator.storage.persisted(); } catch (_) {}
   const use = e && e.quota ? e.usage / e.quota : null, box = $('#stg'); if (!box) return;
@@ -1319,6 +1328,48 @@ function exportProj() {
   saveCsv('project-' + V.pj.replace(/[^\w]+/g, '-'), [['الاسم المشترك', ...PJ_COLS.map(c => c[0]), 'عدد الديريفيتيفز', ...ds.map(d => d.p)], ...pjList(D).map(x => [x.c, ...PJ_COLS.map(c => c[1](x) ?? ''), x.on.size, ...ds.map(d => pjMark(x, d))])]);
 }
 
+/* ----- Plan database: by plan date, how much of each CPS (MLS Job_Mark) is planned, cut and left; and each kitting list ----- */
+const isDel = j => /delet/i.test(j.st), planPj = x => !V.plPj || projKey(x.c) === V.plPj;
+function planDays() {
+  const days = new Map();
+  for (const x of S.plans.values()) {
+    if (!planPj(x)) continue; let d = days.get(x.d); if (!d) days.set(x.d, d = { d: x.d, cps: new Map(), kit: [] });
+    if (x.t === 'K') { d.kit.push(x); continue; }
+    let c = d.cps.get(x.mk); if (!c) d.cps.set(x.mk, c = { mk: x.mk, jobs: 0, del: 0, need: 0, cut: 0, left: 0, noQ: 0, pj: new Set() }); c.pj.add(projKey(x.c));
+    if (isDel(x)) { c.del++; continue; } c.jobs++; if (x.pq === null) c.noQ++; c.need += x.pq || 0; c.cut += x.aq || 0; c.left += Math.max(0, (x.pq || 0) - (x.aq || 0));
+  }
+  const by = (a, b) => a.localeCompare(b, 'en', { numeric: true }); return [...days.values()].sort((a, b) => by(b.d, a.d)).map(d => ({ d: d.d, cps: [...d.cps.values()].sort((a, b) => by(a.mk, b.mk)), kit: d.kit.sort((a, b) => by(a.p, b.p)) }));
+}
+const cpsPct = c => c.need ? Math.floor(100 * (c.need - c.left) / c.need) : 0;
+const mkName = m => m ? L(m) : 'من غير CPS';
+const PL_COLS = [['أمر الشغل', j => j.s], ['الحالة', j => j.st], ['الأطراف', j => j.e], ['السلك', j => j.w], ['الطول', j => j.l], ['المطلوب', j => j.pq], ['اتقطع', j => j.aq], ['الباقي', j => isDel(j) || j.pq === null ? '' : Math.max(0, j.pq - (j.aq || 0))], ['الأكواد', j => j.ps.join(', ')], ['الاسم المشترك', j => j.c], ['CPS', j => j.mk], ['تاريخ البلان', j => j.d]];
+function planJobs() { const [d, mk] = V.plSel ? JSON.parse(V.plSel) : [], f = fold(V.plF || ''); return [...S.plans.values()].filter(x => x.t === 'J' && planPj(x) && x.d === d && x.mk === mk && (!f || f.split(' ').every(w => fold(PL_COLS.map(c => c[1](x)).join(' ')).includes(w)))); }
+function planTable() {
+  const l = planJobs(), pages = Math.max(1, Math.ceil(l.length / DB_PAGE)), pg = V.plP = Math.min(Math.max(0, V.plP || 0), pages - 1); if (!l.length) return h`<div class="info">مفيش حاجة بالفلتر ده.</div>`;
+  return h`<p class="note" id="plN">ظاهر ${L(n0(pg * DB_PAGE + 1) + ' - ' + n0(Math.min(l.length, (pg + 1) * DB_PAGE)))} من ${L(n0(l.length))}. حرّك الجدول بالعرض علشان تشوف باقي الأعمدة.</p><div class="dbt" tabindex="0"><table><thead><tr>${PL_COLS.map(c => h`<th>${c[0]}</th>`)}</tr></thead><tbody>${l.slice(pg * DB_PAGE, (pg + 1) * DB_PAGE).map(j => h`<tr>${PL_COLS.map(c => h`<td>${L(c[1](j) ?? '')}</td>`)}</tr>`)}</tbody></table></div>
+  ${pages > 1 && h`<div class="row" style="margin-top:10px"><button type="button" data-act="plPg" data-id="-1" ${pg ? '' : 'disabled'}>السابق</button><button type="button" data-act="plPg" data-id="1" ${pg < pages - 1 ? '' : 'disabled'}>التالي</button></div>`}`;
+}
+function planDetail() {
+  if (!V.plSel) return ''; const [d, mk] = JSON.parse(V.plSel), f = V.plF; V.plF = ''; const l = planJobs(); V.plF = f; const st = new Map(); l.forEach(j => st.set(j.st || '-', (st.get(j.st || '-') || 0) + 1));
+  return h`<div class="card" id="plD"><h2>${mkName(mk)} · ${L(d || '-')}</h2><table><tr><th>الحالة</th><th>أوامر</th></tr>${[...st].sort((a, b) => b[1] - a[1]).map(([k, n]) => h`<tr><td>${L(k)}</td><td>${L(n0(n))}</td></tr>`)}</table>
+  <input class="ltr" data-live="pl" aria-label="دور في الأوامر" placeholder="دور في الأوامر" value="${V.plF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin:10px 0 8px"><div id="plx">${planTable()}</div><button type="button" class="wide" style="margin-top:10px" data-act="plXd">صدّر الأوامر ${L('CSV')}</button></div>`;
+}
+VIEWS.plandb = () => {
+  const pj = uniq([...S.plans.values()].map(x => projKey(x.c))).sort(); if (V.plPj && !pj.includes(V.plPj)) V.plPj = ''; const D = planDays(), noMk = [...S.plans.values()].some(x => x.t === 'J') ? '' : S.jobs.size;
+  return h`<h1>داتابيز البلان</h1><p class="note">كل بلان بتستورده بيتسجل هنا بتاريخه، والقديم مش بيتمسح.</p>${noMk > 0 && h`<div class="warn">تقرير MLS اللي عندك متحمل من قبل الشاشة دي. استورده تاني علشان الـ CPS يظهر.</div>`}
+  ${!S.plans.size ? h`<div class="info">لسه مفيش بلان متسجل. استورد قايمة التجهيز وتقرير MLS.</div><button type="button" class="big pri wide" data-go="setup">الإعداد</button>` : h`
+  <label for="plPj">البروجكت</label><select id="plPj" data-change="plPj"><option value="">كل البروجكتات</option>${pj.map(g => h`<option value="${g}" ${g === V.plPj ? 'selected' : ''}>${g === '-' ? 'من غير اسم' : g}</option>`)}</select><div style="height:12px"></div>
+  ${D.map(d => h`<div class="card"><h2>بلان ${L(d.d || '-')}</h2>${d.cps.length > 0 && h`<h2>تقرير MLS: قد إيه من كل ${L('CPS')}</h2><div class="list">${d.cps.map(c => { const k = JSON.stringify([d.d, c.mk]); return h`<button type="button" class="rg dv" data-act="plSel" data-id="${k}" aria-pressed="${String(V.plSel === k)}"><b>${mkName(c.mk)}</b><span>مطلوب ${L(n0(c.need))} · اتقطع ${L(n0(c.cut))} · باقي ${L(n0(c.left))}<br>${L(n0(c.jobs))} أمر${c.del > 0 && h` · ${L(n0(c.del))} ممسوح مش محسوب`}${c.noQ > 0 && h` · ${L(n0(c.noQ))} من غير كمية`}</span><span><b>${c.need ? L(cpsPct(c) + '%') : '—'}</b></span></button>`; })}</div>`}
+  ${d.cps.some(c => JSON.stringify([d.d, c.mk]) === V.plSel) && planDetail()}
+  ${d.kit.length > 0 && h`<details ${d.kit.length < 11 ? 'open' : ''}><summary>قوايم التجهيز (${L(n0(d.kit.length))})</summary>${d.kit.some(x => x.guess) && h`<p class="note">الملف مفيهوش تاريخ بلان، فالتاريخ ده يوم الاستيراد.</p>`}<div class="dbt" tabindex="0"><table><tr><th>الكود</th><th>البروجكت</th><th>الكمية</th><th>سطور</th><th>إجمالي القطع</th></tr>${d.kit.map(x => h`<tr><td>${L(x.p)}</td><td>${L(projKey(x.c))}</td><td><b>${x.q === null ? 'مختلفة' : L(n0(x.q))}</b></td><td>${L(n0(x.n))}</td><td>${L(n0(x.sum))}</td></tr>`)}</table></div></details>`}
+  <button type="button" class="dan" style="margin-top:10px" data-act="plDel" data-id="${d.d}">امسح البلان ده</button></div>`)}
+  <button type="button" class="big pri wide" data-act="plX">صدّر ملخص البلان ${L('CSV')}</button>`}`;
+};
+function exportPlan() {
+  saveCsv('plans', [['تاريخ البلان', 'المصدر', 'CPS', 'الكود', 'البروجكت', 'أوامر', 'المطلوب', 'اتقطع', 'الباقي', 'النسبة', 'أوامر ممسوحة'],
+    ...planDays().flatMap(d => [...d.cps.map(c => [d.d, 'MLS', c.mk, '', [...c.pj].join(' + '), c.jobs, c.need, c.cut, c.left, cpsPct(c) + '%', c.del]), ...d.kit.map(x => [d.d, 'قايمة التجهيز', '', x.p, projKey(x.c), '', x.q ?? '', '', '', '', ''])])]);
+}
+
 /* ----- Database viewer: read-only look at every stored table ----- */
 const DB = {
   kit: ['قايمة التجهيز', () => [...S.rowById.values()], [['الكود', r => r.p], ['الاسم المشترك', r => (S.kit.get(r.p) || {}).common], ['تويست', r => r.tw ? '★' + r.tw.x.n : ''], ['طرف A', r => r.as], ['طرف B', r => r.bs], ['السلك', r => r.w], ['الطول', r => r.l], ['ترمنال A', r => r.ta], ['سيل A', r => sealWord(r, 'sa')], ['ترمنال B', r => r.tb], ['سيل B', r => sealWord(r, 'sb')], ['المطلوب', r => reqOf(r)], [KIT_NAME.cc || 'ccvc', r => r.cc], [KIT_NAME.cg || 'ckt_grp', r => r.cg], [KIT_NAME.sub || 'sub_assy', r => r.sub]]],
@@ -1343,7 +1394,7 @@ VIEWS.db = () => {
   return h`<h1>كل الجداول المتسجلة</h1><p class="note">للعرض بس، مفيش حاجة بتتغير من هنا. دي البيانات المتسجلة على الجهاز والمتصفح ده.</p><div class="chips">${Object.keys(DB).map(k => h`<button type="button" data-act="dbT" data-id="${k}" aria-pressed="${String(k === V.db)}">${DB[k][0]} ${L(n0(DB[k][1]().length))}</button>`)}</div>
   <input class="ltr" data-live="db" aria-label="دور في الجدول" placeholder="دور في الجدول" value="${V.dbF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div id="dbx">${dbTable()}</div><button type="button" class="big pri wide" style="margin-top:10px" data-act="dbX">صدّر الجدول ${L('CSV')}</button>`;
 };
-VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="trdb">داتابيز التروليات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="projdb">داتابيز البروجكتات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="db">كل الجداول المتسجلة</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
+VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="trdb">داتابيز التروليات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="projdb">داتابيز البروجكتات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="plandb">داتابيز البلان</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="db">كل الجداول المتسجلة</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
 
 /* ===== 9. Actions ===== */
 async function guard(fn) { try { await fn(); } catch (e) { console.error(e); toast(e instanceof Fail ? e.html : dbErr(e), 9000); beep(); } }
@@ -1351,6 +1402,7 @@ function live(k, v) {
   if (k === 'rows') { V.filter = v; put($('#rows'), rowsHtml()); }
   if (k === 'rgN' || k === 'rgC') { const d = Object.assign({ proj: '', code: '' }, S.meta.regDef); d[k === 'rgN' ? 'proj' : 'code'] = latin(v).trim().toUpperCase(); setMeta('regDef', d).catch(e => toast(dbErr(e), 9000)); }
   if (k === 'rgF') { V.rgF = v; put($('#rgl'), regRows()); }
+  if (k === 'pl') { V.plF = v; V.plP = 0; put($('#plx'), planTable()); }
   if (k === 'pj') { V.pjF = v; V.pjP = 0; put($('#pjx'), projTable(projData())); }
   if (k === 'db') { V.dbF = v; V.dbP = 0; put($('#dbx'), dbTable()); }
   if (k === 'totals') { V.tFilter = v; put($('#trows'), totalRows(totals())); }
@@ -1391,6 +1443,9 @@ const ACT = {
   },
   code(p) { V.code = p; put($('#chips'), chipsHtml()); put($('#rows'), rowsHtml()); },
   tAll(x) { V.tAll = !!x; render(); }, xtot: exportTotals,
+  plSel(k) { V.plSel = V.plSel === k ? '' : k; V.plF = ''; V.plP = 0; render(); const x = $('#plD'); if (x) x.scrollIntoView({ block: 'start' }); }, plPg(d) { V.plP += +d; put($('#plx'), planTable()); }, plX: exportPlan,
+  plXd() { saveCsv('plan-jobs', [PL_COLS.map(c => c[0]), ...planJobs().map(j => PL_COLS.map(c => c[1](j) ?? ''))]); },
+  async plDel(d) { const ks = [...S.plans.values()].filter(x => x.d === d).map(x => x.k); if (!await ask(h`<h2>تمسح بلان ${L(d || '-')} من السجل؟</h2><p>هيتمسح: ${L(n0(ks.length))} سطر من سجل البلان. القايمة وأوامر الشغل المتحملين دلوقتي والمسح مش هيتأثروا.</p>`, 'امسح البلان', 'رجوع', true)) return; await tx(['plans'], t => { ks.forEach(k => t.objectStore('plans').delete(k)); }); ks.forEach(k => S.plans.delete(k)); V.plSel = ''; tell(); render(); },
   rgSel(no) { V.rgSel = V.rgSel === no ? '' : no; render(); const f = $('#rgE'); if (f) f.scrollIntoView({ block: 'center' }); },
   async rgSave() { const x = S.reg.get(V.rgSel); if (!x) return; await saveReg(Object.assign({}, x, { proj: latin($('#rgEN').value).trim().toUpperCase(), code: latin($('#rgEC').value).trim().toUpperCase() })); V.rgSel = ''; render(); toast(h`اتحفظ.`); },
   async rgDel() { const no = V.rgSel; if (!await ask(h`<h2>تشيل ترولي ${L(no)} من الداتابيز؟</h2><p>المسح والأكواد اللي عليه مش هيتأثروا.</p>`, 'شيله', 'رجوع', true)) return; await tx(['reg'], x => { x.objectStore('reg').delete(no); }); S.reg.delete(no); V.rgSel = ''; tell(); render(); },
@@ -1440,6 +1495,7 @@ async function importWith(k, fn) {
 }
 main.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
+  if (d.change === 'plPj') { V.plPj = el.value; V.plSel = ''; render(); }
   if (d.change === 'pj') { V.pj = el.value; V.pjC = V.pjD = ''; V.pjP = 0; render(); }
   if (d.change === 'pjC') { V.pjC = el.value; V.pjD = ''; V.pjP = 0; render(); }
   if (d.change === 'tCode') { V.tCode = el.value; put($('#trows'), totalRows(totals())); }
