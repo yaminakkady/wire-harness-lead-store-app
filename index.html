@@ -28,14 +28,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#12302d">
+<meta name="theme-color" content="#0f2a5c">
 <title>Lead Store</title>
 <meta name="google" content="notranslate">
 <meta name="claude:search" content="Lead store trolley check for a wire-harness factory, in Arabic. Import a kitting list and an MLS report, open a trolley, scan batch tickets, and see what is still missing. Barcode scanning checklist with totals, twist pairs, seals and CSV export.">
 <link rel="icon" href="data:,">
 <style>
-:root{--ink:#12211f;--mute:#4c5f5b;--bg:#eef2f0;--card:#fff;--line:#c6d1cd;--bar:#12302d;
---teal:#0b6e64;--teal2:#d8efeb;--red:#b3141c;--red2:#fde3e3;--amb:#7a4b00;--amb2:#ffedc7;--slate:#3f4f5c;--slate2:#e3e8ec;color-scheme:light}
+:root{--ink:#0f1d37;--mute:#52607a;--bg:#f3f6fb;--card:#fff;--line:#cbd5e1;--bar:#0f2a5c;--nav:#0f2a5c;--nav2:#e3ebf8;
+--teal:#047857;--teal2:#d1fae5;--red:#b3141c;--red2:#fde3e3;--amb:#92400e;--amb2:#fef3c7;--slate:#475569;--slate2:#e2e8f0;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
@@ -45,21 +45,21 @@ header{background:var(--bar);color:#fff;padding:calc(8px + env(safe-area-inset-t
 main{max-width:1100px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
 button,.btn,select,input,textarea{font:inherit;color:inherit}
-button,.btn{min-height:52px;padding:8px 14px;border:1px solid #8fa19c;border-radius:8px;background:#fff;font-weight:600;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none}
-button:active,.btn:active{background:#dfe8e5}
-.pri{background:var(--teal);border-color:var(--teal);color:#fff}.pri:active{background:#084f48}
+button,.btn{min-height:52px;padding:8px 14px;border:1px solid #8896ab;border-radius:8px;background:#fff;font-weight:600;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none}
+button:active,.btn:active{background:#e2e8f0}
+.pri{background:var(--nav);border-color:var(--nav);color:#fff}.pri:active{background:#091c40}
 .dan{color:var(--red);border-color:var(--red)}
 .wide{width:100%}.big{min-height:62px;font-size:19px}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #1d6fd1;outline-offset:2px}
-input,textarea,select{width:100%;min-height:52px;border:1px solid #8fa19c;border-radius:8px;padding:8px 10px;background:#fff}
+input,textarea,select{width:100%;min-height:52px;border:1px solid #8896ab;border-radius:8px;padding:8px 10px;background:#fff}
 input.scan,input.ltr,textarea{direction:ltr;text-align:left;font-family:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace}
-input::placeholder,textarea::placeholder{color:#5f726d;font-size:15px;font-family:"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif}
+input::placeholder,textarea::placeholder{color:#5b6880;font-size:15px;font-family:"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif}
 textarea{min-height:120px;white-space:pre;overflow:auto}
 label{display:block;font-weight:600;margin:8px 0 4px}
-.file{margin:0 0 8px;border-color:var(--teal);color:var(--teal)}.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}.file:has(+.vh:focus-visible){outline:3px solid #1d6fd1}
+.file{margin:0 0 8px;border-color:var(--nav);color:var(--nav)}.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}.file:has(+.vh:focus-visible){outline:3px solid #1d6fd1}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
-.scanbar{display:flex;gap:6px;margin:0}.scanbar input{flex:1;min-width:0;border:2px solid var(--teal);font-size:18px}
+.scanbar{display:flex;gap:6px;margin:0}.scanbar input{flex:1;min-width:0;border:2px solid var(--nav);font-size:18px}
 .scanbar button{flex:none;min-width:52px;padding:4px 8px;font-size:15px}.scanbar button[aria-pressed=true]{background:var(--teal2)}
 .note{font-size:15px;color:var(--mute)}.warn,.err,.good,.info{padding:10px 12px;border-radius:8px;margin:0 0 10px}
 .warn{background:var(--amb2);color:#4e3000}.err{background:var(--red2);color:#7d0a10}.good{background:var(--teal2);color:#06443e}.info{background:var(--slate2);color:#24313b}
@@ -81,51 +81,51 @@ label{display:block;font-weight:600;margin:8px 0 4px}
 .kr .q{font-weight:700;font-size:18px;text-align:end;font-variant-numeric:tabular-nums;line-height:1.3}.kr .q small{display:block;font-size:12px;font-weight:600}
 .kr .i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--red);color:var(--red);font-size:17px}
 .kr.done .i{background:var(--teal);border-color:var(--teal);color:#fff}.kr.part .i{border-color:var(--amb);color:var(--amb)}
-.kr.out .i{border-color:var(--slate);color:var(--slate)}.kr.done{background:#f2faf8}.kr.over .q small{color:var(--amb)}.kr.last{box-shadow:inset 0 0 0 3px var(--teal)}
+.kr.out .i{border-color:var(--slate);color:var(--slate)}.kr.done{background:#f1fdf7}.kr.over .q small{color:var(--amb)}.kr.last{box-shadow:inset 0 0 0 3px var(--teal)}
 .kr.miss .q small{color:var(--red)}
-.kr.tot{grid-template-columns:minmax(0,1fr) auto}.kr .e b{color:var(--ink)}.ends{display:grid;grid-template-columns:18px auto minmax(0,1fr);gap:2px 10px;font-size:15px;margin:3px 0;align-items:center}.ends i{font-style:normal;font-size:12px;color:var(--mute);line-height:1.2}.ends i:first-child{grid-column:1/3}.ends i:nth-child(2){display:none}.ends>span{justify-self:start}.noseal{color:var(--mute);font-size:13px}.tw{background:#ffd24d;color:#3a2a00;border-radius:5px;padding:0 8px;font-weight:800;white-space:nowrap}
+.kr.tot{grid-template-columns:minmax(0,1fr) auto}.kr .e b{color:var(--ink)}.ends{display:grid;grid-template-columns:18px auto minmax(0,1fr);gap:2px 10px;font-size:15px;margin:3px 0;align-items:center}.ends i{font-style:normal;font-size:12px;color:var(--mute);line-height:1.2}.ends i:first-child{grid-column:1/3}.ends i:nth-child(2){display:none}.ends>span{justify-self:start}.noseal{color:var(--mute);font-size:13px}.tw{background:#fbbf24;color:#3a2a00;border-radius:5px;padding:0 8px;font-weight:800;white-space:nowrap}
 .seal{background:#e6defa;color:#432a86;border-radius:4px;padding:0 5px;white-space:nowrap;font-weight:600}summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .code{border-top:1px solid var(--line);padding:12px 0}.code:first-of-type{border-top:0}
-.pb{height:12px;background:#dbe3e0;border-radius:6px;overflow:hidden;margin:6px 0}.pb i{display:block;height:100%;background:var(--teal)}
+.pb{height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:6px 0}.pb i{display:block;height:100%;background:var(--teal)}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 8px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
 .tr{display:block;width:100%;text-align:start;font-weight:400;padding:10px 12px;content-visibility:auto;contain-intrinsic-size:auto 120px}.tr .t{display:flex;justify-content:space-between;font-weight:700;font-size:18px;gap:8px}
-.tr.idle{background:#f6f8f7;color:var(--mute);contain-intrinsic-size:auto 80px}
+.tr.idle{background:#f8fafc;color:var(--mute);contain-intrinsic-size:auto 80px}
 .tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:14px;font-weight:600;background:var(--slate2)}.tag.r{background:var(--red2);color:var(--red)}.tag.g{background:var(--teal2);color:var(--teal)}.tag.a{background:var(--amb2);color:#5e3a00}
 table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute)}
 .rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;min-height:54px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;text-align:start;justify-items:start;font-weight:400}.rg:last-child{border-bottom:0}.rg.hd{min-height:0;color:var(--mute);font-size:14px;font-weight:600;align-items:center}.rg[aria-pressed=true]{background:var(--teal2)}.rg.dv{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.rg.dv span:nth-child(2){grid-column:1;font-size:14.5px;color:var(--mute)}.rg.dv span:nth-child(3){grid-column:2;grid-row:1/3;font-size:14px;align-self:center}
 td.yes{color:var(--teal);font-weight:800;text-align:center}td.no{color:var(--mute);text-align:center}
 .dbt{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}.dbt th,.dbt td{white-space:nowrap;padding:9px 12px}
-pre.raw{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#12302d;color:#fff;padding:12px;border-radius:8px;font:18px/1.5 ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;margin:0 0 10px}
+pre.raw{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#0f2a5c;color:#fff;padding:12px;border-radius:8px;font:18px/1.5 ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;margin:0 0 10px}
 .teach{display:grid;grid-template-columns:1fr 62px 62px;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.teach .s{grid-column:1/-1}.teach input{padding:4px;text-align:center}
 .head{font-size:clamp(34px,11vw,60px);font-weight:800;line-height:1.2;padding:18px 14px;border-radius:8px;color:#fff;margin-bottom:12px}.head small{display:block;font-size:17px;font-weight:600;line-height:1.45}
 nav{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav button{border:0;border-radius:0;min-height:64px;padding:4px 1px;font-size:14px;background:none;flex-direction:column;gap:0;border-top:4px solid transparent}
-nav button[aria-current=page]{border-top-color:var(--teal);color:var(--teal)}nav em{font-style:normal;background:var(--amb);color:#fff;border-radius:9px;padding:0 7px;font-size:13px;line-height:1.4}
+nav button[aria-current=page]{border-top-color:var(--nav);color:var(--nav)}nav em{font-style:normal;background:var(--amb);color:#fff;border-radius:9px;padding:0 7px;font-size:13px;line-height:1.4}
 dialog{border:0;border-radius:10px;padding:16px;width:min(94vw,520px);max-height:88vh;overflow:auto;color:var(--ink)}dialog::backdrop{background:#0009}
 dialog video{width:100%;max-height:58vh;background:#000;border-radius:8px}
 #toast{position:fixed;inset-inline:12px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--bar);color:#fff;padding:12px 14px;border-radius:8px;z-index:20;font-weight:600}
 /* ----- stronger look, icons, motion ----- */
-body{background:linear-gradient(180deg,#dfe9e6 0,#eef2f0 320px);padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-.card,.tr{border-radius:14px;box-shadow:0 1px 2px #12302d14,0 6px 18px #12302d0f}button,.btn,input,select,textarea{border-radius:11px}
-button,.btn{transition:transform .12s,background .15s,box-shadow .15s}button:active,.btn:active{transform:scale(.97)}.pri{box-shadow:0 3px 10px #0b6e6440}
-header{align-items:center;background:linear-gradient(120deg,#0b2422,#12473f);position:relative;z-index:6}
+body{background:linear-gradient(180deg,#e4ebf6 0,#f3f6fb 320px);padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.card,.tr{border-radius:14px;box-shadow:0 1px 2px #0f2a5c14,0 6px 18px #0f2a5c0f}button,.btn,input,select,textarea{border-radius:11px}
+button,.btn{transition:transform .12s,background .15s,box-shadow .15s}button:active,.btn:active{transform:scale(.97)}.pri{box-shadow:0 3px 10px #04785740}
+header{align-items:center;background:linear-gradient(120deg,#081738,#17407f);position:relative;z-index:6}
 header .hb{display:flex;gap:4px}header button{min-height:44px;min-width:44px;padding:0 8px;background:#ffffff14;border-color:#ffffff30;color:#fff;font-size:15px}header button:active{background:#ffffff38}header button:disabled{opacity:.35}
-header .ht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;font-size:15px}header .ht #hR{font-weight:400;font-size:13px;color:#c9dfda;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;font-size:15px}header .ht #hR{font-weight:400;font-size:13px;color:#c7d5ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}[dir=rtl] .flip{transform:scaleX(-1)}
-nav{grid-template-columns:repeat(6,1fr);box-shadow:0 -6px 20px #12302d1f}nav button{position:relative;font-size:12.5px;line-height:1.2;gap:2px;min-width:0}nav button[aria-current=page]{background:linear-gradient(180deg,var(--teal2),#fff)}nav em{position:absolute;top:2px;inset-inline-end:6px}
+nav{grid-template-columns:repeat(6,1fr);box-shadow:0 -6px 20px #0f2a5c1f}nav button{position:relative;font-size:12.5px;line-height:1.2;gap:2px;min-width:0}nav button[aria-current=page]{background:linear-gradient(180deg,var(--nav2),#fff)}nav em{position:absolute;top:2px;inset-inline-end:6px}
 main.in>*{animation:rise .32s both cubic-bezier(.2,.7,.3,1)}main.in>:nth-child(2){animation-delay:.04s}main.in>:nth-child(3){animation-delay:.08s}main.in>:nth-child(n+4){animation-delay:.12s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes grow{from{width:0}}main.in .pb i{animation:grow .7s .1s both}@keyframes pulse{50%{box-shadow:0 0 0 4px #b3141c55}}
-main.xl{max-width:1680px}.pb i{border-radius:6px}.pb.two{position:relative}.pb.two i{position:absolute;inset-block:0;inset-inline-start:0;background:#e0a400}.pb.two i+i{background:var(--teal)}
-.hero{background:linear-gradient(130deg,#0b2422,#0f5a50);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.hero h1{margin:0 0 4px}.hero p{margin:0;color:#d5e8e4}.hero>div:last-child{flex:1 1 180px;min-width:0}.hero button{color:var(--ink);margin-top:10px}
-.ring{--p:0;--d:0;width:108px;height:108px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#43d1bb calc(var(--d)*1%),#ffd24d 0 calc(var(--p)*1%),#ffffff2b 0)}.ring>span{width:82px;height:82px;border-radius:50%;background:#0d3632;color:#fff;display:grid;place-items:center;font-size:25px;font-weight:800}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:10px;margin-bottom:12px}.tiles button{flex-direction:column;align-items:flex-start;text-align:start;min-height:112px;padding:14px;justify-content:space-between;border-color:var(--line);border-radius:16px;box-shadow:0 6px 18px #12302d12;line-height:1.3}.tiles .ic{width:32px;height:32px;color:var(--teal)}.tiles button:first-child{background:var(--teal);color:#fff}.tiles button:first-child .ic{color:#ffd24d}.tiles small{font-weight:400;font-size:13px;color:var(--mute)}.tiles button:first-child small{color:#d5efea}
-@media(hover:hover){.tiles button:hover,.cell:hover,.pjc .dr:hover{transform:translateY(-2px);box-shadow:0 8px 20px #12302d2e}}
+main.xl{max-width:2400px}.pb i{border-radius:6px}.pb.two{position:relative}.pb.two i{position:absolute;inset-block:0;inset-inline-start:0;background:#d97706}.pb.two i+i{background:var(--teal)}
+.hero{background:linear-gradient(130deg,#081738,#1d4e9a);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.hero h1{margin:0 0 4px}.hero p{margin:0;color:#d6e2f5}.hero>div:last-child{flex:1 1 180px;min-width:0}.hero button{color:var(--ink);margin-top:10px}
+.ring{--p:0;--d:0;width:108px;height:108px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#34d399 calc(var(--d)*1%),#fbbf24 0 calc(var(--p)*1%),#ffffff2b 0)}.ring>span{width:82px;height:82px;border-radius:50%;background:#0c2350;color:#fff;display:grid;place-items:center;font-size:25px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:10px;margin-bottom:12px}.tiles button{flex-direction:column;align-items:flex-start;text-align:start;min-height:112px;padding:14px;justify-content:space-between;border-color:var(--line);border-radius:16px;box-shadow:0 6px 18px #0f2a5c12;line-height:1.3}.tiles .ic{width:32px;height:32px;color:var(--nav)}.tiles button:first-child{background:var(--nav);color:#fff}.tiles button:first-child .ic{color:#fbbf24}.tiles small{font-weight:400;font-size:13px;color:var(--mute)}.tiles button:first-child small{color:#d6e2f5}
+@media(hover:hover){.tiles button:hover,.cell:hover,.pjc .dr:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0f2a5c2e}}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--mute)}.kpi b{display:block;font-size:26px;line-height:1.25;color:var(--ink)}.kpi .r b{color:var(--red)}.kpi .t b{color:var(--teal)}.kpi .a b{color:var(--amb)}
 /* ----- interactive layout ----- */
 .map{direction:ltr;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;-webkit-overflow-scrolling:touch}.map h3{margin:4px 0 6px;font-size:16px;position:sticky;left:0;width:max-content}.mr{display:flex;gap:6px;margin-bottom:12px;min-width:max-content}.mz{flex:1 1 auto}.mz>p{direction:auto;font-size:12.5px;line-height:1.3;margin:4px 0 0;color:var(--mute);text-align:center;contain:inline-size;overflow-wrap:normal}.mz>div{display:flex;gap:3px}
-.cell{--p:0;flex:1 0 46px;width:46px;height:62px;min-height:62px;padding:3px 0;border-radius:8px;flex-direction:column;gap:0;font-size:14px;line-height:1.25;border:1px solid #a9b9b4;background:linear-gradient(0deg,#ffd24d calc(var(--p)*1%),#fff 0);color:var(--ink)}.cell small{font-size:12px;font-weight:600}
-.cell.non{background:#edf1ef;color:var(--mute);border-style:dashed}.cell.full{background:var(--teal);color:#fff;border-color:var(--teal)}.cell.del{background:#2f4a78;color:#fff;border-color:#2f4a78}.cell.late{outline:3px solid var(--red);outline-offset:-1px;animation:pulse 1.6s infinite}.cell.dim{opacity:.28}
+.cell{--p:0;flex:1 0 46px;width:46px;height:62px;min-height:62px;padding:3px 0;border-radius:8px;flex-direction:column;gap:0;font-size:14px;line-height:1.25;border:1px solid #a3b1c6;background:linear-gradient(0deg,#fbbf24 calc(var(--p)*1%),#fff 0);color:var(--ink)}.cell small{font-size:12px;font-weight:600}
+.cell.non{background:#eef2f7;color:var(--mute);border-style:dashed}.cell.full{background:var(--teal);color:#fff;border-color:var(--teal)}.cell.del{background:#0f2a5c;color:#fff;border-color:#0f2a5c}.cell.late{outline:3px solid var(--red);outline-offset:-1px;animation:pulse 1.6s infinite}.cell.dim{opacity:.28}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:12px}.lg span::before{content:"";display:inline-block;width:16px;height:16px;border-radius:4px;margin-inline-end:6px;vertical-align:-3px;background:var(--c);border:1px solid #0003}
 .pjc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-bottom:12px}.pjc .card{margin:0}.pjc .hd{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:20px}
 .dr{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;padding:9px 11px;margin-top:8px;font-weight:400;border-color:var(--line);align-items:center;justify-items:start}.dr>:nth-child(2){justify-self:end;font-weight:800}.dr .pb,.dr small{grid-column:1/-1;width:100%;margin:2px 0;font-size:13.5px;color:var(--mute)}.dr.l{border-color:var(--red);background:#fff6f6}
@@ -134,7 +134,7 @@ main.xl{max-width:1680px}.pb i{border-radius:6px}.pb.two{position:relative}.pb.t
 /* ----- value stream map ----- */
 .vs{overflow-x:auto;padding-bottom:8px;margin-bottom:12px}.vs>div{min-width:1180px}.vt{display:grid;grid-template-columns:220px 1fr 300px 1fr 260px;align-items:center;text-align:center;font-size:14px}.vt .bx{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px;font-weight:700;font-size:17px}.vt .bx small{display:block;font-weight:400}.ar{position:relative;padding:0 10px 10px;border-bottom:2px solid var(--ink);margin:0 10px}.ar::after{content:"";position:absolute;bottom:-7px;inset-inline-start:-3px;border:6px solid transparent;border-inline-end:10px solid var(--ink);border-inline-start:0}.ar.on::after{inset-inline:auto -3px;border-inline-start:10px solid var(--ink);border-inline-end:0}
 .vi{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:14px;margin:12px 0 4px;color:var(--mute)}.vi span::after{content:"↓";display:block;font-size:24px;line-height:1;color:var(--ink)}
-.vf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.vf section{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:start}.tri{width:44px;height:38px;margin:10px auto 0;background:#ffd24d;clip-path:polygon(50% 0,100% 100%,0 100%);display:grid;place-items:end center;font-weight:800}.tri+i{display:block;text-align:center;font-style:normal;font-size:24px;line-height:1}
+.vf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.vf section{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:start}.tri{width:44px;height:38px;margin:10px auto 0;background:#fbbf24;clip-path:polygon(50% 0,100% 100%,0 100%);display:grid;place-items:end center;font-weight:800}.tri+i{display:block;text-align:center;font-style:normal;font-size:24px;line-height:1}
 .vb{display:block;width:100%;padding:0;overflow:hidden;border:2px solid var(--ink);text-align:start;border-radius:10px}.vb>b{display:block;text-align:center;padding:9px 4px;border-bottom:2px solid var(--ink);font-size:17px}.vb>span{display:flex;justify-content:space-between;gap:6px;padding:5px 9px;border-bottom:1px solid var(--line);font-size:14px;font-weight:400}.vb>span:last-child{border:0}.vb .q{background:#fff3c4;color:#8a1016;font-weight:700}
 .vl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px}.vl div{display:grid;grid-template-columns:62px 1fr;text-align:center;font-weight:700;font-size:14px}.vl i{font-style:normal;border-top:3px solid var(--ink);border-inline-end:3px solid var(--ink);height:44px;padding-top:4px;white-space:nowrap}.vl s{text-decoration:none;border-bottom:3px solid var(--ink);border-inline-end:3px solid var(--ink);height:44px;padding-top:12px}.vl div:last-child s{border-inline-end:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -142,6 +142,17 @@ main.xl{max-width:1680px}.pb i{border-radius:6px}.pb.two{position:relative}.pb.t
 #hT{white-space:nowrap}
 @media(max-width:420px){#hT{display:none}#hR{white-space:normal;font-size:13px}#nav button{font-size:11px;letter-spacing:-.2px;overflow-wrap:normal;padding-inline:0}}
 .vb span.q b{font-size:12px;white-space:nowrap}
+/* ----- floor plan and its editor ----- */
+h1,h2{color:var(--nav)}.hero h1{color:#fff}
+.plan{direction:ltr;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.pl{position:relative;transform-origin:0 0}.pl>*{position:absolute;margin:0}
+.pl .cell{height:auto;min-height:0;min-width:0;padding:0;border-radius:10px;border-width:3px;font-size:42px;line-height:1.05;font-weight:800;transition:none}.pl .cell small{font-size:32px;font-weight:700}.pl .cell.late{outline-width:9px}
+.it{display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;border-radius:8px;line-height:1.15;user-select:none;-webkit-user-select:none}.it b{max-width:100%}
+.ks{background:var(--nav);color:#fff;font-size:38px;letter-spacing:1px}.kz{border:3px solid var(--nav);border-top-width:8px;background:var(--nav2);color:var(--nav);font-size:25px;padding:2px 8px;container-type:inline-size}.kb{border:3px solid #64748b;background:#f8fafc;color:#334155;font-size:32px;padding:6px}
+.pv button,.edb button{min-width:46px}@media(max-width:899px){.ks{justify-content:flex-start;padding:0 20px}}.ka{color:#2563a8;font-size:52px;font-weight:800}.ka i{position:absolute;inset:0;display:flex;justify-content:space-around;align-items:center;font-style:normal;line-height:.7}.ka u{text-decoration:none}.ka b{background:#fff;padding:0 16px;font-size:30px;position:relative}
+.ed .kt{border:3px solid #a3b1c6;background:#eef2f7;font-size:42px;font-weight:800}.ed [data-i]{cursor:move;touch-action:none}.ed .on{outline:8px solid #2f7be5;outline-offset:1px;z-index:3}.ed{height:min(68vh,760px)}.ed .pl{background:conic-gradient(from 90deg at 2px 2px,#0000 90deg,#dfe7f2 0) 0 0/50px 50px}#mq{border:5px dashed #2f7be5;background:#2f7be522;z-index:5}
+.edb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}.edb button{min-height:46px;padding:6px 12px;font-size:15px}[aria-pressed=true].edb,.edb [aria-pressed=true],.pv [aria-pressed=true]{background:var(--nav);color:#fff}
+.edg{display:grid;gap:12px}.edg>*{min-width:0}@media(min-width:900px){.edg{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.edp{max-height:68vh;overflow:auto}}@media(max-width:899px){.ed{height:46vh}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pad span{grid-column:1/-1}.pad button{font-size:24px}.pad [data-id=u]{grid-column:2}.pad [data-id=l]{grid-column:1}
 </style>
 </head>
 <body>
@@ -636,8 +647,8 @@ async function saveLayout(text, isDefault) {
   const { list, bad } = parseLayout(text);
   if (!list.length) throw new Fail(h`مفيش ولا سطر مفهوم. كل سطر لازم يكون: رقم الترولي، المنطقة، السعة. التوزيع القديم زي ما هو.`);
   const sum = { ts: Date.now(), n: list.length, bad: bad.slice(0, 5), badN: bad.length, isDefault: !!isDefault };
-  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'); s.clear(); list.forEach(x => s.put(x)); t.objectStore('meta').put({ k: 'layoutSum', v: sum }); t.objectStore('meta').delete('map'); });
-  S.layout = new Map(list.map(x => [x.no, x])); S.meta.layoutSum = sum; delete S.meta.map;
+  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'); s.clear(); list.forEach(x => s.put(x)); t.objectStore('meta').put({ k: 'layoutSum', v: sum }); t.objectStore('meta').delete('map'); t.objectStore('meta').delete('lay'); });
+  S.layout = new Map(list.map(x => [x.no, x])); S.meta.layoutSum = sum; delete S.meta.map; delete S.meta.lay;
 }
 
 /* ===== 5. Ticket parser =====
@@ -973,9 +984,9 @@ function readRoute() {
 }
 function render() {
   if (!me()) return loginScreen(); $('#nav').hidden = false;
-  const t = cur(); main.className = (V.fresh ? 'in ' : '') + (['map', 'vsm'].includes(V.route) ? 'xl' : ''); V.fresh = false; put(main, allowed(V.route) ? VIEWS[V.route]() : h`<h1>مش مسموح</h1><div class="info">الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.</div>`); headerBar();
+  const t = cur(); main.className = (V.fresh ? 'in ' : '') + (['map', 'vsm', 'layedit'].includes(V.route) ? 'xl' : ''); V.fresh = false; put(main, allowed(V.route) ? VIEWS[V.route]() : h`<h1>مش مسموح</h1><div class="info">الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.</div>`); headerBar();
   put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
-  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb', 'vsm', 'dbs', 'me', 'users'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${icon(r)}${n}${x > 0 && h`<em>${x}</em>`}</button>`;
+  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'map' && V.route === 'layedit') || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb', 'vsm', 'dbs', 'me', 'users'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${icon(r)}${n}${x > 0 && h`<em>${x}</em>`}</button>`;
   put($('#nav'), h`${tab('map', 'اللاي أوت')}${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
   if (V.route === 'setup' && allowed('setup')) storageBox();
   keepFocus();
@@ -1534,7 +1545,7 @@ const ACT = {
     await tx(['formats'], x => { x.objectStore('formats').put(f); }); S.formats.set(f.k, f); V.teach = null; tell(); render(); toast(h`القاعدة اتحفظت واتطبقت.`); scrollTo(0, 0);
   },
   async teachDel() { const k = splitRaw(V.tRaw).key; await tx(['formats'], x => { x.objectStore('formats').delete(k); }); S.formats.delete(k); V.teach = null; tell(); render(); toast(h`القاعدة اتمسحت.`); },
-  async laySave() { await importWith('layout', () => saveLayout($('#lt').value)); },
+  async laySave() { if (S.meta.lay && !await ask(h`<h2>تلغي تعديلات اللاي أوت؟</h2><p>الحفظ من هنا هيرسم اللاي أوت من الأول، والتعديلات اللي عملتها بإيدك هتضيع.</p>`, 'كمّل', 'رجوع', true)) return; await importWith('layout', () => saveLayout($('#lt').value)); },
   async layDef() { if (await ask(h`<h2>ترجّع التوزيع الافتراضي؟</h2><p>التوزيع اللي عندك هيتمسح.</p>`, 'رجّعه', 'رجوع', true)) await importWith('layout', () => saveLayout(DEFAULT_LAYOUT, true)); },
   async scopeSave() { await setMeta('scope', { usual: $('#sU').value, out: $('#sO').value, words: $('#sW').value }); reindex(); tell(); render(); toast(h`النطاق اتحفظ.`); },
   async wipe() {
@@ -1612,13 +1623,15 @@ function parseMap(rows) {
     let lab = null; for (let k = i + 1; k < rows.length && k < i + 4; k++) { if (rows[k].filter(isN).length >= 10) break; if (rows[k].some(v => v && !isN(v))) { lab = rows[k]; break; } } if (!lab) return;
     for (const cols of runs) {
       const zones = []; let last = null;
-      for (const c of cols) { const v = lab[c]; if (v && !isN(v)) zones.push(last = { z: v.replace(/\s+/g, ' ').trim(), nos: [] }); if (last) { last.nos.push(trKey(r[c])); n++; } }
+      for (const c of cols) { const v = lab[c]; if (v && !isN(v)) zones.push(last = { z: v.replace(/\s+/g, ' ').trim(), nos: [], x: c }); if (last) { last.nos.push(trKey(r[c])); n++; } }
       if (!zones.length) continue; let name = '';
       for (let k = 0; k < i && !name; k++) for (let c = cols[0]; c >= 0; c--) if (/location|موقع/i.test((rows[k] || [])[c] || '')) { name = rows[k][c]; break; }
-      if (!secs.has(name)) secs.set(name, []); secs.get(name).push(zones);
+      if (!secs.has(name)) secs.set(name, { rows: [], ex: [] }); const q = secs.get(name); if (q.at !== i) { q.at = i; q.rows.push([]); } q.rows[q.rows.length - 1].push(...zones);
+      // A name printed beside the numbers, such as an office, is a place on the floor too.
+      const end = cols[cols.length - 1], nx = (runs[runs.indexOf(cols) + 1] || [1e9])[0]; for (let c = end + 1; c < Math.min(nx, r.length); c++) if (r[c] && !isN(r[c])) q.ex.push({ r: q.rows.length - 1, x: c, t: r[c].replace(/\s+/g, ' ').trim() });
     }
   });
-  return { n, secs: [...secs].map(([name, rows]) => ({ name, rows })) };
+  return { n, secs: [...secs].map(([name, { rows, ex }]) => { const x0 = Math.min(...rows.flat().map(z => z.x), ...ex.map(e => e.x)); rows.flat().forEach(z => { z.x -= x0; }); ex.forEach(e => { e.x -= x0; }); return { name, rows, ex }; }) };
 }
 // Capacity sheet: a line with an empty "Actual" shares the trolleys of the line above it (merged cell).
 function parseCap(rows) {
@@ -1632,14 +1645,15 @@ function parseCap(rows) {
   return out.length ? { rows: out, per, days: dm ? +dm[1] : null } : null;
 }
 async function importLayout(f) {
+  if (S.meta.lay && !await ask(h`<h2>تلغي تعديلات اللاي أوت؟</h2><p>الاستيراد هيرسم اللاي أوت من الأول، والتعديلات اللي عملتها بإيدك هتضيع.</p>`, 'كمّل', 'رجوع', true)) throw new Fail(h`ما اتغيرش حاجة.`);
   const buf = await f.arrayBuffer(), u = new Uint8Array(buf); if (u[0] !== 0x50 || u[1] !== 0x4B) return saveLayout(decode(buf));
   const all = []; for (const get of await readTables(f)) all.push(await get());
   const map = all.map(parseMap).sort((a, b) => b.n - a.n)[0], cap = all.map(parseCap).find(Boolean) || null;
   if (!map || !map.n) { if (cap) return setMeta('cap', cap); const t = all.find(r => parseLayout(r.map(x => x.join('\t')).join('\n')).list.length); if (t) return saveLayout(t.map(x => x.join('\t')).join('\n')); throw new Fail(h`مش لاقي في الملف أرقام أماكن تحتها أسامي مناطق. اللاي أوت القديمة زي ما هي.`); }
   const list = [], seen = new Set(); map.secs.forEach(s => s.rows.forEach(r => r.forEach(z => z.nos.forEach(no => { if (!seen.has(no)) { seen.add(no); list.push({ no, zone: z.z, cap: (S.layout.get(no) || {}).cap || null }); } }))));
   const sum = { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false, file: f.name };
-  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'), m = t.objectStore('meta'); s.clear(); list.forEach(x => s.put(x)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'map', v: map.secs }); if (cap) m.put({ k: 'cap', v: cap }); });
-  S.layout = new Map(list.map(x => [x.no, x])); Object.assign(S.meta, { layoutSum: sum, map: map.secs }, cap && { cap });
+  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'), m = t.objectStore('meta'); s.clear(); list.forEach(x => s.put(x)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'map', v: map.secs }); m.delete('lay'); if (cap) m.put({ k: 'cap', v: cap }); });
+  S.layout = new Map(list.map(x => [x.no, x])); Object.assign(S.meta, { layoutSum: sum, map: map.secs }, cap && { cap }); delete S.meta.lay;
 }
 // Without a floor plan the map is drawn from the plain trolley list, 30 places a row.
 function mapSecs() {
@@ -1696,22 +1710,22 @@ const dueText = d => { const m = Math.round((d.due - Date.now()) / 6e4), a = Mat
 /* ----- Interactive layout screen ----- */
 const derName = d => d.p ? L(d.p) : h`ترولي ${L(d.no)}`;
 const two = (p, d) => h`<div class="pb two"><i style="width:${p}%"></i><i style="width:${d}%"></i></div>`;
-function cellHtml(no, D, due) {
-  const us = D.by.get(no) || [], see = us.filter(u => !V.wk || u.wk === V.wk), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}</button>`;
+function cellHtml(no, D, due, pos = '') {
+  const us = D.by.get(no) || [], see = us.filter(u => !V.wk || u.wk === V.wk), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" style="${pos}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}</button>`;
   const pct = Math.floor(avg(list, u => u.pct)), del = list.every(u => u.del), late = list.some(u => !u.del && due[dueKey(u.wk, u.p, no)] <= Date.now()), st = del ? 'del' : pct >= 100 ? 'full' : 'part';
-  return h`<button type="button" class="cell ${st} ${late ? 'late' : ''} ${V.wk && !see.length ? 'dim' : ''}" style="--p:${pct}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} ${del ? 'اتسلّم' : pct + '%'}">${no}<small>${del ? '✓' : pct + '%'}</small></button>`;
+  return h`<button type="button" class="cell ${st} ${late ? 'late' : ''} ${V.wk && !see.length ? 'dim' : ''}" style="${pos};--p:${pct}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} ${del ? 'اتسلّم' : pct + '%'}">${no}<small>${del ? '✓' : pct + '%'}</small></button>`;
 }
 const todoRow = d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${L(d.wk)}</span>`} ${dueText(d)}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}<small>${!d.us.length ? 'لسه ما بدأش' : [d.nos.length > 1 ? 'تروليات ' : 'ترولي ', L(d.nos.join(', '))]}${d.miss > 0 && h` · ناقص ${L(n0(d.miss))} صف`}${d.left > 0 && h` · فاضل ${L(n0(d.left))} ليد`}${d.miss === null && ' · من غير قايمة تجهيز'}</small></button>`;
 VIEWS.map = () => {
-  const D = dash(V.wk), due = S.meta.due || {}, secs = mapSecs(), on = new Set(), real = S.meta.layoutSum && !S.meta.layoutSum.isDefault; if (V.wk && !D.weeks.includes(V.wk)) { V.wk = ''; return VIEWS.map(); }
-  D.by = new Map(); D.live.forEach(u => { if (!D.by.has(u.no)) D.by.set(u.no, []); D.by.get(u.no).push(u); }); secs.forEach(s => s.rows.forEach(r => r.forEach(z => z.nos.forEach(n => on.add(n)))));
+  const D = dash(V.wk), due = S.meta.due || {}, plan = layOf().items, on = new Set(), real = S.meta.layoutSum && !S.meta.layoutSum.isDefault; if (V.wk && !D.weeks.includes(V.wk)) { V.wk = ''; return VIEWS.map(); }
+  D.by = new Map(); D.live.forEach(u => { if (!D.by.has(u.no)) D.by.set(u.no, []); D.by.get(u.no).push(u); }); plan.forEach(i => { if (i.t === 't') on.add(i.no); });
   const off = [...D.by.keys()].filter(n => !on.has(n)), hot = D.todo.filter(d => d.rank < 2), n = V.allTodo ? D.todo.length : 12;
   return h`<h1>اللاي أوت</h1>${hot.length > 0 && h`<div class="card" id="hot" style="border-color:var(--red)"><h2>لازم يخلصوا الشيفت ده: ${L(hot.length)}</h2>${hot.map(todoRow)}</div>`}
   ${!real && h`<div class="warn">دي أماكن افتراضية للتجربة. استورد ملف اللاي أوت بتاعكم.</div>`}${errBox('layout')}
   <div class="card"><p class="note">دوس على أي ترولي علشان تقول اتملى قد إيه أو اتسلّم. اللي بيتمسح بيتحدّث لوحده.</p>
-  ${secs.map(s => h`<div class="map" tabindex="0">${s.name && h`<h3>${L(s.name)}</h3>`}${s.rows.map(r => h`<div class="mr">${r.map(z => h`<div class="mz" style="flex-grow:${z.nos.length}"><div>${z.nos.map(no => cellHtml(no, D, due))}</div><p dir="auto">${z.z}</p></div>`)}</div>`)}</div>`)}
+  ${viewBar(plan)}${planHtml(plan, (i, pos) => cellHtml(i.no, D, due, pos))}${allowed('layedit') && h`<button type="button" class="wide" style="margin-bottom:10px" data-act="layEdit">عدّل اللاي أوت</button>`}
   ${off.length > 0 && h`<div class="map"><h3>مش على اللاي أوت</h3><div class="mr"><div class="mz"><div>${off.map(no => cellHtml(no, D, due))}</div></div></div></div>`}
-  <div class="lg"><span style="--c:#edf1ef">فاضي</span><span style="--c:#ffd24d">بيتملى</span><span style="--c:var(--teal)">كامل</span><span style="--c:#2f4a78">اتسلّم</span><span style="--c:#fff;outline:0"><b style="color:var(--red)">إطار أحمر = متأخر</b></span></div>
+  <div class="lg"><span style="--c:#eef2f7">فاضي</span><span style="--c:#fbbf24">بيتملى</span><span style="--c:var(--teal)">كامل</span><span style="--c:var(--nav)">اتسلّم</span><span style="--c:#fff;outline:0"><b style="color:var(--red)">إطار أحمر = متأخر</b></span></div>
   <h2>البلان</h2><div class="chips" id="wks"><button type="button" data-act="mWeek" data-id="" aria-pressed="${String(!V.wk)}">الكل</button>${D.weeks.map(w => h`<button type="button" data-act="mWeek" data-id="${w}" aria-pressed="${String(w === V.wk)}">${L(w)}</button>`)}</div></div>
   <div class="kpi" id="kpi"><div class="a"><b>${L(D.pct + '%')}</b>اتملى</div><div class="t"><b>${L(D.del + '%')}</b>اتسلّم</div><div class="r"><b>${L((100 - D.del) + '%')}</b>فاضل على التسليم</div><div><b>${L(D.nDone + ' / ' + D.ders.length)}</b>أكواد اتسلّمت</div></div>
   ${D.pjs.length ? h`<h2>البروجكتات</h2><div class="pjc">${D.pjs.map(x => h`<div class="card"><div class="hd"><span>${x.k === '-' ? 'من غير بروجكت' : L(x.k)}</span><span>${L(x.pct + '%')}</span></div>${two(x.pct, x.del)}<p class="note">اتملى ${L(x.pct + '%')} · اتسلّم ${L(x.del + '%')} · فاضل ${L((100 - x.del) + '%')}${x.cut && h`<br>القص: ${frac(x.cut[1], x.cut[0])} (${L(Math.floor(100 * x.cut[1] / x.cut[0]) + '%')})`}</p>${(V.pjo === x.k ? x.ders : x.ders.slice(0, 6)).map(d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.done && h`<span class="tag g">اتسلّم</span>`}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}</button>`)}${x.ders.length > 6 && h`<button type="button" class="wide" style="margin-top:8px" data-act="mPj" data-id="${x.k}">${V.pjo === x.k ? 'اعرض أقل' : h`اعرض الكل (${L(x.ders.length)})`}</button>`}</div>`)}</div>` : h`<div class="info">لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.</div>`}
@@ -1745,7 +1759,7 @@ function drawSheet() {
   if (!sheet.open) sheet.showModal();
 }
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); }); sheet.addEventListener('close', () => { V.sh = null; keepFocus(); });
-const redraw = () => { const y = scrollY, m = [...document.querySelectorAll('.map')].map(x => x.scrollLeft); render(); document.querySelectorAll('.map').forEach((x, i) => { x.scrollLeft = m[i]; }); scrollTo(0, y); drawSheet(); };
+const redraw = () => { const y = scrollY, m = [...document.querySelectorAll('.map,.plan')].map(x => x.scrollLeft); render(); document.querySelectorAll('.map,.plan').forEach((x, i) => { x.scrollLeft = m[i]; }); scrollTo(0, y); drawSheet(); };
 const blank = no => ({ no, load: 1, status: 'open', codes: [], openedAt: Date.now() });
 const trOf = no => clone(S.trolleys.get(no) || blank(no)), unitC = (t, i) => i === 'w' ? t.w : t.codes[+i];
 // A delivered load leaves a permanent record when the trolley is emptied, so week and project shares stay right.
@@ -1826,7 +1840,7 @@ Object.assign(ACT, {
 /* ===== 9f. Users. Kept on this device; this keeps honest people in their own role, it is not server security ===== */
 // Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work.
 const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
-const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1 };
+const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1 };
 const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
 const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
 let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
@@ -1903,6 +1917,139 @@ Object.assign(ACT, {
   async uReset() { const x = S.users.get(V.uSel); if (x.u === who) { toast(h`غيّر الباسورد بتاعك من «حسابي».`); return; } const p = await ask(h`<h2>باسورد جديد للمستخدم ${L(x.u)}</h2><label for="rp">باسورد أول مرة</label><input id="rp" class="ltr" value="123" autocomplete="off"><p class="note">هيتطلب منه يغيّره أول ما يدخل.</p>`, 'صفّر الباسورد'); if (!p) return; const b = badPw(p, p); if (b) { toast(b); return; } await saveUser(Object.assign({}, x, newPw(p), { must: true })); render(); toast(h`اتحفظ.`); },
   async uDel() { const u = V.uSel; if (u === who || lastBoss(u)) { toast(h`مش هينفع تمسح الحساب ده.`); return; } if (!await ask(h`<h2>تمسح حساب ${L(u)}؟</h2><p>الشغل اللي سجله هيفضل محفوظ.</p>`, 'امسح الحساب', 'رجوع', true)) return; await tx(['users'], t => { t.objectStore('users').delete(u); }); S.users.delete(u); V.uSel = ''; tell(); render(); }
 });
+
+/* ===== 9h. Floor plan: drawn like the factory's own sheet, and editable like a slide ===== */
+// Everything is placed in centimetres. Items: t trolley, z zone label, s section title, a walkway, b room.
+const TW = 100, TH = 130, TG = 10, SNAP = 10;
+function buildLay(secs) {
+  const items = [], P = TW + TG; let n = 0, X = 0; const add = o => { o.id = 'i' + (++n); items.push(o); return o; };
+  secs.forEach(s => {
+    const rows = s.rows.map(r => { let at = 0; return r.map(z => { const c = z.x ?? at; at = c + z.nos.length; return { z, c }; }); }), ex = s.ex || [], cols = Math.max(1, ...rows.flat().map(({ z, c }) => c + z.nos.length), ...ex.map(e => e.x + 1));
+    if (s.name) add({ t: 's', text: s.name, x: X, y: 0, w: cols * P - TG, h: 60 });
+    let y = 90; const f = rows[0] && rows[0].flatMap(o => o.z.nos), back = f && +f[0] > +f[f.length - 1];
+    rows.forEach((r, i) => {
+      r.forEach(({ z, c }) => { const lb = add({ t: 'z', text: z.z, x: X + c * P, y: y + TH + TG, w: z.nos.length * P - TG, h: 90 }); z.nos.forEach((no, k) => add({ t: 't', no, z: lb.id, x: X + (c + k) * P, y, w: TW, h: TH })); });
+      ex.filter(e => e.r === i).forEach((e, k, l) => { const end = Math.min(cols, ...l.filter(o => o.x > e.x).map(o => o.x), ...r.map(o => o.c).filter(c => c > e.x)); add({ t: 'b', text: e.t, x: X + e.x * P, y, w: (end - e.x) * P - TG, h: TH + TG + 90 }); });
+      y += TH + TG + 90; if (i < rows.length - 1) { add({ t: 'a', d: (i % 2 === 0) === !!back ? 'l' : 'r', text: '', x: X, y: y + TG, w: cols * P - TG, h: 60 }); y += 80; }
+    });
+    X += cols * P + 130;
+  });
+  return { v: 1, items };
+}
+const layOf = () => S.meta.lay || buildLay(mapSecs());
+const boxOf = l => l.length ? l.reduce((b, i) => ({ x: Math.min(b.x, i.x), y: Math.min(b.y, i.y), r: Math.max(b.r, i.x + i.w), b: Math.max(b.b, i.y + i.h) }), { x: 1e9, y: 1e9, r: -1e9, b: -1e9 }) : { x: 0, y: 0, r: 1000, b: 600 };
+const secList = l => l.filter(i => i.t === 's').sort((a, b) => a.y - b.y || a.x - b.x);
+// Zoom: a stored number, or a named view that fits the width: everything, or one section.
+const lvNow = l => V.lv !== undefined ? V.lv : innerWidth >= 900 && innerWidth < 1500 ? (secList(l)[0] || {}).id || '' : '';
+function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l); if (!s) return all; const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
+const layW = () => Math.min(document.documentElement.clientWidth, 2400) - 80;
+function scaleOf(l) { const b = viewBox(l), fit = layW() / Math.max(200, b.r - b.x); return V.lz || (innerWidth < 900 ? .46 : fit); }
+const place = (i, b) => `left:${i.x - b.x}px;top:${i.y - b.y}px;width:${i.w}px;height:${i.h}px`;
+// Largest type that fits the zone's box, so short names stay readable.
+const fitText = i => { const t = i.text || ' ', w = Math.max(20, i.w - 26); return Math.floor(Math.max(14, Math.min(34, w / (Math.max(...t.split(/\s+/).map(x => x.length)) * .66), Math.sqrt(w * Math.max(20, i.h - 14) / (t.length * .8))))); };
+const itemIn = i => i.t === 'a' ? h`<i>${(i.d === 'l' ? '‹‹‹ ' : i.d === 'r' ? '››› ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.w / 420)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>${i.text && h`<b dir="auto">${i.text}</b>`}` : h`<b dir="auto" ${i.t === 'z' ? new Safe(`style="font-size:${fitText(i)}px"`) : ''}>${i.text || ''}</b>`;
+function planHtml(l, cell, edit) {
+  const b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit ? l : l.filter(i => i.x < b.r && i.x + i.w > b.x);
+  return h`<div class="plan ${edit ? 'ed' : ''}" id="plan" tabindex="0"><div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}">${i.t === 't' ? i.no : itemIn(i)}</div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
+}
+const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map(i => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.text)}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>`; };
+
+/* ----- Editor. One working copy, with undo; nothing is stored until Save. ----- */
+let ED = null;
+const edIt = id => ED.items.find(i => i.id === id), edSel = () => ED.items.filter(i => ED.sel.has(i.id));
+const snap = v => ED.snap ? Math.round(v / ED.step) * ED.step : Math.round(v);
+function mark() { ED.undo.push(JSON.stringify(ED.items)); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = []; ED.dirty = true; }
+const edDraw = () => { if (V.route !== 'layedit') return; const p = $('#plan'), a = p && [p.scrollLeft, p.scrollTop], y = scrollY; render(); const q = $('#plan'); if (a && q) { q.scrollLeft = a[0]; q.scrollTop = a[1]; } scrollTo(0, y); };
+const busyTr = no => { const t = S.trolleys.get(no); return !!t && (t.codes.length > 0 || !!t.w); };
+const freeNos = n => { const u = new Set(ED.items.filter(i => i.t === 't').map(i => i.no)), o = []; for (let k = Math.max(0, ...[...u].map(Number).filter(Number.isFinite)) + 1; o.length < n; k++) if (!u.has(String(k)) && !S.trolleys.has(String(k))) o.push(String(k)); return o; };
+const newId = () => 'i' + (ED.n = Math.max(ED.n || 0, ...ED.items.map(i => +i.id.slice(1) || 0)) + 1);
+const keep = l => { const b = boxOf(l), dx = b.x < 0 ? -b.x : 0, dy = b.y < 0 ? -b.y : 0; if (dx || dy) l.forEach(i => { i.x += dx; i.y += dy; }); };
+function shift(dx, dy) { const s = edSel(); if (!s.length) return; const b = boxOf(s); dx = Math.max(dx, -b.x); dy = Math.max(dy, -b.y); mark(); s.forEach(i => { i.x += dx; i.y += dy; }); edDraw(); }
+function dup(src) {
+  if (!src.length) return; mark(); const b = boxOf(src), nos = freeNos(src.filter(i => i.t === 't').length), ids = new Map(src.map(i => [i.id, 0])); let n = 0; ED.sel = new Set();
+  const c = src.map(i => { const o = Object.assign({}, i, { id: 'i' + (Math.max(0, ED.n || 0, ...ED.items.map(q => +q.id.slice(1) || 0)) + ++n), y: i.y + (b.b - b.y) + 30 }); ids.set(i.id, o.id); if (o.t === 't') o.no = nos.shift(); ED.sel.add(o.id); return o; });
+  c.forEach(o => { if (o.t === 't' && ids.get(o.z)) o.z = ids.get(o.z); }); ED.items.push(...c); edDraw();
+}
+const EDT = { t: 'ترولي', z: 'اسم منطقة', s: 'عنوان', a: 'ممر', b: 'مكان' };
+VIEWS.layedit = () => {
+  if (!ED) ED = { items: clone(layOf().items), sel: new Set(), undo: [], redo: [], step: SNAP, gap: TG, snap: true, multi: false, dirty: false };
+  const s = edSel(), one = s.length === 1 && s[0], tr = s.filter(i => i.t === 't'), b = s.length && boxOf(s), t0 = ED.items.find(i => i.t === 't') || { w: TW, h: TH }, zs = ED.items.filter(i => i.t === 'z'), nIn = (id, l, v) => h`<div><label for="${id}">${l}</label><input id="${id}" class="ltr" inputmode="numeric" autocomplete="off" value="${v}"></div>`;
+  return h`<h1>تعديل اللاي أوت</h1><p class="note">دوس على أي حاجة واسحبها. اسم المنطقة بيتحرك بتروليّاته. ${ED.dirty && h`<b style="color:var(--red)">فيه تعديلات لسه ما اتحفظتش.</b>`}</p>
+  <div class="edb"><button type="button" class="pri" data-act="edSave">احفظ</button><button type="button" data-act="edQuit">إلغاء</button><button type="button" data-act="edUndo" ${ED.undo.length ? '' : 'disabled'}>تراجع</button><button type="button" data-act="edRedo" ${ED.redo.length ? '' : 'disabled'}>إعادة</button><button type="button" data-act="edMulti" aria-pressed="${String(ED.multi)}">اختيار كذا واحد</button><button type="button" data-act="edSnap" aria-pressed="${String(ED.snap)}">محاذاة للشبكة</button><button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>
+  <div class="edg"><div>${planHtml(ED.items, null, true)}</div><div class="card edp">
+  <details ${s.length ? '' : 'open'}><summary>ضيف</summary><div class="row">${Object.keys(EDT).map(k => h`<button type="button" data-act="edAdd" data-id="${k}">+ ${EDT[k]}</button>`)}</div></details>
+  ${!s.length ? h`<p style="margin-top:10px">مفيش حاجة مختارة. دوس على ترولي أو اسم منطقة.</p><h2>مقاس كل التروليات (سم)</h2><div class="row">${nIn('eTW', 'العرض', t0.w)}${nIn('eTH', 'الارتفاع', t0.h)}</div><p class="note">كل التروليات بنفس المقاس. اللاي أوت بيتظبط لوحده على المقاس الجديد. ${L(TW + ' × ' + TH)} رقم افتراضي، اكتب مقاسكم.</p><button type="button" class="wide" data-act="edSize">طبّق المقاس</button>`
+    : h`<h2 style="margin-top:10px">${one ? EDT[one.t] : h`${L(s.length)} مختارين`} ${one && one.t === 't' && L(one.no)}</h2>
+  ${one && one.t === 't' && h`<div class="row">${nIn('eNo', 'رقم الترولي', one.no)}</div>`}${tr.length > 0 && tr.length === s.length && h`<label for="eZ">المنطقة</label><select id="eZ">${!zs.some(z => z.id === tr[0].z) && h`<option value="">غير محدد</option>`}${zs.map(z => h`<option value="${z.id}" ${z.id === tr[0].z ? 'selected' : ''}>${z.text}</option>`)}</select>`}
+  ${one && one.t !== 't' && h`<label for="eTx">الاسم</label><input id="eTx" autocomplete="off" value="${one.text || ''}">`}${one && one.t === 'a' && h`<label for="eD">الاتجاه</label><select id="eD">${[['l', '←'], ['r', '→'], ['', 'من غير']].map(([v, x]) => h`<option value="${v}" ${one.d === v ? 'selected' : ''}>${x}</option>`)}</select>`}
+  <div class="row">${nIn('eX', 'من الشمال (سم)', b.x)}${nIn('eY', 'من فوق (سم)', b.y)}${one && one.t !== 't' && [nIn('eW', 'العرض (سم)', one.w), nIn('eH', 'الارتفاع (سم)', one.h)]}</div><button type="button" class="wide pri" style="margin-top:8px" data-act="edProp">طبّق</button>
+  <h2 style="margin-top:14px">حرّك</h2><div class="pad" dir="ltr"><span>${nIn('eS', 'المسافة (سم)', ED.step)}</span><button type="button" data-act="edMv" data-id="u" aria-label="فوق">↑</button><button type="button" data-act="edMv" data-id="l" aria-label="شمال">←</button><button type="button" data-act="edMv" data-id="d" aria-label="تحت">↓</button><button type="button" data-act="edMv" data-id="r" aria-label="يمين">→</button></div>
+  <div class="row" style="margin-top:10px"><button type="button" data-act="edDup">انسخ</button><button type="button" class="dan" data-act="edDel">امسح</button></div>
+  ${s.length > 1 && h`<h2 style="margin-top:14px">المسافة بينهم</h2>${nIn('eG', 'المسافة بينهم (سم)', ED.gap)}<div class="row" style="margin-top:8px"><button type="button" data-act="edRow" data-id="x">صف بالعرض</button><button type="button" data-act="edRow" data-id="y">صف بالطول</button></div><div class="row" style="margin-top:8px"><button type="button" data-act="edAl" data-id="x">ساويهم من الشمال</button><button type="button" data-act="edAl" data-id="y">ساويهم من فوق</button></div>`}`}
+  <p class="note" style="margin-top:12px">على الكمبيوتر: ${L('Ctrl+Z')} تراجع، ${L('Ctrl+C / Ctrl+V')} نسخ ولصق، ${L('Delete')} مسح، والأسهم تحريك.</p></div></div>`;
+};
+const cm = id => { const x = $('#' + id), v = x && num(x.value); return v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v); };
+Object.assign(ACT, {
+  lvw(k) { V.lv = k; V.lz = 0; redraw(); }, lzm(d) { const l = V.route === 'layedit' ? ED.items : layOf().items; V.lz = Math.max(.12, Math.min(1.6, scaleOf(l) * (d === '+' ? 1.25 : .8))); V.route === 'layedit' ? edDraw() : redraw(); },
+  layEdit() { V.lz = V.lz || Math.max(.4, Math.min(.7, scaleOf(layOf().items))); go('layedit'); },
+  edUndo() { if (!ED.undo.length) return; ED.redo.push(JSON.stringify(ED.items)); ED.items = JSON.parse(ED.undo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
+  edRedo() { if (!ED.redo.length) return; ED.undo.push(JSON.stringify(ED.items)); ED.items = JSON.parse(ED.redo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
+  edMulti() { ED.multi = !ED.multi; edDraw(); }, edSnap() { ED.snap = !ED.snap; edDraw(); }, edDup() { dup(edSel()); },
+  edMv(d) { const v = cm('eS'); if (v > 0) ED.step = v; const n = ED.step; shift(d === 'l' ? -n : d === 'r' ? n : 0, d === 'u' ? -n : d === 'd' ? n : 0); },
+  edAdd(k) {
+    mark(); const p = $('#plan'), s = scaleOf(ED.items), t0 = ED.items.find(i => i.t === 't') || { w: TW, h: TH }, near = edSel()[0], o = { id: newId(), t: k, x: snap((p.scrollLeft + 60) / s), y: snap((p.scrollTop + 60) / s), w: k === 't' ? t0.w : 430, h: k === 't' ? t0.h : k === 'z' ? 90 : k === 'b' ? 230 : 60 };
+    if (near) { const b = boxOf(edSel()); o.x = b.r + ED.gap; o.y = b.y; } else o.y = snap(boxOf(ED.items).b + 40); if (k === 't') { o.no = freeNos(1)[0]; o.z = near && (near.t === 't' ? near.z : near.t === 'z' ? near.id : '') || ''; } else o.text = tr(EDT[k]); if (k === 'a') { o.text = ''; o.d = 'r'; } ED.items.push(o); ED.sel = new Set([o.id]); edDraw(); const q = $('#plan'); if (o.y * s > q.scrollTop + q.clientHeight - 80) q.scrollTop = o.y * s - q.clientHeight / 2;
+  },
+  edDel() { const s = edSel(), w = s.find(i => i.t === 't' && busyTr(i.no)); if (!s.length) return; if (w) { toast(h`ترولي ${L(w.no)} عليه شغل، فمش هينفع يتمسح من اللاي أوت.`, 7000); return; } mark(); ED.items = ED.items.filter(i => !ED.sel.has(i.id)); ED.sel = new Set(); edDraw(); },
+  edProp() {
+    const s = edSel(), one = s.length === 1 && s[0], b = boxOf(s), x = cm('eX'), y = cm('eY'), no = $('#eNo') && trKey($('#eNo').value);
+    if (no !== null && no !== false && $('#eNo') && no !== one.no) { if (!/\d/.test(no)) { toast(h`رقم الترولي مش مظبوط.`); return; } if (ED.items.some(i => i.t === 't' && i.no === no)) { toast(h`ترولي ${L(no)} موجود في اللاي أوت.`); return; } if (busyTr(one.no)) { toast(h`ترولي ${L(one.no)} عليه شغل، فمش هينفع رقمه يتغيّر.`, 7000); return; } }
+    mark(); if (x !== null && y !== null) s.forEach(i => { i.x += Math.max(0, x) - b.x; i.y += Math.max(0, y) - b.y; });
+    if ($('#eNo')) one.no = no; if ($('#eZ')) s.forEach(i => { i.z = $('#eZ').value; }); if ($('#eTx')) one.text = $('#eTx').value.trim(); if ($('#eD')) one.d = $('#eD').value; if (one && cm('eW') > 9) one.w = cm('eW'); if (one && cm('eH') > 9) one.h = cm('eH'); edDraw();
+  },
+  // A new trolley size keeps the plan's division: columns stretch, and rows below move by the difference.
+  edSize() {
+    const w = cm('eTW'), hh = cm('eTH'), t = ED.items.filter(i => i.t === 't'), t0 = t[0]; if (!t0) return; if (!(w >= 20 && w <= 1000 && hh >= 20 && hh <= 1000)) { toast(h`اكتب مقاس من ${L('20')} لـ ${L('1000')} سم.`); return; }
+    mark(); const k = (w + TG) / (t0.w + TG), dh = hh - t0.h, ys = uniq(t.map(i => i.y)); ED.items.forEach(i => { const up = ys.filter(y => y < i.y).length, in1 = i.t !== 't' && i.t !== 'z' ? ys.filter(y => y >= i.y && y < i.y + i.h).length : 0; i.x = Math.round(i.x * k); i.y += dh * up; if (i.t === 't') { i.w = w; i.h = hh; } else { i.w = Math.round((i.w + TG) * k - TG); i.h += dh * in1; } }); edDraw();
+  },
+  edRow(a) { const g = cm('eG'), s = edSel(), n = a === 'x' ? 'w' : 'h'; if (g === null) return; ED.gap = g; mark(); s.sort((p, q) => p[a] - q[a] || p.x - q.x); let at = s[0][a]; const o = a === 'x' ? 'y' : 'x', b = Math.min(...s.map(i => i[o])); s.forEach(i => { i[a] = at; i[o] = b; at += i[n] + g; }); edDraw(); },
+  edAl(a) { const s = edSel(); mark(); const b = Math.min(...s.map(i => i[a])); s.forEach(i => { i[a] = b; }); edDraw(); },
+  async edQuit() { if (ED.dirty && !await ask(h`<h2>تلغي التعديلات؟</h2><p>كل اللي عدّلته من آخر حفظ هيضيع.</p>`, 'الغيها', 'رجوع', true)) return; ED = null; V.lz = 0; go('map'); },
+  async edSave() {
+    keep(ED.items); const t = ED.items.filter(i => i.t === 't'); if (!t.length) { toast(h`اللاي أوت لازم يكون فيها ترولي واحد على الأقل.`); return; }
+    const z = new Map(ED.items.filter(i => i.t === 'z').map(i => [i.id, i.text])), list = t.map(i => ({ no: i.no, zone: z.get(i.z) || tr('غير محدد'), cap: (S.layout.get(i.no) || {}).cap || null })), lay = { v: 1, items: ED.items }, sum = Object.assign({}, S.meta.layoutSum, { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false });
+    await tx(['layout', 'meta'], x => { const s = x.objectStore('layout'), m = x.objectStore('meta'); s.clear(); list.forEach(i => s.put(i)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'lay', v: lay }); }); S.layout = new Map(list.map(i => [i.no, i])); S.meta.lay = lay; S.meta.layoutSum = sum; ED = null; V.lz = 0; tell(); go('map'); toast(h`اللاي أوت اتحفظت.`);
+  }
+});
+// Pointer: drag what is selected; drag empty floor to select a group (mouse, or "select several" on touch).
+main.addEventListener('pointerdown', e => {
+  const pl = e.target.closest('#plan.ed #pl'); if (!pl || !ED || e.button) return; const k = scaleOf(ED.items), el = e.target.closest('[data-i]'), add = ED.multi || e.shiftKey || e.ctrlKey, x0 = e.clientX, y0 = e.clientY;
+  if (!el && e.pointerType !== 'mouse' && !ED.multi) { ED.tap = true; return; } e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const r = pl.getBoundingClientRect(), id = el && el.dataset.i, had = id && ED.sel.has(id); let moved = false, dx = 0, dy = 0;
+  if (id && !had) { if (!add) ED.sel.clear(); ED.sel.add(id); if (edIt(id).t === 'z') ED.items.forEach(i => { if (i.t === 't' && i.z === id) ED.sel.add(i.id); }); pl.querySelectorAll('[data-i]').forEach(x => x.classList.toggle('on', ED.sel.has(x.dataset.i))); }
+  const s = edSel(), b = boxOf(s), els = new Map(s.map(i => [i, pl.querySelector(`[data-i="${i.id}"]`)])), q = $('#mq');
+  const mv = v => {
+    if (v.pointerId !== e.pointerId) return; const mx = v.clientX - x0, my = v.clientY - y0; if (!moved && Math.hypot(mx, my) < 5) return; moved = true;
+    if (id) { dx = Math.max(-b.x, snap(b.x + mx / k) - b.x); dy = Math.max(-b.y, snap(b.y + my / k) - b.y); els.forEach((n, i) => { n.style.left = i.x + dx + 'px'; n.style.top = i.y + dy + 'px'; }); }
+    else { q.hidden = false; q.style.cssText = `left:${(Math.min(x0, v.clientX) - r.left) / k}px;top:${(Math.min(y0, v.clientY) - r.top) / k}px;width:${Math.abs(mx) / k}px;height:${Math.abs(my) / k}px`; }
+  };
+  const up = v => {
+    if (v.pointerId !== e.pointerId) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    if (id) { if (moved && (dx || dy) && v.type === 'pointerup') { mark(); s.forEach(i => { i.x += dx; i.y += dy; }); } else if (!moved && had) { if (add) ED.sel.delete(id); else ED.sel = new Set([id]); } }
+    else if (moved) { const X = (Math.min(x0, v.clientX) - r.left) / k, Y = (Math.min(y0, v.clientY) - r.top) / k, W = Math.abs(v.clientX - x0) / k, H2 = Math.abs(v.clientY - y0) / k; if (!add) ED.sel.clear(); ED.items.forEach(i => { if (i.x < X + W && i.x + i.w > X && i.y < Y + H2 && i.y + i.h > Y) ED.sel.add(i.id); }); }
+    else if (!ED.multi) ED.sel.clear();
+    edDraw();
+  };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+});
+main.addEventListener('click', e => { if (ED && ED.tap && e.target.closest('#plan.ed') && !e.target.closest('[data-i]')) { ED.sel.clear(); edDraw(); } if (ED) ED.tap = false; });
+addEventListener('keydown', e => {
+  if (V.route !== 'layedit' || !ED || dlg.open || !allowed('layedit') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), a = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+  const f = c && k === 'z' ? () => e.shiftKey ? ACT.edRedo() : ACT.edUndo() : c && k === 'y' ? ACT.edRedo : c && k === 'c' ? () => { ED.clip = clone(edSel()); } : c && k === 'v' ? () => dup(ED.clip || []) : c && k === 'd' ? ACT.edDup : c && k === 'a' ? () => { ED.sel = new Set(ED.items.map(i => i.id)); edDraw(); } : k === 'delete' || k === 'backspace' ? () => ACT.edDel() : a && ED.sel.size ? () => shift(a[0] * ED.step, a[1] * ED.step) : null;
+  if (f) { e.preventDefault(); f(); }
+});
+addEventListener('beforeunload', e => { if (ED && ED.dirty) e.preventDefault(); });
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (V.route === 'map' && !sheet.open && !dlg.open) redraw(); }, 200); });
 
 /* ===== 9g. English text, keyed by the Arabic source ===== */
 const EN = {
@@ -2757,7 +2904,72 @@ const EN = {
 "والباسورد":"and password",
 "، أو دوس «مستخدم جديد».":", or tap \"New user\".",
 "يوزر الأدمن أو الباسورد بتاعه غلط.":"Wrong admin username or password.",
-"الحساب ده مش أدمن.":"This account is not an admin."
+"الحساب ده مش أدمن.":"This account is not an admin.",
+"إعادة":"Redo",
+"إلغاء":"Cancel",
+"اختيار كذا واحد":"Select several",
+"اسم منطقة":"Zone name",
+"اكتب مقاس من":"Type a size from",
+"الاتجاه":"Direction",
+"الارتفاع":"Height",
+"الارتفاع (سم)":"Height (cm)",
+"الاستيراد هيرسم اللاي أوت من الأول، والتعديلات اللي عملتها بإيدك هتضيع.":"Importing draws the layout again, and the changes you made by hand will be lost.",
+"الحفظ من هنا هيرسم اللاي أوت من الأول، والتعديلات اللي عملتها بإيدك هتضيع.":"Saving here draws the layout again, and the changes you made by hand will be lost.",
+"العرض":"Width",
+"العرض (سم)":"Width (cm)",
+"الغيها":"Discard",
+"اللاي أوت اتحفظت.":"Layout saved.",
+"اللاي أوت لازم يكون فيها ترولي واحد على الأقل.":"The layout needs at least one trolley.",
+"المسافة (سم)":"Distance (cm)",
+"المسافة بينهم":"Space between them",
+"المسافة بينهم (سم)":"Space between them (cm)",
+"امسح":"Delete",
+"انسخ":"Copy",
+"تحت":"Down",
+"تراجع":"Undo",
+"تراجع،":"undo,",
+"تعديل اللاي أوت":"Edit layout",
+"تلغي التعديلات؟":"Discard the changes?",
+"تلغي تعديلات اللاي أوت؟":"Discard the layout changes?",
+"حرّك":"Move",
+"دوس على أي حاجة واسحبها. اسم المنطقة بيتحرك بتروليّاته.":"Tap anything and drag it. A zone name moves with its trolleys.",
+"رقم افتراضي، اكتب مقاسكم.":"is a default, type your real size.",
+"ساويهم من الشمال":"Align left",
+"ساويهم من فوق":"Align top",
+"سم.":"cm.",
+"شمال":"Left",
+"صغّر":"Zoom out",
+"صف بالطول":"Arrange in a column",
+"صف بالعرض":"Arrange in a row",
+"ضيف":"Add",
+"طبّق":"Apply",
+"طبّق المقاس":"Apply size",
+"عدّل اللاي أوت":"Edit layout",
+"على الكمبيوتر:":"On a computer:",
+"عليه شغل، فمش هينفع رقمه يتغيّر.":"has work on it, so its number cannot change.",
+"عليه شغل، فمش هينفع يتمسح من اللاي أوت.":"has work on it, so it cannot be deleted from the layout.",
+"عنوان":"Title",
+"فوق":"Up",
+"فيه تعديلات لسه ما اتحفظتش.":"There are unsaved changes.",
+"كبّر":"Zoom in",
+"كل التروليات بنفس المقاس. اللاي أوت بيتظبط لوحده على المقاس الجديد.":"All trolleys have the same size. The layout adjusts itself to the new size.",
+"كل اللاي أوت":"Whole layout",
+"كل اللي عدّلته من آخر حفظ هيضيع.":"Everything you changed since the last save will be lost.",
+"كمّل":"Continue",
+"لـ":"to",
+"ما اتغيرش حاجة.":"Nothing was changed.",
+"محاذاة للشبكة":"Snap to grid",
+"مختارين":"selected",
+"مسح، والأسهم تحريك.":"delete, and the arrow keys move.",
+"مفيش حاجة مختارة. دوس على ترولي أو اسم منطقة.":"Nothing selected. Tap a trolley or a zone name.",
+"مقاس كل التروليات (سم)":"Size of all trolleys (cm)",
+"مكان":"Room",
+"ممر":"Walkway",
+"من الشمال (سم)":"From left (cm)",
+"من فوق (سم)":"From top (cm)",
+"موجود في اللاي أوت.":"is already on the layout.",
+"نسخ ولصق،":"copy and paste,",
+"يمين":"Right"
 };
 /* ===== 10. Start ===== */
 (async () => {
