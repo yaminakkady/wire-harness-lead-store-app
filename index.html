@@ -153,6 +153,14 @@ h1,h2{color:var(--nav)}.hero h1{color:#fff}
 .edb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}.edb button{min-height:46px;padding:6px 12px;font-size:15px}[aria-pressed=true].edb,.edb [aria-pressed=true],.pv [aria-pressed=true]{background:var(--nav);color:#fff}
 .edg{display:grid;gap:12px}.edg>*{min-width:0}@media(min-width:900px){.edg{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.edp{max-height:68vh;overflow:auto}}@media(max-width:899px){.ed{height:46vh}}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pad span{grid-column:1/-1}.pad button{font-size:24px}.pad [data-id=u]{grid-column:2}.pad [data-id=l]{grid-column:1}
+.plan.full{position:fixed;inset:0;z-index:40;margin:0;border:0;border-radius:0;padding:0;overflow:hidden}.full>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.full.rot>div{transform:translate(-50%,-50%) rotate(90deg)}.fx{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;min-width:48px;z-index:2}
+@media(max-width:899px){.plan:not(.ed):not(.full){margin-inline:-25px;border-radius:0;border-inline:0;padding:8px 3px}}
+.stp{display:flex;gap:6px}.stp button{min-width:48px;font-size:20px;padding:0}.pop{display:flex;gap:14px;align-items:center;background:var(--nav);color:#fff;border-radius:14px;padding:12px 16px;margin:8px 0}.pop b{color:#fff}.pop .pn{display:block;font-size:26px;line-height:1.3}.pop span{font-size:14px}.pop .ring b{font-size:24px}
+#pick{position:fixed;inset-inline:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:#fff;color:var(--ink);border:2px solid var(--nav);border-radius:14px;box-shadow:0 10px 34px #0f2a5c55;padding:10px;max-height:46vh;overflow:auto;overscroll-behavior:contain}@media(min-width:900px){#pick{inset-inline:auto 20px;width:480px;max-height:60vh}}dialog>#pick{bottom:12px}
+.pkt{display:flex;gap:8px;align-items:center;position:sticky;top:-10px;background:#fff;padding:4px 0}.pkt>b{flex:1;min-width:0;overflow-wrap:anywhere;max-height:3em;overflow:hidden}.pkt button{flex:none;min-width:48px}.pkb section{border-top:1px solid var(--line);padding:6px 0}.pkb h2{margin:4px 0}.pkb .tw{overflow-x:auto}.pkb table{font-size:14px;white-space:nowrap}.pkb dd{overflow-wrap:anywhere;min-width:0}
+button{-webkit-touch-callout:none}main,#sheet,#pick{user-select:text;-webkit-user-select:text}
+.rg .rp{grid-column:1/-1;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+#toast{z-index:50;pointer-events:none}@media(min-width:900px){#sheet.wide{width:min(94vw,1500px)}#sheet.wide .unit{max-width:none}#sheet.wide .pc{grid-template-columns:repeat(10,1fr)}}
 </style>
 </head>
 <body>
@@ -584,23 +592,28 @@ function flattenReport(tables) {
   } }
   return seen && out.length ? { rows: out, col: Object.fromEntries(F.map((k, i) => [k, i])), date } : null;
 }
+// The circuits of a code are fixed master data: a file may add codes or change quantities, but different circuits need a yes.
+async function fixCircuits(k) {
+  const ids = d => d.rows.map(r => r.id).sort().join('\n'), ch = [...k.docs.keys()].filter(p => S.kit.has(p) && ids(S.kit.get(p)) !== ids(k.docs.get(p))); if (!ch.length) return;
+  if (await ask(h`<h2>السيركتس هتتغيّر في ${L(ch.length)} كود</h2><p>${L(ch.slice(0, 8).join(', '))}</p><p>السيركتس المتسجلة في الداتابيز ثابتة. الملف ده فيه سيركتس مختلفة للأكواد دي. تحدّثها؟</p>`, 'حدّث السيركتس', 'سيب القديم', true)) return;
+  ch.forEach(p => k.docs.delete(p)); k.n = [...k.docs.values()].reduce((a, d) => a + d.rows.length, 0); if (!k.docs.size) throw new Fail(h`ما اتغيرش حاجة.`);
+}
 async function importKit(files) { for (const f of files) await importKitOne(f); }
 async function importKitOne(file) {
   const tables = []; for (const get of await readTables(file)) tables.push(await get());
   const rep = flattenReport(tables);
   if (rep) {                                                // one report = one product: add it, keep the others
-    const k = buildKit(rep.rows, rep.col); if (k.noQty) throw new Fail(h`الكمية مش موجودة في رأس القايمة. البيانات القديمة زي ما هي.`);
+    const k = buildKit(rep.rows, rep.col); if (k.noQty) throw new Fail(h`الكمية مش موجودة في رأس القايمة. البيانات القديمة زي ما هي.`); await fixCircuits(k);
     const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size, skipped: k.skipped, noQty: 0, kept: 0, first: k.first, last: k.last, lack: [], report: true, date: rep.date }, pl = kitPlans(k.docs, rep.date);
     await tx(['kit', 'meta', 'plans'], t => { pl.forEach(x => t.objectStore('plans').put(x)); k.docs.forEach(d => t.objectStore('kit').put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
     k.docs.forEach((d, p) => S.kit.set(p, d)); S.meta.kitSum = sum; addPlans(pl); reindex(); recount(); return;
   }
   const { rows, hd } = await pickTable(file, KIT, KIT_NAME, ['p', 'plan', 'w', 'l', 'ta', 'tb']), k = buildKit(rows, hd.col);
   if (!k.n) throw new Fail(h`صف العناوين موجود بس مفيش ولا صف بيانات. البيانات القديمة زي ما هي.`);
-  // Keep products that are on a trolley now but absent from the new file.
-  let kept = 0; for (const t of S.trolleys.values()) for (const c of t.codes) if (!k.docs.has(c.p) && S.kit.has(c.p)) { k.docs.set(c.p, Object.assign(bare(S.kit.get(c.p)), { kept: true })); kept++; }
-  const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size - kept, skipped: k.skipped, noQty: k.noQty, kept, first: k.first, last: k.last, lack: Object.keys(KIT_NAME).filter(f => hd.col[f] === undefined).map(f => KIT_NAME[f]) }, pl = kitPlans(k.docs, '');
-  await tx(['kit', 'meta', 'plans'], t => { pl.forEach(x => t.objectStore('plans').put(x)); const s = t.objectStore('kit'); s.clear(); k.docs.forEach(d => s.put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
-  S.kit = k.docs; S.meta.kitSum = sum; addPlans(pl); reindex(); recount();
+  await fixCircuits(k); let kept = 0; for (const p of S.kit.keys()) if (!k.docs.has(p)) kept++;     // codes absent from this file stay as they are
+  const sum = { file: file.name, ts: Date.now(), rows: k.n, products: k.docs.size, skipped: k.skipped, noQty: k.noQty, kept, first: k.first, last: k.last, lack: Object.keys(KIT_NAME).filter(f => hd.col[f] === undefined).map(f => KIT_NAME[f]) }, pl = kitPlans(k.docs, '');
+  await tx(['kit', 'meta', 'plans'], t => { pl.forEach(x => t.objectStore('plans').put(x)); const s = t.objectStore('kit'); k.docs.forEach(d => s.put(d)); t.objectStore('meta').put({ k: 'kitSum', v: sum }); });
+  k.docs.forEach((d, p) => S.kit.set(p, d)); S.meta.kitSum = sum; addPlans(pl); reindex(); recount();
 }
 const timeOf = s => { const n = num(s); if (n !== null) return n > 30000 && n < 80000 ? Math.round((n - 25569) * 864e5) : null; const d = Date.parse(String(s || '').trim().replace(' ', 'T') + 'Z'); return Number.isNaN(d) ? null : d; };
 async function importMls(file) {
@@ -913,7 +926,7 @@ const camNote = () => { const no = camWhy(); return no && h`<p class="note" styl
 const scanbar = (ph, note = true) => { const no = camWhy(); return h`<form class="scanbar" data-scan autocomplete="off"><input class="scan" id="scan" aria-label="${ph}" placeholder="${ph}" inputmode="${V.kb ? 'text' : 'none'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
 <button type="button" data-act="kb" aria-pressed="${String(V.kb)}">كتابة</button><button type="button" data-act="cam" ${no ? 'disabled' : ''}>كاميرا</button></form>${note && camNote()}`; };
 function keepFocus() {
-  const i = $('input.scan', main); if (!i || dlg.open) return; const a = document.activeElement;
+  const i = $('input.scan', main); if (!i || dlg.open || ptrDown || pickHeld || selText()) return; const a = document.activeElement;
   if (a && a !== i && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; i.focus({ preventScroll: true });
 }
 main.addEventListener('focusout', () => setTimeout(keepFocus, 120));
@@ -1024,10 +1037,10 @@ function trolleyCard(t) {
   <dl class="kv"><dt>المنطقة</dt><dd>${L(zoneOf(t.no))}</dd><dt>الأكواد</dt><dd>${L(cap ? `${t.codes.length} / ${cap}` : t.codes.length)}</dd>${s.pct !== null && h`<dt>الإجمالي</dt><dd>${frac(s.got, s.req)} (${L(s.pct + '%')})</dd>`}</dl>
   ${cap && t.codes.length > cap && h`<div class="warn">عدد الأكواد أكتر من سعة الترولي.</div>`}
   ${closed ? h`<div class="row"><button type="button" class="big pri" data-act="reopen">افتح الترولي تاني</button><button type="button" class="big" data-act="newload">ابدأ حمولة جديدة</button></div><p class="note" style="margin-top:8px">«افتح تاني» بيكمّل على نفس العدّ. «حمولة جديدة» بتبدأ من صفر والسجل القديم بيفضل محفوظ.</p>`
-    : h`<div class="row"><button type="button" class="big pri" data-go="scan" ${t.codes.some(c => !c.closed) ? '' : 'disabled'}>ابدأ المسح</button><button type="button" class="big" data-go="add">ضيف كود</button></div>`}</div>
+    : h`<div class="row"><button type="button" class="big pri" data-go="scan" ${t.codes.some(c => !c.closed) ? '' : 'disabled'}>ابدأ المسح</button>${allowed('add') && h`<button type="button" class="big" data-go="add">ضيف كود</button>`}</div>`}</div>
   ${s.codes.length ? h`<button type="button" class="wide big" style="margin-bottom:12px" data-go="totals">إجمالي المطلوب على الترولي</button><div class="card"><h2>الأكواد على الترولي</h2>${s.codes.map(({ c, s: x }) => h`<div class="code"><h2>${L(c.p)} ${c.closed && h`<span class="tag">مقفول</span>`} ${x.rows && !x.miss ? h`<span class="tag g">كامل ✓</span>` : ''}</h2>${(S.kit.get(c.p) || {}).common && h`<p class="note">${L(S.kit.get(c.p).common)}</p>`}
     ${x.rows || x.outRows ? h`${pctBar(x.pct)}<dl class="kv"><dt>ممسوح / مطلوب</dt><dd>${frac(x.got, x.req)}</dd><dt>النسبة</dt><dd>${x.pct === null ? '—' : L(x.pct + '%')}</dd><dt>صفوف ناقصة</dt><dd>${L(n0(x.miss))} من ${L(n0(x.rows))}</dd>${(S.tws.get(c.p) || []).length > 0 && h`<dt>تويستات</dt><dd>${L(S.tws.get(c.p).length)}</dd>`}${x.outRows > 0 && h`<dt>خارج النطاق</dt><dd>${L(n0(x.outRows))}</dd>`}</dl>` : h`<div class="err">صفوف الكود ده مش موجودة في البيانات. استورد القايمة تاني أو الزق صفوفه.</div>`}
-    ${!closed && h`<div class="row"><button type="button" data-act="codeToggle" data-id="${c.p}">${c.closed ? 'افتح الكود' : 'اقفل الكود'}</button>${!usedCode(t, c.p) && h`<button type="button" class="dan" data-act="codeDel" data-id="${c.p}">شيل الكود</button>`}</div>`}</div>`)}</div>` : !closed && h`<div class="info">الترولي فاضي. ضيف كود علشان تبدأ المسح.</div>`}
+    ${!closed && h`<div class="row"><button type="button" data-act="codeToggle" data-id="${c.p}">${c.closed ? 'افتح الكود' : 'اقفل الكود'}</button>${!usedCode(t, c.p) && allowed('codeDel') && h`<button type="button" class="dan" data-act="codeDel" data-id="${c.p}">شيل الكود</button>`}</div>`}</div>`)}</div>` : !closed && h`<div class="info">الترولي ده لسه مش مربوط بكود في الداتابيز. ${allowed('rgOpen') ? h`<button type="button" class="wide pri" data-act="rgOpen" data-id="${t.no}">اربطه في الداتابيز</button>` : 'كلّم الشيفت ليدر يربطه.'}</div>`}
   ${!closed && h`<button type="button" class="wide big dan" data-act="closeTr">اقفل الترولي</button>`}`;
 }
 const usedCode = (t, p) => S.scans.some(s => s.tr === t.no && s.load === t.load && s.p === p && ['ok', 'over', 'unmatched'].includes(s.res));
@@ -1051,11 +1064,17 @@ async function resolveTr(raw, yesNew = 'احفظ وافتح', yes = 'افتحه'
 }
 async function openByPayload(raw) {
   V.msg = {}; const no = await resolveTr(raw); if (!no) return;
-  await openTrolley(no); if (V.route === 'trolley') render(); else go('trolley');
+  await openTrolley(no); const t = cur(); if (t.status === 'open' && t.codes.length && t.codes.every(c => c.db)) return go('scan'); if (V.route === 'trolley') render(); else go('trolley');
+}
+// What a trolley carries is decided in the trolley database. A new load takes its codes from there; an edit there reaches the open load.
+async function syncReg(no, edit) {
+  const r = S.reg.get(no), ps = (r && r.ps) || [], o = S.trolleys.get(no); if (!o || o.status !== 'open' || (!edit && (o.codes.length || !ps.length))) return; const t = clone(o);
+  if (t.w) { const m = ps.find(p => loose(p) === loose(t.w.p)); if (!m) return; t.codes.push(Object.assign({ p: m, plan: null, closed: false, at: Date.now(), db: 1 }, t.w.man && { man: t.w.man }, t.w.wk && { wk: t.w.wk })); delete t.w; }
+  t.codes = t.codes.filter(c => !c.db || ps.includes(c.p) || usedCode(t, c.p)); ps.forEach(p => { if (!codeOf(t, p)) t.codes.push({ p, plan: null, closed: false, at: Date.now(), db: 1 }); }); await saveTr(t);
 }
 async function openTrolley(no) {
   if (!S.trolleys.has(no)) await saveTr({ no, load: 1, status: 'open', codes: [], openedAt: Date.now() });
-  await setMeta('cur', no); V.code = ''; V.filter = ''; V.missOnly = false; V.last = [];
+  await syncReg(no); await setMeta('cur', no); V.code = ''; V.filter = ''; V.missOnly = false; V.last = [];
 }
 
 /* ----- Add code ----- */
@@ -1066,7 +1085,7 @@ VIEWS.add = () => {
   if (d) {
     const rows = d.rows, q = rows.map(r => r.req).filter(x => x !== null), lo = Math.min(...q), hi = Math.max(...q), noQ = rows.length - q.length, out = rows.filter(r => r.out).length, other = [...S.trolleys.values()].filter(x => x !== t && x.status === 'open' && x.codes.some(c => c.p === a.p && !c.closed)).map(x => x.no);
     box = h`<div class="card"><h1>${L(d.p)}</h1><dl class="kv"><dt>الاسم المشترك</dt><dd>${d.common ? L(d.common) : '—'}</dd><dt>كمية الخطة</dt><dd>${q.length ? L(lo === hi ? n0(lo) : `${n0(lo)} – ${n0(hi)}`) : 'مش موجودة'}</dd><dt>صفوف التجهيز</dt><dd>${L(n0(rows.length))}</dd>${out > 0 && h`<dt>خارج النطاق</dt><dd>${L(n0(out))} (مش هتتحسب)</dd>`}</dl>
-    ${other.length > 0 && h`<div class="warn">الكود ده مفتوح كمان على ترولي ${L(other.join(', '))}. كل ترولي بيتحسب لوحده.</div>`}${d.kept && h`<div class="warn">الكود ده مش موجود في آخر ملف متستورد. دي صفوف الملف اللي قبله.</div>`}
+    ${other.length > 0 && h`<div class="warn">الكود ده مفتوح كمان على ترولي ${L(other.join(', '))}. كل ترولي بيتحسب لوحده.</div>`}
     ${on ? h`<div class="info">الكود ده موجود على الترولي أصلاً.</div>` : h`${noQ > 0 && h`<label for="planq">فيه ${L(noQ)} صف من غير كمية. اكتب كمية الخطة:</label><input id="planq" class="ltr" inputmode="numeric">`}<button type="button" class="big pri wide" data-act="addOk">ضيف الكود على ترولي ${L(t.no)}</button>`}</div>`;
   } else if (a.list) box = h`<div class="card"><h2>${a.exact ? 'الاسم المشترك ده ليه أكتر من كود. اختار:' : 'أقرب أكواد. اختار:'}</h2><div class="list">${a.list.map(p => h`<button type="button" class="kr" style="grid-template-columns:1fr auto" data-act="pickCode" data-id="${p}"><span class="m"><span class="w">${L(p)}</span><span class="e">${L(S.kit.get(p).common || '-')}</span></span><span class="q">${L(rowsOf(p).length)}<small>صف</small></span></button>`)}</div></div>`;
   else if (a.typed) box = h`<div class="card"><div class="warn">الكود ${L(a.typed)} مش موجود في قايمة التجهيز المتحملة${S.jobProducts.has(a.typed) ? '، بس موجود في تقرير MLS' : ''}.</div><h2>الزق صفوفه من Excel</h2><p class="note">انسخ الصفوف <b>مع صف العناوين</b>. الأعمدة المطلوبة: ${L('wire, length, terminal_a, terminal_b')}، ومعاها ${L('plan_qty')} لو موجودة.</p>
@@ -1293,7 +1312,7 @@ VIEWS.setup = () => {
   return h`<h1>الإعداد</h1>
   <div class="card"><h2>١. قايمة التجهيز</h2><p>قايمة MLS: ${L('XLS / XLSX / CSV')}. لو القايمة مطبوعة لكود واحد، بتتضاف على اللي موجود، وتقدر تختار كذا ملف مرة واحدة.</p><label class="btn wide file" for="fk">اختار الملف</label><input type="file" class="vh" id="fk" data-file="kit" multiple accept=".xls,.csv,.tsv,.txt,.xlsx,text/csv">${errBox('kit')}
   ${k ? h`${srcLine(k)}<dl class="kv"><dt>منتجات</dt><dd id="kP">${L(n0(k.products))}</dd><dt>صفوف</dt><dd id="kR">${L(n0(k.rows))}</dd>${k.report && h`<dt>تاريخ الخطة</dt><dd>${L(k.date || '—')}</dd><dt>كل الأكواد المتحملة</dt><dd id="kAll">${L(n0(S.kit.size))}</dd>`}${k.skipped > 0 && h`<dt>صفوف اتسابت (ناقصها الكود أو السلك)</dt><dd>${L(n0(k.skipped))}</dd>`}${k.noQty > 0 && h`<dt>صفوف من غير كمية</dt><dd>${L(n0(k.noQty))}</dd>`}${kitOut > 0 && h`<dt>خارج النطاق</dt><dd>${L(n0(kitOut))}</dd>`}${pasted > 0 && h`<dt>أكواد ملزوقة يدوي</dt><dd>${L(pasted)}</dd>`}</dl>
-  ${k.kept > 0 && h`<div class="warn">${L(k.kept)} كود شغالين على تروليات ومش في الملف الجديد. سبنا صفوفهم القديمة.</div>`}${k.lack.length > 0 && h`<div class="warn">أعمدة مش موجودة في الملف: ${L(k.lack.join(', '))}</div>`}<div class="info">راجع أول وآخر صف على القايمة الورق:</div>${lineCard('أول صف', k.first)}${lineCard('آخر صف', k.last)}` : h`<p class="note">لسه ما اتستوردتش.</p>`}</div>
+  ${k.kept > 0 && h`<div class="info">${L(k.kept)} كود تانيين متسجلين من قبل كده فضلوا زي ما هم.</div>`}${k.lack.length > 0 && h`<div class="warn">أعمدة مش موجودة في الملف: ${L(k.lack.join(', '))}</div>`}<div class="info">راجع أول وآخر صف على القايمة الورق:</div>${lineCard('أول صف', k.first)}${lineCard('آخر صف', k.last)}` : h`<p class="note">لسه ما اتستوردتش.</p>`}</div>
   <div class="card"><h2>٢. تقرير MLS</h2><p>ملف ${L('XLS / XLSX / CSV / TSV')}</p><label class="btn wide file" for="fm">اختار الملف</label><input type="file" class="vh" id="fm" data-file="mls" accept=".xls,.csv,.tsv,.txt,.xlsx,text/csv">${errBox('mls')}
   ${m ? h`${srcLine(m)}<dl class="kv"><dt>صفوف</dt><dd id="mR">${L(n0(m.rows))}</dd><dt>أوامر شغل</dt><dd id="mJ">${L(n0(m.jobs))}</dd><dt>منتجات</dt><dd id="mP">${L(n0(m.products))}</dd>${m.codes > 0 && h`<dt>أكواد داخلة في الأوامر</dt><dd id="mC">${L(n0(m.codes))}</dd>`}<dt>أعمدة</dt><dd>${L(m.cols)}</dd>${m.skipped > 0 && h`<dt>صفوف من غير سيريال اتسابت</dt><dd>${L(m.skipped)}</dd>`}</dl>${m.lack.length > 0 && h`<div class="warn">أعمدة مش موجودة في الملف: ${L(m.lack.join(', '))}</div>`}
   <h2>حسب الحالة</h2><table id="mSt"><tr><th>الحالة</th><th>صفوف</th><th>أوامر</th></tr>${m.st.map(([s, r, j]) => h`<tr><td>${L(s)}</td><td>${L(n0(r))}</td><td>${L(n0(j))}</td></tr>`)}</table>
@@ -1327,23 +1346,26 @@ async function saveReg(x) { await tx(['reg'], t => { t.objectStore('reg').put(x)
 async function regScan(raw) {
   const no = await resolveTr(raw, 'سجّله', 'سجّله'); if (!no) return;
   const d = Object.assign({ proj: '', code: '' }, S.meta.regDef), old = S.reg.get(no), t = S.trolleys.get(no), g = t && t.codes.length ? projOf(commonOf(t.codes[0].p)) : {}, typed = d.proj || d.code;
-  const x = { no, proj: typed ? d.proj : (old && old.proj) || g.proj || '', code: typed ? d.code : (old && old.code) || g.code || '', ts: Date.now() }, moved = old && (old.proj !== x.proj || old.code !== x.code);
+  const x = { ps: (old && old.ps) || [], no, proj: typed ? d.proj : (old && old.proj) || g.proj || '', code: typed ? d.code : (old && old.code) || g.code || '', ts: Date.now() }, moved = old && (old.proj !== x.proj || old.code !== x.code);
   await saveReg(x); V.rgSel = ''; V.rgR = { no, x, old: old || null, moved }; render();
 }
 function regRes() {
   const r = V.rgR; if (!r) return h`<div class="res"><b>جاهز</b><span>امسح أول ترولي</span></div>`; const none = !r.x.proj && !r.x.code;
   return h`<div class="res ${none ? 'ask' : 'ok'}" role="status"><b>${L(r.no)}</b><span>${none ? 'اتسجل من غير بروجكت. دوس عليه في الليستة وكمّله.' : h`${L([r.x.proj, r.x.code].filter(Boolean).join(' · '))} · ${r.moved ? h`اتغيّر، كان ${L([r.old.proj, r.old.code].filter(Boolean).join(' · ') || '-')}` : r.old ? 'متسجل قبل كده' : 'اتسجل ✓'}`}</span></div>`;
 }
+const regCodes = e => { const all = uniq([...S.kit.keys(), ...S.jobProducts.keys()]).sort(), k = [e.proj, e.code].filter(Boolean).join(' '), own = k ? all.filter(p => projKey(commonOf(p)) === k) : []; return (own.length ? own : all).slice(0, 150); };
+const readCodes = s => uniq(latin(s).split(/[\s,،;]+/).map(codeKey).filter(Boolean).map(p => resolveProduct(p)[0] || p));
 function regRows() {
-  const f = fold(V.rgF || ''), l = regList().filter(x => !f || f.split(' ').every(w => fold([x.no, x.proj, x.code, zoneOf(x.no)].join(' ')).includes(w)));
-  return h`<div class="rg hd"><span>الترولي</span><span>البروجكت</span><span>الكود</span></div>${l.length ? l.map(x => h`<button type="button" class="rg" data-act="rgSel" data-id="${x.no}" aria-pressed="${String(V.rgSel === x.no)}"><b>${L(x.no)}</b><span>${x.proj ? L(x.proj) : '-'}</span><span>${x.code ? L(x.code) : '-'}</span></button>`) : h`<p style="padding:14px;margin:0">${S.reg.size ? 'مفيش حاجة بالفلتر ده.' : 'لسه مفيش تروليات متسجلة.'}</p>`}`;
+  const f = fold(V.rgF || ''), l = regList().filter(x => !f || f.split(' ').every(w => fold([x.no, x.proj, x.code, zoneOf(x.no), ...(x.ps || [])].join(' ')).includes(w)));
+  return h`<div class="rg hd"><span>الترولي</span><span>البروجكت</span><span>الكود</span></div>${l.length ? l.map(x => h`<button type="button" class="rg" data-act="rgSel" data-id="${x.no}" aria-pressed="${String(V.rgSel === x.no)}"><b>${L(x.no)}</b><span>${x.proj ? L(x.proj) : '-'}</span><span>${x.code ? L(x.code) : '-'}</span><span class="rp">${(x.ps || []).length ? L(x.ps.join(', ')) : 'مش مربوط بكود'}</span></button>`) : h`<p style="padding:14px;margin:0">${S.reg.size ? 'مفيش حاجة بالفلتر ده.' : 'لسه مفيش تروليات متسجلة.'}</p>`}`;
 }
 VIEWS.trdb = () => {
   const d = Object.assign({ proj: '', code: '' }, S.meta.regDef), A = allProj(), e = V.rgSel && S.reg.get(V.rgSel), at = 'class="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false"', dl = (id, k) => h`<datalist id="${id}">${uniq(A.map(x => x[k])).filter(Boolean).map(v => h`<option value="${v}"></option>`)}</datalist>`;
   return h`<h1>داتابيز التروليات</h1><div class="card"><p>اكتب البروجكت مرة واحدة، وبعدها امسح تروليات البروجكت ده ورا بعض. كل ترولي بيتسجل لوحده.</p>
   <div class="row"><div><label for="rgN">البروجكت</label><input id="rgN" data-live="rgN" list="dlN" placeholder="CHR" value="${d.proj}" ${new Safe(at)}></div><div><label for="rgC">كود البروجكت</label><input id="rgC" data-live="rgC" list="dlC" placeholder="900W" value="${d.code}" ${new Safe(at)}></div></div>${dl('dlN', 'proj')}${dl('dlC', 'code')}</div>
   ${scanbar('امسح الترولي')}${regRes()}
-  ${e && h`<div class="card" id="rgE" style="margin-top:12px"><h2>ترولي ${L(e.no)}</h2><div class="row"><div><label for="rgEN">البروجكت</label><input id="rgEN" data-live="x" list="dlN" value="${e.proj}" ${new Safe(at)}></div><div><label for="rgEC">كود البروجكت</label><input id="rgEC" data-live="x" list="dlC" value="${e.code}" ${new Safe(at)}></div></div><div class="row" style="margin-top:10px"><button type="button" class="pri" data-act="rgSave">احفظ</button><button type="button" class="dan" data-act="rgDel">شيل الترولي</button></div></div>`}
+  ${e && h`<div class="card" id="rgE" style="margin-top:12px"><h2>ترولي ${L(e.no)}</h2><div class="row"><div><label for="rgEN">البروجكت</label><input id="rgEN" data-live="x" list="dlN" value="${e.proj}" ${new Safe(at)}></div><div><label for="rgEC">كود البروجكت</label><input id="rgEC" data-live="x" list="dlC" value="${e.code}" ${new Safe(at)}></div></div><label for="rgEP">الأكواد اللي على الترولي ده</label><input id="rgEP" data-live="x" value="${(e.ps || []).join(', ')}" placeholder="82183-F4040" ${new Safe(at)}><div class="chips" id="rgCh" style="margin-top:8px">${regCodes(e).map(p => h`<button type="button" data-act="rgTog" data-id="${p}" aria-pressed="${String((e.ps || []).includes(p))}">${L(p)}</button>`)}</div><div class="row" style="margin-top:10px"><button type="button" class="pri" data-act="rgSave">احفظ</button><button type="button" class="dan" data-act="rgDel">شيل الترولي</button></div></div>`}
+  <details class="card" style="margin-top:12px" ${V.rgOpenP ? 'open' : ''}><summary>اربط تروليات كتير مرة واحدة</summary><p class="note">الزق من Excel، كل ترولي في سطر: رقم الترولي، وبعده الأكواد بتاعته.</p><textarea id="rgT" class="ltr" rows="5" aria-label="الترولي والأكواد" placeholder="249&#9;82183-F4040"></textarea><button type="button" class="wide pri" style="margin-top:8px" data-act="rgPaste">اربطهم</button></details>
   <h2 style="margin-top:14px">التروليات المتسجلة: ${L(n0(S.reg.size))}</h2><input class="ltr" data-live="rgF" aria-label="دور في التروليات" placeholder="دور في التروليات" value="${V.rgF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div class="list" id="rgl">${regRows()}</div>
   ${S.reg.size > 0 && h`<button type="button" class="big pri wide" style="margin-top:10px" data-act="rgX">صدّر التروليات ${L('CSV')}</button>`}`;
 };
@@ -1386,7 +1408,7 @@ VIEWS.projdb = () => {
   <div class="card" style="margin-top:12px"><dl class="kv"><dt>سيركتس</dt><dd id="pjS">${L(n0(D.list.length))}</dd><dt>كومبينيشن</dt><dd id="pjK">${L(n0(D.combo))}</dd><dt>ديريفيتيفز</dt><dd id="pjV">${L(n0(D.ders.length))}</dd><dt>سيركتس في كل الديريفيتيفز</dt><dd>${L(n0(D.shared))}</dd><dt>تروليات متسجلة للبروجكت</dt><dd>${L(n0(nTr))}</dd></dl><p class="note">الكومبينيشن = سلك + طول + ترمنالات + سيل. السيركتس اللي ليها نفس المواصفات بتتعدّ كومبينيشن واحدة.</p></div>
   ${part > 0 && h`<div class="warn">${L(n0(part))} ديريفيتيف معروفين من تقرير MLS بس، فالسيركتس بتاعتهم ناقصة. استورد قايمة التجهيز بتاعتهم علشان يكملوا. علامة ؟ معناها مش معروف.</div>`}
   <div class="card"><h2>الديريفيتيفز</h2><p class="note">دوس على كود علشان تشوف السيركتس بتاعته بس.</p><div class="list">${D.ders.map(d => h`<button type="button" class="rg dv" data-act="pjD" data-id="${d.p}" aria-pressed="${String(V.pjD === d.p)}"><b>${L(d.p)}</b><span>${L(n0(d.n))} سيركت · ${L(n0(d.combo.size))} كومبينيشن${d.tw > 0 && h` · ${L(d.tw)} تويست`}</span><span>${d.kit ? 'كامل' : 'من MLS بس'}</span></button>`)}</div></div>
-  <h2>${V.pjD ? h`سيركتس ${L(V.pjD)}` : 'كل السيركتس'}</h2><input class="ltr" data-live="pj" aria-label="دور في السيركتس" placeholder="دور في السيركتس" value="${V.pjF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div id="pjx">${projTable(D)}</div><button type="button" class="big pri wide" style="margin-top:10px" data-act="pjX">صدّر الجدول ${L('CSV')}</button>`;
+  <h2>${V.pjD ? h`سيركتس ${L(V.pjD)}` : 'كل السيركتس'}</h2><input class="ltr" data-live="pj" aria-label="دور في السيركتس" placeholder="دور في السيركتس" value="${V.pjF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div id="pjx">${projTable(D)}</div><button type="button" class="big pri wide" style="margin-top:10px" data-act="pjX">صدّر الجدول ${L('CSV')}</button>${V.pjD && S.kit.has(V.pjD) && allowed('pjDel') && h`<button type="button" class="wide dan" style="margin-top:10px" data-act="pjDel">امسح الكود ده من الداتابيز</button>`}`;
 };
 function exportProj() {
   const D = projData(), ds = V.pjD ? D.ders.filter(d => d.p === V.pjD) : D.ders;
@@ -1513,9 +1535,17 @@ const ACT = {
   plXd() { saveCsv('plan-jobs', [PL_COLS.map(c => c[0]), ...planJobs().map(j => PL_COLS.map(c => c[1](j) ?? ''))]); },
   async plDel(d) { const ks = [...S.plans.values()].filter(x => x.d === d).map(x => x.k); if (!await ask(h`<h2>تمسح بلان ${L(d || '-')} من السجل؟</h2><p>هيتمسح: ${L(n0(ks.length))} سطر من سجل البلان. القايمة وأوامر الشغل المتحملين دلوقتي والمسح مش هيتأثروا.</p>`, 'امسح البلان', 'رجوع', true)) return; await tx(['plans'], t => { ks.forEach(k => t.objectStore('plans').delete(k)); }); ks.forEach(k => S.plans.delete(k)); V.plSel = ''; tell(); render(); },
   rgSel(no) { V.rgSel = V.rgSel === no ? '' : no; render(); const f = $('#rgE'); if (f) f.scrollIntoView({ block: 'center' }); },
-  async rgSave() { const x = S.reg.get(V.rgSel); if (!x) return; await saveReg(Object.assign({}, x, { proj: latin($('#rgEN').value).trim().toUpperCase(), code: latin($('#rgEC').value).trim().toUpperCase() })); V.rgSel = ''; render(); toast(h`اتحفظ.`); },
+  async rgSave() { const x = S.reg.get(V.rgSel); if (!x) return; const ps = readCodes($('#rgEP').value); await saveReg(Object.assign({}, x, { proj: latin($('#rgEN').value).trim().toUpperCase(), code: latin($('#rgEC').value).trim().toUpperCase(), ps })); await syncReg(x.no, true); V.rgSel = ''; render(); const no = ps.filter(p => !S.kit.has(p)); toast(no.length ? h`اتحفظ. مفيش قايمة تجهيز لـ ${L(no.slice(0, 5).join(', '))}، فمش هتتحسب لحد ما تستوردها.` : h`اتحفظ.`, no.length ? 8000 : 4500); },
+  async rgOpen(no) { if (!S.reg.has(no)) { const t = S.trolleys.get(no), g = t && t.codes.length ? projOf(commonOf(t.codes[0].p)) : {}; await saveReg({ no, proj: g.proj || '', code: g.code || '', ps: t ? t.codes.map(c => c.p) : [], ts: Date.now() }); } if (sheet.open) sheet.close(); V.rgSel = no; go('trdb'); setTimeout(() => { const f = $('#rgE'); if (f) f.scrollIntoView({ block: 'center' }); }, 80); },
+  rgTog(p) { const i = $('#rgEP'), l = readCodes(i.value), on = !l.includes(p); i.value = (on ? [...l, p] : l.filter(x => x !== p)).join(', '); $(`#rgCh [data-id="${p}"]`).setAttribute('aria-pressed', String(on)); },
+  async rgPaste() {
+    const m = new Map(), bad = []; $('#rgT').value.split(/\r?\n/).filter(l => l.trim()).forEach((l, i) => { const c = l.split(/[\t,،;]+|\s{2,}/).map(x => x.trim()).filter(Boolean), n = /^\d{1,5}$/.test(latin(c[0] || '')) ? trKey(c[0]) : null, ps = readCodes(c.slice(1).join(' ')).filter(p => /\d/.test(p) && p.length > 5); if (n && ps.length) m.set(n, uniq([...(m.get(n) || []), ...ps])); else if (i) bad.push(i + 1); });
+    if (!m.size) return toast(h`مفيش ولا سطر فيه رقم ترولي وكود.`, 7000);
+    const l = [...m].map(([no, ps]) => { const o = S.reg.get(no), g = projOf(commonOf(ps[0])); return Object.assign({ proj: g.proj || '', code: g.code || '' }, o, { no, ps, ts: Date.now() }); }); await tx(['reg'], t => { l.forEach(x => t.objectStore('reg').put(x)); }); l.forEach(x => S.reg.set(x.no, x)); for (const x of l) await syncReg(x.no, true); tell(); render(); toast(h`اتربط ${L(l.length)} ترولي.${bad.length > 0 && h` سطور ما اتقرتش: ${L(bad.slice(0, 10).join(', '))}`}`, 8000);
+  },
+  async pjDel() { const p = V.pjD, on = [...S.trolleys.values()].filter(t => t.codes.some(c => c.p === p)).map(t => t.no), rg = regList().filter(x => (x.ps || []).includes(p)).map(x => x.no), u = uniq([...on, ...rg]); if (u.length) return toast(h`الكود ده مربوط بترولي ${L(u.slice(0, 8).join(', '))}. شيله من عليهم الأول.`, 7000); if (!await ask(h`<h2>تمسح كود ${L(p)} من الداتابيز؟</h2><p>كل السيركتس بتاعته هتتمسح من على الجهاز ده.</p>`, 'امسح الكود', 'رجوع', true)) return; await tx(['kit'], t => { t.objectStore('kit').delete(p); }); S.kit.delete(p); V.pjD = ''; reindex(); recount(); tell(); render(); },
   async rgDel() { const no = V.rgSel; if (!await ask(h`<h2>تشيل ترولي ${L(no)} من الداتابيز؟</h2><p>المسح والأكواد اللي عليه مش هيتأثروا.</p>`, 'شيله', 'رجوع', true)) return; await tx(['reg'], x => { x.objectStore('reg').delete(no); }); S.reg.delete(no); V.rgSel = ''; tell(); render(); },
-  rgX() { saveCsv('trolleys', [['الترولي', 'البروجكت', 'كود البروجكت', 'المنطقة', 'وقت التسجيل'], ...regList().map(x => [x.no, x.proj, x.code, zoneOf(x.no), fmt(x.ts)])]); },
+  rgX() { saveCsv('trolleys', [['الترولي', 'البروجكت', 'كود البروجكت', 'الأكواد', 'المنطقة', 'وقت التسجيل'], ...regList().map(x => [x.no, x.proj, x.code, (x.ps || []).join(', '), zoneOf(x.no), fmt(x.ts)])]); },
   pjD(p) { V.pjD = V.pjD === p ? '' : p; V.pjP = 0; render(); }, pjPg(d) { V.pjP += +d; put($('#pjx'), projTable(projData())); }, pjX: exportProj, dbT(k) { V.db = k; V.dbF = ''; V.dbP = 0; render(); }, dbPg(d) { V.dbP += +d; put($('#dbx'), dbTable()); }, dbX() { saveCsv('db-' + V.db, [DB[V.db][2].map(c => c[0]), ...dbRows()]); }, tTw() { V.tTw = !V.tTw; render(); },
   missOnly() { V.missOnly = !V.missOnly; render(); },
   rowInfo,
@@ -1745,18 +1775,22 @@ function unitHtml(u, D) {
   <button type="button" class="wide big pri" style="margin-top:10px" data-act="mDeliver" data-id="${u.i}">اتسلّم</button>`}
   <div class="row" style="margin-top:8px;align-items:end"><div><label for="mw${u.i}">الأسبوع</label><input id="mw${u.i}" class="ltr" placeholder="WK49" value="${u.wk}" autocomplete="off"></div><button type="button" data-act="mWk" data-id="${u.i}">احفظ الأسبوع</button></div></div>`;
 }
+// "How many of how many": counted from scans, or worked out from the percentage typed by hand.
+const unitN = u => { const q = u.st ? u.st.req : 0; return [n0(u.man ? Math.round(q * u.pct / 100) : u.st ? u.st.got : 0), n0(q)]; };
+const popHead = us => { const p = Math.floor(avg(us, u => u.pct)), q = us.reduce((a, u) => a + (u.st ? u.st.req : 0), 0), got = us.reduce((a, u) => a + (u.st ? u.man ? Math.round(u.st.req * u.pct / 100) : u.st.got : 0), 0); return h`<div class="pop"><div class="ring" style="--p:${p};--d:0"><span><b>${L(p + '%')}</b></span></div><div><b class="pn">${us.length ? q ? h`${L(n0(got))} من ${L(n0(q))}` : h`${L(p)} من ${L(100)}` : 'فاضي'}</b><span>${!us.length ? 'مفيش كود على الترولي ده.' : q ? us.some(u => u.man) ? 'سلكة، محسوبة من النسبة اللي اتكتبت بالإيد' : 'سلكة، من المسح' : 'نسبة مكتوبة بالإيد، مفيش قايمة تجهيز للكود'}</span></div></div>`; };
 function drawSheet() {
   const s = V.sh; if (!s) return; const D = dash(''), x = h`<button type="button" data-act="mClose" aria-label="قفل">✕</button>`;
   if (s.no) {
     const t = S.trolleys.get(s.no), us = t ? unitsOf(t, D.I) : [], r = S.reg.get(s.no) || {}, all = us.length > 0 && us.every(u => u.del), cods = uniq([...S.kit.keys(), ...S.jobProducts.keys()]);
-    put(sheet, h`<div class="top"><h1>ترولي ${L(s.no)}</h1>${x}</div><p class="note">${L(zoneOf(s.no))}</p>${us.map(u => unitHtml(u, D))}
-    ${!us.length ? h`<div class="unit"><h2>الترولي فاضي. حط عليه إيه؟</h2><label for="mp">الكود</label><input id="mp" class="ltr" list="mpl" autocomplete="off" autocapitalize="characters" placeholder="82183-F4040"><datalist id="mpl">${cods.slice(0, 400).map(c => h`<option value="${c}"></option>`)}</datalist><div class="row"><div><label for="mj">البروجكت</label><input id="mj" class="ltr" autocomplete="off" placeholder="100A" value="${[r.proj, r.code].filter(Boolean).join(' ')}"></div><div><label for="mk">الأسبوع</label><input id="mk" class="ltr" autocomplete="off" placeholder="WK49" value="${V.wk || ''}"></div></div><p class="note" style="margin-top:8px">لو الكود موجود في قايمة التجهيز، النسبة هتتحسب من المسح لوحدها.</p><button type="button" class="wide big pri" data-act="mPut">حطه على الترولي</button></div>` : h`<div class="unit"><div class="row">${t.codes.length > 0 && h`<button type="button" data-go="board" data-arg="${s.no}">ليستة الترولي</button>`}${!all && h`<button type="button" data-act="mAdd">ضيف كود</button><button type="button" data-act="mScan">ابدأ المسح</button>`}</div>${all ? h`<button type="button" class="wide big" style="margin-top:8px" data-act="mNew">الترولي رجع فاضي</button>` : us[0].i === 'w' && h`<button type="button" class="wide dan" style="margin-top:8px" data-act="mClear">فضّي الترولي</button>`}</div>`}`);
+    put(sheet, h`<div class="top"><h1>ترولي ${L(s.no)}</h1><span class="stp" dir="ltr"><button type="button" data-act="mStep" data-id="-1" aria-label="الترولي اللي قبله">‹</button><button type="button" data-act="mStep" data-id="1" aria-label="الترولي اللي بعده">›</button>${x}</span></div><p class="note">${L(zoneOf(s.no))}</p>${popHead(us)}${us.map(u => unitHtml(u, D))}
+    ${!us.length && (r.ps || []).length > 0 && h`<div class="unit"><p>مربوط في الداتابيز بـ ${L(r.ps.join(', '))}</p><button type="button" class="wide big pri" data-act="mStart">ابدأ حمولة جديدة</button></div>`}${allowed('rgOpen') && h`<button type="button" class="wide" data-act="rgOpen" data-id="${s.no}">اربطه في الداتابيز</button>`}
+    ${!us.length ? !allowed('mPut') ? !(r.ps || []).length && h`<div class="info">الترولي ده لسه مش مربوط بكود في الداتابيز. كلّم الشيفت ليدر يربطه.</div>` : h`<div class="unit"><h2>الترولي فاضي. حط عليه إيه؟</h2><label for="mp">الكود</label><input id="mp" class="ltr" list="mpl" autocomplete="off" autocapitalize="characters" placeholder="82183-F4040"><datalist id="mpl">${cods.slice(0, 400).map(c => h`<option value="${c}"></option>`)}</datalist><div class="row"><div><label for="mj">البروجكت</label><input id="mj" class="ltr" autocomplete="off" placeholder="100A" value="${[r.proj, r.code].filter(Boolean).join(' ')}"></div><div><label for="mk">الأسبوع</label><input id="mk" class="ltr" autocomplete="off" placeholder="WK49" value="${V.wk || ''}"></div></div><p class="note" style="margin-top:8px">لو الكود موجود في قايمة التجهيز، النسبة هتتحسب من المسح لوحدها.</p><button type="button" class="wide big pri" data-act="mPut">حطه على الترولي</button></div>` : h`<div class="unit"><div class="row">${t.codes.length > 0 && h`<button type="button" data-go="board" data-arg="${s.no}">ليستة الترولي</button>`}${!all && h`${allowed('mAdd') && h`<button type="button" data-act="mAdd">ضيف كود</button>`}<button type="button" data-act="mScan">ابدأ المسح</button>`}</div>${all ? h`<button type="button" class="wide big" style="margin-top:8px" data-act="mNew">الترولي رجع فاضي</button>` : us[0].i === 'w' && h`<button type="button" class="wide dan" style="margin-top:8px" data-act="mClear">فضّي الترولي</button>`}</div>`}`);
   } else {
     const d = dash(V.wk).ders.find(y => y.k === s.der); if (!d) { sheet.close(); return; }
     put(sheet, h`<div class="top"><h1>${derName(d)}</h1>${x}</div><p>${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${L(d.wk)}</span>`} ${dueText(d)}</p>${two(d.pct, d.dl)}<dl class="kv"><dt>اتملى</dt><dd>${L(Math.floor(d.pct) + '%')}</dd><dt>اتسلّم</dt><dd>${L(Math.floor(d.dl) + '%')}</dd>${d.req > 0 && h`<dt>المطلوب</dt><dd>${L(n0(d.req))}</dd><dt>الباقي</dt><dd>${L(n0(d.left))}</dd>`}${d.miss !== null && h`<dt>صفوف ناقصة</dt><dd>${L(n0(d.miss))}</dd>`}</dl>
     ${!d.done && h`<p><b>لازم يتسلّم إمتى؟</b></p>${dueBtns(d)}`}<div class="unit"><h2>التروليات</h2>${d.us.length ? h`<div class="chips">${d.us.map(u => u.t ? h`<button type="button" data-act="mOpen" data-id="${u.no}">${L(u.no + ' · ' + u.pct + '%')}${u.del ? ' ✓' : ''}</button>` : h`<span class="tag g">${L(u.no)} اتسلّم ${L(fmt(u.del).slice(0, 10))}</span>`)}</div>` : h`<p>لسه ما اتحطش على أي ترولي. اكتب رقم الترولي:</p><div class="row"><input id="mt" class="ltr" inputmode="numeric" autocomplete="off" aria-label="رقم الترولي"><button type="button" class="pri" data-act="mPlace">حطه على الترولي</button></div>`}</div>`);
   }
-  if (!sheet.open) sheet.showModal();
+  sheet.classList.toggle('wide', !!s.no); if (!sheet.open) sheet.showModal();
 }
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); }); sheet.addEventListener('close', () => { V.sh = null; keepFocus(); });
 const redraw = () => { const y = scrollY, m = [...document.querySelectorAll('.map,.plan')].map(x => x.scrollLeft); render(); document.querySelectorAll('.map,.plan').forEach((x, i) => { x.scrollLeft = m[i]; }); scrollTo(0, y); drawSheet(); };
@@ -1776,7 +1810,7 @@ async function putCode(no, code, proj, wk) {
 }
 Object.assign(ACT, {
   hBack() { history.back(); }, hFwd() { history.forward(); }, lang() { setLang(lang === 'ar' ? 'en' : 'ar'); render(); drawSheet(); }, dbGo(k) { V.db = k; V.dbF = ''; V.dbP = 0; go('db'); },
-  mWeek(w) { V.wk = w; V.allTodo = false; redraw(); }, mAll() { V.allTodo = true; redraw(); }, mPj(k) { V.pjo = V.pjo === k ? '' : k; redraw(); }, mClose() { sheet.close(); },
+  mWeek(w) { V.wk = w; V.allTodo = false; redraw(); }, mAll() { V.allTodo = true; redraw(); }, mPj(k) { V.pjo = V.pjo === k ? '' : k; redraw(); }, mClose() { sheet.close(); }, async mStart() { const no = V.sh.no; if (!S.trolleys.has(no)) await saveTr(blank(no)); await syncReg(no); redraw(); },
   mOpen(no) { V.sh = { no }; drawSheet(); sheet.scrollTop = 0; }, dOpen(k) { V.sh = k[0] === '#' ? { no: k.slice(1) } : { der: k }; drawSheet(); sheet.scrollTop = 0; },
   async mPct(x) { const [i, n] = x.split(':'), t = trOf(V.sh.no), c = unitC(t, i), u = unitsOf(S.trolleys.get(t.no), planIdx()).find(y => y.i === i); if (+n) c.man = +n; else delete c.man; await saveTr(t); redraw(); if (+n && u.scan > +n) toast(h`المسح مسجل ${L(u.scan + '%')}، وده أعلى من اللي اخترته، فهيفضل هو اللي ظاهر.`, 7000); },
   async mDeliver(i) {
@@ -1795,7 +1829,7 @@ Object.assign(ACT, {
   async shiftSave() { const v = $('#shf').value; if (!/\d/.test(v)) { toast(h`اكتب المواعيد زي ${L('07:00, 15:00, 23:00')}`); return; } await setMeta('shift', v); tell(); redraw(); toast(h`اتحفظ.`); },
   todoX() { saveCsv('missing-codes', [['الكود', 'الترولي', 'البروجكت', 'الأسبوع', 'اتملى', 'اتسلّم', 'صفوف ناقصة', 'ليدات فاضلة', 'الميعاد', 'الحالة'], ...dash(V.wk).todo.map(d => [d.p, d.nos.join(' + '), d.pj === '-' ? '' : d.pj, d.wk, Math.floor(d.pct) + '%', Math.floor(d.dl) + '%', d.miss ?? '', d.req ? d.left : '', d.due ? fmt(d.due) : '', ['متأخر', 'الشيفت ده', 'له ميعاد', 'بيتملى', 'لسه ما بدأش'][d.rank]])]); }
 });
-setInterval(() => { if (!document.hidden && !sheet.open && !dlg.open && ['map', 'home'].includes(V.route) && !$('details[open]', main)) redraw(); }, 60000);
+setInterval(() => { if (!document.hidden && !sheet.open && !dlg.open && pick.hidden && !ptrDown && ['map', 'home'].includes(V.route) && !$('details[open]', main)) redraw(); }, 60000);
 
 /* ----- Supervisor board: add a trolley, then see its list, filled and not filled ----- */
 const boardGrid = VIEWS.board;
@@ -1840,8 +1874,8 @@ Object.assign(ACT, {
 /* ===== 9f. Users. Kept on this device; this keeps honest people in their own role, it is not server security ===== */
 // Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work.
 const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
-const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1 };
-const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
+const NEED = { users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
+const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
 const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
 let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
 const me = () => { const x = S.users.get(who); return x && !x.off && !x.must ? x : null; };
@@ -1940,19 +1974,19 @@ const layOf = () => S.meta.lay || buildLay(mapSecs());
 const boxOf = l => l.length ? l.reduce((b, i) => ({ x: Math.min(b.x, i.x), y: Math.min(b.y, i.y), r: Math.max(b.r, i.x + i.w), b: Math.max(b.b, i.y + i.h) }), { x: 1e9, y: 1e9, r: -1e9, b: -1e9 }) : { x: 0, y: 0, r: 1000, b: 600 };
 const secList = l => l.filter(i => i.t === 's').sort((a, b) => a.y - b.y || a.x - b.x);
 // Zoom: a stored number, or a named view that fits the width: everything, or one section.
-const lvNow = l => V.lv !== undefined ? V.lv : innerWidth >= 900 && innerWidth < 1500 ? (secList(l)[0] || {}).id || '' : '';
+const lvNow = l => V.lv || '';
 function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l); if (!s) return all; const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
-const layW = () => Math.min(document.documentElement.clientWidth, 2400) - 80;
-function scaleOf(l) { const b = viewBox(l), fit = layW() / Math.max(200, b.r - b.x); return V.lz || (innerWidth < 900 ? .46 : fit); }
+const layW = () => { const w = document.documentElement.clientWidth; return V.big ? Math.max(innerWidth, innerHeight) - 16 : w < 900 ? w - 8 : Math.min(w, 2400) - 80; };
+function scaleOf(l) { const b = viewBox(l), fit = layW() / Math.max(200, b.r - b.x); if (V.route !== 'layedit' && V.big) return Math.min(fit, (Math.min(innerWidth, innerHeight) - 60) / Math.max(200, b.b - b.y)); return V.lz || (innerWidth < 900 && (V.route === 'layedit' || lvNow(l)) ? .46 : fit); }
 const place = (i, b) => `left:${i.x - b.x}px;top:${i.y - b.y}px;width:${i.w}px;height:${i.h}px`;
 // Largest type that fits the zone's box, so short names stay readable.
 const fitText = i => { const t = i.text || ' ', w = Math.max(20, i.w - 26); return Math.floor(Math.max(14, Math.min(34, w / (Math.max(...t.split(/\s+/).map(x => x.length)) * .66), Math.sqrt(w * Math.max(20, i.h - 14) / (t.length * .8))))); };
 const itemIn = i => i.t === 'a' ? h`<i>${(i.d === 'l' ? '‹‹‹ ' : i.d === 'r' ? '››› ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.w / 420)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>${i.text && h`<b dir="auto">${i.text}</b>`}` : h`<b dir="auto" ${i.t === 'z' ? new Safe(`style="font-size:${fitText(i)}px"`) : ''}>${i.text || ''}</b>`;
 function planHtml(l, cell, edit) {
   const b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit ? l : l.filter(i => i.x < b.r && i.x + i.w > b.x);
-  return h`<div class="plan ${edit ? 'ed' : ''}" id="plan" tabindex="0"><div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}">${i.t === 't' ? i.no : itemIn(i)}</div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
+  return h`<div class="plan ${edit ? 'ed' : V.big ? 'full' + (innerHeight > innerWidth ? ' rot' : '') : ''}" id="plan" tabindex="0">${!edit && V.big && h`<button type="button" class="fx" data-act="big" aria-label="قفل">✕</button>`}<div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}">${i.t === 't' ? i.no : itemIn(i)}</div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
 }
-const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map(i => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.text)}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>`; };
+const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map(i => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.text)}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
 
 /* ----- Editor. One working copy, with undo; nothing is stored until Save. ----- */
 let ED = null;
@@ -1990,7 +2024,7 @@ VIEWS.layedit = () => {
 };
 const cm = id => { const x = $('#' + id), v = x && num(x.value); return v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v); };
 Object.assign(ACT, {
-  lvw(k) { V.lv = k; V.lz = 0; redraw(); }, lzm(d) { const l = V.route === 'layedit' ? ED.items : layOf().items; V.lz = Math.max(.12, Math.min(1.6, scaleOf(l) * (d === '+' ? 1.25 : .8))); V.route === 'layedit' ? edDraw() : redraw(); },
+  lvw(k) { V.lv = k; V.lz = 0; redraw(); }, lzm(d) { const l = V.route === 'layedit' ? ED.items : layOf().items; V.lz = Math.max(.03, Math.min(1.6, scaleOf(l) * (d === '+' ? scaleOf(l) < .3 ? 1.8 : 1.25 : .8))); V.route === 'layedit' ? edDraw() : redraw(); },
   layEdit() { V.lz = V.lz || Math.max(.4, Math.min(.7, scaleOf(layOf().items))); go('layedit'); },
   edUndo() { if (!ED.undo.length) return; ED.redo.push(JSON.stringify(ED.items)); ED.items = JSON.parse(ED.undo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
   edRedo() { if (!ED.redo.length) return; ED.undo.push(JSON.stringify(ED.items)); ED.items = JSON.parse(ED.redo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
@@ -2050,6 +2084,78 @@ addEventListener('keydown', e => {
 });
 addEventListener('beforeunload', e => { if (ED && ED.dirty) e.preventDefault(); });
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (V.route === 'map' && !sheet.open && !dlg.open) redraw(); }, 200); });
+
+/* ===== 9i. Select any text: copy it, and see what the data knows about it ===== */
+const pick = document.createElement('div'); pick.id = 'pick'; pick.hidden = true; pick.setAttribute('role', 'region'); document.body.append(pick);
+let pickTx = '', pickOut = '', pickHeld = false, ptrDown = false, selT;
+const inPick = n => n && pick.contains(n.nodeType === 1 ? n : n.parentNode);
+const selText = () => { const s = getSelection(), a = document.activeElement; return !s || s.isCollapsed || inPick(s.anchorNode) || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.contains && s.anchorNode && s.anchorNode.contains(a)) ? '' : String(s).trim(); };
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (_) { /* plain http or refused: the old way below */ }
+  const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; pick.parentNode.append(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} a.remove(); return ok;
+}
+// Exact identities first (trolley, code, job, project, zone), then the kitting rows that share most of the words.
+function lookUp(text) {
+  const out = [], whole = fold(text), toks = uniq(whole.split(/[\s|;·]+/).map(x => x.replace(/^[("'«،,.:]+|[)"'»،,.:]+$/g, '')).filter(x => /[\p{L}\p{N}]/u.test(x))).slice(0, 40), seen = new Set(), once = (k, f) => { if (!seen.has(k) && out.length < 6) { seen.add(k); out.push(f()); } };
+  const trs = [...text.matchAll(/(?:ترولي|trolley)\s*#?(\d{1,4})/gi)].map(m => trKey(m[1])); if (toks.length === 1 && /^\d{1,4}$/.test(toks[0])) trs.push(trKey(toks[0]));
+  for (const no of trs) if (S.layout.has(no) || S.trolleys.has(no)) once('t' + no, () => {
+    const t = S.trolleys.get(no), us = t ? unitsOf(t, planIdx()) : [];
+    return { h: h`ترولي ${L(no)}`, act: ['mOpen', no], kv: [['المنطقة', zoneOf(no)], ...(us.length ? us.flatMap(u => [['الكود', u.p || '-'], ['النسبة', u.pct + '%'], ...(u.st && u.st.req ? [['السلوك', unitN(u).join(' / ')], ['صفوف ناقصة', n0(u.st.miss)]] : [])]) : [['الحالة', 'فاضي']])] };
+  });
+  for (const x of toks) {
+    const ps = x.length < 6 ? [] : uniq([codeKey(x)].filter(p => S.kit.has(p) || S.jobProducts.has(p)).concat(S.prodLoose.get(loose(x)) || []));
+    for (const p of ps.slice(0, 3)) once('p' + p, () => {
+      const d = S.kit.get(p), js = [...S.jobs.values()].filter(j => j.ps.includes(p)), on = [...S.trolleys.values()].flatMap(t => t.codes.filter(c => c.p === p).map(c => t.no + ' (' + (codeStat(t, c).pct ?? 0) + '%)')), st = {}; js.forEach(j => { st[j.st || '-'] = (st[j.st || '-'] || 0) + 1; });
+      return { h: h`الكود ${L(p)}`, act: S.kit.has(p) ? ['dOpen', p] : null, kv: [['البروجكت', commonOf(p) || '-'], ...(d ? [['كمية الخطة', d.plan ?? '-'], ['صفوف القايمة', n0(d.rows.length)], ['السلوك المطلوبة', n0(reqSum(p))]] : [['قايمة التجهيز', 'مش مستوردة']]), ['التروليات', on.join('، ') || '-'], ...(js.length ? [['أوامر الشغل', n0(js.length)], ...Object.entries(st)] : [])] };
+    });
+    const j = S.jobs.get(keyOf(x)); if (j) once('j' + j.s, () => { const sc = S.scans.filter(s => keyOf(s.serial) === j.s); return { h: h`أمر شغل ${L(j.s)}`, kv: [['الحالة', j.st || '-'], ['الأكواد', j.ps.join('، ') || '-'], ['السلك', [j.wA, j.lA].filter(Boolean).join(' · ')], ...(j.wB ? [['السلك التاني', [j.wB, j.lB].filter(Boolean).join(' · ')]] : []), ['ترمنال A', j.tA || '-'], ['سيل A', j.sA || '-'], ['ترمنال B', j.tB || '-'], ['سيل B', j.sB || '-'], ['المطلوب', n0(j.pq || 0)], ['المقصوص', n0(j.aq || 0)], ['الباندل', j.bq.join('، ') || '-'], ['اتمسح', sc.length ? sc.length + ' × ' + uniq(sc.map(s => s.tr)).filter(Boolean).join('، ') : 'لسه']] }; });
+  }
+  const zs = [...S.layout.values()].filter(x => whole.length > 1 && fold(x.zone) === whole); if (zs.length) once('z', () => ({ h: h`منطقة ${L(zs[0].zone)}`, kv: [['التروليات', n0(zs.length)], ['الأرقام', zs.map(x => x.no).join('، ')], ['عليها شغل', n0(zs.filter(x => busyTr(x.no)).length)]] }));
+  const cm0 = (S.commons.get(keyOf(text)) || []); if (cm0.length && !out.length) once('c', () => ({ h: h`بروجكت ${L(whole)}`, kv: [['الأكواد', uniq(cm0).slice(0, 30).join('، ')]] }));
+  if (!out.length || (toks.length === 1 && trs.length)) {
+    const want = new Set(toks.flatMap(x => [x, lenKey(x), termKey(x)]).filter(Boolean)); let best = 0, hit = [];
+    for (const r of S.rowById.values()) { let n = 0; for (const x of new Set([r.w, r.l, r.ta, r.tb, r.as, r.bs, r.cc, r.cg, r.sub, r.ksa, r.ksb].join(' ').toUpperCase().split(/\s+/))) if (x && want.has(x)) n++; if (n > best) { best = n; hit = []; } if (n && n === best) hit.push(r); }
+    const js = toks.length === 1 && toks[0].length > 4 ? [...S.jobs.values()].filter(j => [j.sA, j.sB, j.sC, j.sD].some(v => termKey(v) === termKey(toks[0]))) : [];
+    if (js.length) once('s', () => ({ h: h`سيل ${L(toks[0])}`, kv: [['أوامر الشغل', n0(js.length)], ['الأكواد', uniq(js.flatMap(j => j.ps)).slice(0, 12).join('، ')]] }));
+    if (best && (toks.length === 1 || best > 1)) once('r', () => ({ h: h`${L(n0(hit.length))} صف في قايمة التجهيز`, kv: [['الأكواد', n0(uniq(hit.map(r => r.p)).length)], ['السلوك المطلوبة', n0(hit.reduce((a, r) => a + (r.out ? 0 : r.req || 0), 0))]], rows: hit.slice(0, 8), more: hit.length - 8 }));
+  }
+  return out;
+}
+const RH = ['الكود', 'السلك', 'الطول', 'ترمنال A', 'ترمنال B', 'A / B', 'المطلوب'], rowV = r => [r.p, r.w, r.l, r.ta || '-', r.tb || '-', [r.as, r.bs].filter(Boolean).join(' / ') || '-', r.req ?? '-'];
+function showPick(text) {
+  if (!text || !me()) return hidePick(); if (text === pickTx && !pick.hidden) return; pickTx = text; const l = text.length > 400 ? [] : lookUp(text);
+  pickOut = l.map(c => [tr(String(c.h.s).replace(/<[^>]*>/g, '')), ...c.kv.map(x => tr(x[0]) + '\t' + tr(String(x[1]))), ...(c.rows ? [RH.map(tr).join('\t'), ...c.rows.map(r => rowV(r).join('\t'))] : [])].join('\n')).join('\n\n');
+  (dlg.open ? dlg : sheet.open ? sheet : document.body).append(pick);
+  put(pick, h`<div class="pkt"><b dir="auto">${text.length > 90 ? text.slice(0, 90) + '…' : text}</b><button type="button" class="pri" data-pk="copy">انسخ</button><button type="button" data-pk="x" aria-label="قفل">✕</button></div>${l.length ? h`<div class="pkb">${l.map(c => h`<section><h2>${c.h}</h2><dl class="kv">${c.kv.map(([a, b]) => h`<dt>${a}</dt><dd>${/[\u0600-\u06FF]{2}/.test(b) ? tr(String(b)) : L(b)}</dd>`)}</dl>${c.rows && h`<div class="tw"><table><tr>${RH.map(x => h`<th>${x}</th>`)}</tr>${c.rows.map(r => h`<tr>${rowV(r).map(v => h`<td>${L(v)}</td>`)}</tr>`)}</table></div>${c.more > 0 && h`<p class="note">وكمان ${L(n0(c.more))} صف.</p>`}`}${c.act && !sheet.open && allowed(c.act[0]) && h`<button type="button" class="wide" data-pk="${c.act[0]}" data-v="${c.act[1]}">افتح</button>`}</section>`)}</div><button type="button" class="wide" data-pk="data">انسخ البيانات دي</button>` : h`<p class="note">مفيش بيانات متسجلة عن النص ده.</p>`}`); pick.hidden = false;
+}
+function hidePick() { if (pick.hidden) return; pick.hidden = true; pickTx = ''; pickHeld = false; document.body.append(pick); }
+document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(() => { if (ptrDown) return; const s = getSelection(); if (s && inPick(s.anchorNode) && !s.isCollapsed) return; const t = selText(); if (t) { pickHeld = false; showPick(t); } else if (!pickHeld) { if (!pick.hidden) { hidePick(); keepFocus(); } } }, 220); });
+// Keep the selection while the bar is tapped; close a held one when anything else is tapped.
+pick.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+pick.addEventListener('click', async e => {
+  const b = e.target.closest('[data-pk]'); if (!b) return; const k = b.dataset.pk, v = b.dataset.v;
+  if (k === 'copy' || k === 'data') { const ok = await copyText(k === 'copy' ? pickTx : pickOut); toast(ok ? h`اتنسخ.` : h`المتصفح منع النسخ. دوس على النص مطوّل واختار نسخ.`); return; }
+  getSelection().removeAllRanges(); hidePick(); if (k !== 'x') ACT[k](v); else keepFocus();
+});
+sheet.addEventListener('close', hidePick); dlg.addEventListener('close', hidePick); addEventListener('hashchange', () => { hidePick(); V.big = false; });
+// Text inside buttons cannot be selected by browsers: hold it (or right-click) to get the same bar.
+let holdT, holdXY, holdN = null, eat = 0;
+const holdOn = e => { const b = e.target.closest && e.target.closest('main button,#sheet button,main summary'); return b && !b.closest('.ed,.edb,.pc,.du') && b.textContent.trim() ? (e.target.closest('bdi') || (b.matches('.cell') ? null : b)) || b : null; };
+const hold = n => { eat = Date.now(); pickHeld = true; const c = n.closest('.cell'); showPick(c ? tr('ترولي') + ' ' + c.dataset.id : n.innerText.replace(/\s*\n\s*/g, ' ').trim()); };
+document.addEventListener('pointerdown', e => { ptrDown = true; clearTimeout(holdT); if (pickHeld && !pick.contains(e.target)) hidePick(); eat = 0; const n = holdOn(e); holdN = null; if (n && !e.button) { if (e.pointerType === 'mouse') holdN = n; holdXY = [e.clientX, e.clientY]; holdT = setTimeout(() => hold(n), 550); } }, true);
+document.addEventListener('pointermove', e => { if (holdXY && Math.hypot(e.clientX - holdXY[0], e.clientY - holdXY[1]) > 8) clearTimeout(holdT); }, true);
+const ptrUp = e => { ptrDown = false; clearTimeout(holdT); if (holdN && !eat && e.type === 'pointerup' && Math.abs(e.clientX - holdXY[0]) > 14 && holdN.closest('button,summary') === (e.target.closest && e.target.closest('button,summary'))) hold(holdN); holdN = null;   // dragging over a row with the mouse selects it too
+  if (eat) eat = Date.now(); setTimeout(() => { document.dispatchEvent(new Event('selectionchange')); keepFocus(); }, 60); };
+document.addEventListener('pointerup', ptrUp, true); document.addEventListener('pointercancel', ptrUp, true);
+document.addEventListener('contextmenu', e => { const n = holdOn(e); if (n) { e.preventDefault(); clearTimeout(holdT); hold(n); } });
+document.addEventListener('click', e => { if (eat && Date.now() - eat < 700 && !pick.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } eat = 0; }, true);
+// The whole plan can be tiny on a phone: a tap opens the nearest trolley.
+document.addEventListener('click', e => {
+  const p = e.target.closest('.plan:not(.ed)'); if (!p || e.target.closest('[data-act]') || scaleOf(layOf().items) > .36 || selText()) return; let best = 45, no = '';
+  p.querySelectorAll('.cell').forEach(c => { const r = c.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (d < best) { best = d; no = c.dataset.id; } }); if (no) ACT.mOpen(no);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.open && !dlg.open) { hidePick(); if (V.big) ACT.big(); } });
+Object.assign(ACT, { big() { V.big = !V.big; V.lv = ''; V.lz = 0; redraw(); }, mStep(d) { const l = layOf().items.filter(i => i.t === 't').map(i => i.no), i = l.indexOf(V.sh.no); if (l.length) ACT.mOpen(l[(i + (+d) + l.length) % l.length]); } });
 
 /* ===== 9g. English text, keyed by the Arabic source ===== */
 const EN = {
@@ -2969,7 +3075,63 @@ const EN = {
 "من فوق (سم)":"From top (cm)",
 "موجود في اللاي أوت.":"is already on the layout.",
 "نسخ ولصق،":"copy and paste,",
-"يمين":"Right"
+"يمين":"Right",
+". شيله من عليهم الأول.":". Remove it from them first.",
+"، فمش هتتحسب لحد ما تستوردها.":", so it is not counted until you import it.",
+"أمر شغل":"Job",
+"أوامر الشغل":"Jobs",
+"اتحفظ. مفيش قايمة تجهيز لـ":"Saved. There is no kitting list for",
+"اتربط":"Linked",
+"اتمسح":"Scanned",
+"اتنسخ.":"Copied.",
+"اربط تروليات كتير مرة واحدة":"Link many trolleys at once",
+"اربطه في الداتابيز":"Link it in the database",
+"اربطهم":"Link them",
+"افتح":"Open",
+"الأرقام":"Numbers",
+"الأكواد اللي على الترولي ده":"Codes on this trolley",
+"الباندل":"Bundle",
+"الترولي اللي بعده":"Next trolley",
+"الترولي اللي قبله":"Previous trolley",
+"الترولي ده لسه مش مربوط بكود في الداتابيز.":"This trolley is not linked to a code in the database yet.",
+"الترولي ده لسه مش مربوط بكود في الداتابيز. كلّم الشيفت ليدر يربطه.":"This trolley is not linked to a code in the database yet. Ask the shift leader to link it.",
+"الترولي والأكواد":"Trolley and codes",
+"الزق من Excel، كل ترولي في سطر: رقم الترولي، وبعده الأكواد بتاعته.":"Paste from Excel, one trolley per line: the trolley number, then its codes.",
+"السلوك":"Leads",
+"السلوك المطلوبة":"Leads needed",
+"السيركتس المتسجلة في الداتابيز ثابتة. الملف ده فيه سيركتس مختلفة للأكواد دي. تحدّثها؟":"Circuits in the database are fixed. This file has different circuits for these codes. Update them?",
+"السيركتس هتتغيّر في":"Circuits will change in codes:",
+"الكود ده مربوط بترولي":"This code is linked to trolley",
+"المتصفح منع النسخ. دوس على النص مطوّل واختار نسخ.":"The browser blocked copying. Hold the text and choose Copy.",
+"المقصوص":"Cut",
+"امسح الكود":"Delete code",
+"امسح الكود ده من الداتابيز":"Delete this code from the database",
+"انسخ البيانات دي":"Copy this data",
+"بروجكت":"Project",
+"ترولي.":"trolleys.",
+"تمسح كود":"Delete code",
+"حدّث السيركتس":"Update circuits",
+"سطور ما اتقرتش:":"Lines not read:",
+"سلكة، محسوبة من النسبة اللي اتكتبت بالإيد":"leads, worked out from the percentage set by hand",
+"سلكة، من المسح":"leads, from scans",
+"سيب القديم":"Keep the old ones",
+"صف في قايمة التجهيز":"kitting rows",
+"صفوف القايمة":"List rows",
+"كل السيركتس بتاعته هتتمسح من على الجهاز ده.":"All its circuits will be deleted from this device.",
+"كلّم الشيفت ليدر يربطه.":"Ask the shift leader to link it.",
+"كود تانيين متسجلين من قبل كده فضلوا زي ما هم.":"other codes saved earlier stayed as they were.",
+"لسه":"Not yet",
+"مربوط في الداتابيز بـ":"Linked in the database to",
+"مش مربوط بكود":"Not linked to a code",
+"مش مستوردة":"Not imported",
+"مفيش بيانات متسجلة عن النص ده.":"No saved data about this text.",
+"مفيش كود على الترولي ده.":"No code on this trolley.",
+"مفيش ولا سطر فيه رقم ترولي وكود.":"No line has a trolley number and a code.",
+"ملء الشاشة":"Full screen",
+"منطقة":"Zone",
+"نسبة مكتوبة بالإيد، مفيش قايمة تجهيز للكود":"percentage set by hand, no kitting list for the code",
+"وكمان":"and",
+"وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد":"Plus deadlines, undoing deliveries and linking trolleys to codes"
 };
 /* ===== 10. Start ===== */
 (async () => {
