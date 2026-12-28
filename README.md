@@ -9,6 +9,10 @@ Trolley completeness check for a wire-harness lead store: scan a trolley, scan e
 - The developer account adds the other users. Linked devices share the accounts.
 - **Edit layout** (Layout screen, engineer role and up): drag, copy, space and resize trolleys; shared with linked devices.
 - **Layout 1 / Layout 2**: the actual floor (areas 1 and 2) and the standby floor (areas 3 and 4). "Add new trolleys" fills free places top to bottom, left to right, moves on to the next area when one is full, and recommends a smaller spacing when nothing fits. Sizes are defaults until typed in.
+- **Areas** (Edit layout): add, resize, hide, show or delete an area; set its size, rows, walkways (80 cm at least) and direction. Every save keeps the version before it.
+- **Receive and issue**: scan tickets into the store, then issue one ticket or a whole trolley to a line. The **movement log** shows when and who for every ticket, by hour, shift or day. Cancelled movements stay in the log.
+- **Week and batch dashboard** under the layout, read from the MLS `Job_Mark` (for example `CPS WK51.P2`): filled, issued, missing, trend and codes that will miss their time.
+- **VSM** is worked out from the log, the MLS times and the layout; only what the data cannot know is typed in.
 - **Trolley database** decides which codes each trolley carries (shift leader and up). On the floor, operators only scan the trolley and then the tickets.
 - **Select or hold any text** to copy it.
 - **Circuits are fixed:** an import adds codes; it asks before changing the circuits of a saved code.

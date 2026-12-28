@@ -135,6 +135,9 @@ main.xl{max-width:2400px}.pb i{border-radius:6px}.pb.two{position:relative}.pb.t
 .unit{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 /* ----- value stream map ----- */
 .vs{overflow-x:auto;padding-bottom:8px;margin-bottom:12px}.vs>div{min-width:1180px}.vt{display:grid;grid-template-columns:220px 1fr 300px 1fr 260px;align-items:center;text-align:center;font-size:14px}.vt .bx{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px;font-weight:700;font-size:17px}.vt .bx small{display:block;font-weight:400}.ar{position:relative;padding:0 10px 10px;border-bottom:2px solid var(--ink);margin:0 10px}.ar::after{content:"";position:absolute;bottom:-7px;inset-inline-start:-3px;border:6px solid transparent;border-inline-end:10px solid var(--ink);border-inline-start:0}.ar.on::after{inset-inline:auto -3px;border-inline-start:10px solid var(--ink);border-inline-end:0}
+.vs .vf,.vs .vl{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.vl i{font-size:12px;white-space:normal!important;line-height:1.15}.vb.top{border-color:var(--red);box-shadow:0 0 0 3px var(--red2)}.wp{display:block;text-align:center;font-size:12px;line-height:1.3;color:var(--mute)}.wp b{display:block;font-size:17px;color:var(--ink)}
+.kaz{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.kaz>b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--nav);color:#fff;display:grid;place-items:center}.kaz>span{flex:1}.kaz button{flex:none}.pr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}.pr i{display:block;height:14px;background:#257de0;border-radius:4px}
+.tr0 svg{width:100%;height:auto;display:block}.tr0 text{font-size:13px;fill:var(--mute)}.tr0 input{width:100%;min-height:44px;padding:0}.bars{min-width:130px}.bars i{display:block;height:7px;margin:2px 0;border-radius:3px}tr.vd td{text-decoration:line-through;color:var(--mute)}.bt{text-align:start;width:100%}#gm button[aria-pressed=true],#exp .row button[aria-pressed=true]{background:var(--bar);color:#fff}
 .vi{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:14px;margin:12px 0 4px;color:var(--mute)}.vi span::after{content:"↓";display:block;font-size:24px;line-height:1;color:var(--ink)}
 .vf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.vf section{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:start}.tri{width:44px;height:38px;margin:10px auto 0;background:#fbbf24;clip-path:polygon(50% 0,100% 100%,0 100%);display:grid;place-items:end center;font-weight:800}.tri+i{display:block;text-align:center;font-style:normal;font-size:24px;line-height:1}
 .vb{display:block;width:100%;padding:0;overflow:hidden;border:2px solid var(--ink);text-align:start;border-radius:10px}.vb>b{display:block;text-align:center;padding:9px 4px;border-bottom:2px solid var(--ink);font-size:17px}.vb>span{display:flex;justify-content:space-between;gap:6px;padding:5px 9px;border-bottom:1px solid var(--line);font-size:14px;font-weight:400}.vb>span:last-child{border:0}.vb .q{background:#fff3c4;color:#8a1016;font-weight:700}
@@ -164,7 +167,7 @@ button{-webkit-touch-callout:none}main,#sheet,#pick{user-select:text;-webkit-use
 #toast{z-index:50;pointer-events:none}@media(min-width:900px){#sheet.wide{width:min(94vw,1500px)}#sheet.wide .unit{max-width:none}#sheet.wide .pc{grid-template-columns:repeat(10,1fr)}}
 /* the plan looks like the factory's own sheet: cells touch, black lines, the sheet's colours */
 .pl .cell,.pl .cell.non,.pl .cell.full,.pl .cell.del,.ed .kt{border:3px solid #000;border-radius:0;background:#fff;color:#000;box-shadow:none}.pl .cell{font-size:34px;letter-spacing:-1.5px;white-space:nowrap;justify-content:flex-start;padding-top:12px;overflow:hidden}.pl .cell.non:not([style*=gradient]){background:#fff}.pl .cell small{position:absolute;inset:auto 0 0;height:50%;display:grid;place-items:center;font-size:28px;letter-spacing:-1px;font-weight:800;border-top:3px solid #000;color:#000;background:linear-gradient(0deg,#fbbf24 calc(var(--p)*1%),#fff 0)}.pl .cell.full small{background:var(--teal);color:#fff}.pl .cell.del small{background:var(--nav);color:#fff}.pl .cell.late{z-index:4;outline:10px solid #dc2626;box-shadow:0 0 0 16px #fff}
-.pl .it{border-radius:0}.pl .ks{background:#aeaeae;color:#000;border:3px solid #000;font-size:46px;letter-spacing:0;justify-content:center}.pl .kz,.pl .kb{background:#fff;color:#000;border:3px solid #000}.pl .kh{background:#e8e8e8;color:#000;border:4px solid #000;font-size:110px;white-space:nowrap}.pl .kh b{font-weight:500}.pl .kz b,.pl .kb b{font-weight:500}.pl .ka{color:#00b050;font-size:44px}.pl .ka[data-d=l]{color:#0070c0}.pl .slot{border:3px dashed #a3b1c6}.pl{background:#fff}.ed .pl{background:conic-gradient(from 90deg at 2px 2px,#0000 90deg,#dfe7f2 0) 0 0/50px 50px}
+.pl .it{border-radius:0}.pl .ks{background:#aeaeae;color:#000;border:3px solid #000;font-size:46px;letter-spacing:0;justify-content:center}.pl .kz,.pl .kb{background:#fff;color:#000;border:3px solid #000}.pl .kh{background:#e8e8e8;color:#000;border:4px solid #000;font-size:110px;white-space:nowrap}.pl .kh b{font-weight:500}.pl .kz b,.pl .kb b{font-weight:500}.pl .ka{color:#00b050;font-size:44px}.pl .ka[data-d=l]{color:#0070c0}.pl .slot{border:3px dashed #a3b1c6}.pl .floor{position:absolute;border:4px solid #64748b;pointer-events:none}.pl .kz{z-index:1}.pl .ka i.v{flex-direction:column}.pl{background:#fff}.ed .pl{background:conic-gradient(from 90deg at 2px 2px,#0000 90deg,#dfe7f2 0) 0 0/50px 50px}
 .cps{margin:0 0 10px}.cps strong{color:var(--red)}.sub{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:10px}.sub[open]{padding-bottom:12px}
 @media(max-width:899px){.ks{padding:0}}
 #sy{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fef3c7;color:#713f12;padding:8px 12px;font-size:15px;border-bottom:2px solid #f59e0b}#sy[hidden]{display:none}#sy button{min-height:44px}
@@ -222,7 +225,7 @@ const codeKey = v => { const s = latin(v).trim().toUpperCase().replace(/\s+/g, '
 const trKey = v => { const k = keyOf(v); return /^\d+$/.test(k) ? String(Number(k)) : k; };
 
 /* ===== 2. IndexedDB ===== */
-const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' }, plans: { keyPath: 'k' }, deliv: { keyPath: 'k' }, users: { keyPath: 'u' }, out: { keyPath: 'i', autoIncrement: true } };
+const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' }, plans: { keyPath: 'k' }, deliv: { keyPath: 'k' }, users: { keyPath: 'u' }, moves: { keyPath: 'k' }, out: { keyPath: 'i', autoIncrement: true } };
 // Shared folder state (section 11). While it is on, every write is also queued for the folder in the same transaction.
 const SY = { on: false, st: 'off', t: 0, ver: new Map(), clr: new Map(), seen: new Map(), name: '', text: '', at: 0 };
 const spy = (t, ls) => ({ objectStore(s) { const o = t.objectStore(s), log = (op, k, v) => { if (!(s === 'meta' && LOCAL.has(k))) ls.push(Object.assign({ t: stamp(), s, o: op }, op !== 'c' && { k }, op === 'p' && { v: JSON.parse(JSON.stringify(v)) })); }; return { put(v) { log('p', v[STORES[s].keyPath], v); return o.put(v); }, add(v) { log('p', v[STORES[s].keyPath], v); return o.add(v); }, delete(k) { log('d', k); return o.delete(k); }, clear() { log('c'); return o.clear(); } }; } });
@@ -230,7 +233,7 @@ let db = null;
 function openDb() {
   return new Promise((ok, no) => {
     if (!window.indexedDB) return no(new Error('no indexedDB'));
-    const q = indexedDB.open('lead-store', 5);
+    const q = indexedDB.open('lead-store', 6);
     q.onupgradeneeded = () => { for (const s in STORES) if (!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s, STORES[s]); };
     q.onsuccess = () => { db = q.result; db.onclose = () => { db = null; }; db.onversionchange = () => { db.close(); db = null; }; ok(db); };
     q.onerror = () => no(q.error);
@@ -263,7 +266,7 @@ const chan = 'BroadcastChannel' in window ? new BroadcastChannel('lead-store') :
 const tell = () => { if (chan) chan.postMessage(1); };
 
 /* ===== 3. State and indexes (all in memory, so a scan never waits on a query) ===== */
-const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {}, reg: new Map(), plans: new Map(), deliv: new Map(), users: new Map(),
+const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {}, reg: new Map(), plans: new Map(), deliv: new Map(), users: new Map(), mv: new Map(),
   rowById: new Map(), prodLoose: new Map(), commons: new Map(), wires: new Map(), terms: new Set(), ends: new Set(), seals: new Set(), tws: new Map(), view: new Map(), twists: new Map(), prodMasks: new Set(), serMasks: new Set(), jobProducts: new Map(), loads: new Map(), dup: new Map() };
 const DEF_SCOPE = { usual: '50, 25', out: '60', words: 'KOMAX, SCREEN, KAPA, سكرين, كابا' };   // only defaults: editable on Setup
 const scope = () => S.meta.scope || DEF_SCOPE;
@@ -273,10 +276,10 @@ const mask = s => s.replace(/\d/g, '9').replace(/[A-Z]/g, 'A');
 const push = (m, k, v) => { const a = m.get(k); if (a) { if (!a.includes(v)) a.push(v); } else m.set(k, [v]); };
 
 async function loadAll() {
-  const [kit, jobs, layout, trolleys, scans, maps, formats, meta, reg, plans, deliv, users] = await Promise.all(Object.keys(STORES).map(all));
+  const [kit, jobs, layout, trolleys, scans, maps, formats, meta, reg, plans, deliv, users, moves] = await Promise.all(Object.keys(STORES).map(all));
   const M = (a, k) => new Map(a.map(x => [x[k], x]));
   S.kit = M(kit, 'p'); S.jobs = M(jobs, 's'); S.layout = M(layout, 'no'); S.trolleys = M(trolleys, 'no');
-  S.reg = M(reg, 'no'); S.plans = M(plans, 'k'); S.deliv = M(deliv, 'k'); S.users = M(users, 'u'); S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
+  S.reg = M(reg, 'no'); S.plans = M(plans, 'k'); S.deliv = M(deliv, 'k'); S.users = M(users, 'u'); S.mv = M(moves, 'k'); S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
   if (!S.layout.size) S.layout = M(parseLayout(DEFAULT_LAYOUT).list, 'no');
   reindex(); recount();
 }
@@ -598,7 +601,7 @@ function kitPlans(docs, date) {
   docs.forEach(d => { if (d.kept) return; const own = dayOf(date || d.date); delete d.date; out.push({ k: 'K|' + (own || day) + '|' + d.p, t: 'K', d: own || day, guess: !own, p: d.p, c: d.common, q: d.plan, n: d.rows.length, sum: d.rows.reduce((a, r) => a + (r.req || 0), 0), ts: now }); });
   return out;
 }
-const mlsPlans = jobs => [...jobs.values()].map(j => ({ k: 'J|' + j.s, t: 'J', s: j.s, d: dayOf(j.dt), mk: j.mk || '', c: j.common, ps: j.ps, st: j.st, pq: j.pq, aq: j.aq, w: j.wA, l: j.lA, e: (j.tw ? [j.twp] : j.pairs || []).filter(Boolean).slice(0, 1).map(x => x.join(' / '))[0] || '', tw: j.tw, ts: Date.now() }));
+const mlsPlans = jobs => [...jobs.values()].map(j => ({ k: 'J|' + j.s, t: 'J', s: j.s, d: dayOf(j.dt), mk: j.mk || '', c: j.common, ps: j.ps, st: j.st, pq: j.pq, aq: j.aq, w: j.wA, l: j.lA, e: (j.tw ? [j.twp] : j.pairs || []).filter(Boolean).slice(0, 1).map(x => x.join(' / '))[0] || '', tw: j.tw, bq: j.bq, ts: Date.now() }));
 const addPlans = l => l.forEach(x => S.plans.set(x.k, x));
 const bare = d => ({ p: d.p, common: d.common, plan: d.plan, pasted: d.pasted, kept: d.kept, rows: d.rows.map(({ id, w, l, ta, tb, as, bs, cc, cg, sub, ksa, ksb, req }) => ({ id, w, l, ta, tb, as, bs, cc, cg, sub, ksa, ksb, req })) });
 // The printed "Product Kitting List": product and quantity sit above the table, so each block is flattened to normal rows.
@@ -978,7 +981,7 @@ main.addEventListener('input', e => {
 main.addEventListener('keydown', e => {
   const el = e.target; if (e.key !== 'Enter' || !el.dataset || el.dataset.live === undefined) return; e.preventDefault();
   const typed = el.value.startsWith(fburst.base) ? el.value.slice(fburst.base.length) : el.value;
-  if (isBurst({ s: typed, at: fburst.at, t0: fburst.t0 })) { clearTimeout(el._t); el.value = fburst.base; if (V.route === 'scan' || V.route === 'trdb') onScan(typed); else toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
+  if (isBurst({ s: typed, at: fburst.at, t0: fburst.t0 })) { clearTimeout(el._t); el.value = fburst.base; if (['scan', 'trdb', 'gate'].includes(V.route)) onScan(typed); else toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
   else el.blur();
 });
 function submitScan(i) { const raw = i.value; i.value = ''; if (raw.trim()) onScan(raw); }
@@ -991,6 +994,7 @@ async function routeScan(raw) {
   if (V.route === 'trolley') return openByPayload(raw);
   if (V.route === 'add') return findCode(raw);
   if (V.route === 'trdb') return regScan(raw);
+  if (V.route === 'gate') return gScan(raw);
   if (V.route === 'test') { V.tRaw = raw; V.teach = null; V.tHist = [raw, ...V.tHist.filter(x => x !== raw)].slice(0, 8); return render(); }
 }
 // Camera: one ticket per tap, so the barcode and the QR of the same ticket are not counted twice.
@@ -1021,9 +1025,9 @@ function readRoute() {
 }
 function render() {
   if (!me()) return loginScreen(); $('#nav').hidden = false;
-  const t = cur(); main.className = (V.fresh ? 'in ' : '') + (['map', 'vsm', 'layedit'].includes(V.route) ? 'xl' : ''); V.fresh = false; put(main, allowed(V.route) ? VIEWS[V.route]() : h`<h1>مش مسموح</h1><div class="info">الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.</div>`); headerBar();
+  const t = cur(); main.className = (V.fresh ? 'in ' : '') + (['map', 'vsm', 'layedit', 'log'].includes(V.route) ? 'xl' : ''); V.fresh = false; put(main, allowed(V.route) ? VIEWS[V.route]() : h`<h1>مش مسموح</h1><div class="info">الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.</div>`); headerBar();
   put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
-  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'map' && V.route === 'layedit') || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb', 'vsm', 'dbs', 'me', 'users'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${icon(r)}${n}${x > 0 && h`<em>${x}</em>`}</button>`;
+  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'map' && V.route === 'layedit') || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb', 'vsm', 'log', 'gate', 'dbs', 'me', 'users'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${icon(r)}${n}${x > 0 && h`<em>${x}</em>`}</button>`;
   put($('#nav'), h`${tab('map', 'اللاي أوت')}${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
   if (V.route === 'setup' && allowed('setup')) storageBox();
   keepFocus();
@@ -1068,7 +1072,10 @@ function trolleyCard(t) {
   ${!closed && h`<button type="button" class="wide big dan" data-act="closeTr">اقفل الترولي</button>`}`;
 }
 const usedCode = (t, p) => S.scans.some(s => s.tr === t.no && s.load === t.load && s.p === p && ['ok', 'over', 'unmatched'].includes(s.res));
-async function saveTr(t) { await tx(['trolleys'], x => { x.objectStore('trolleys').put(t); }); S.trolleys.set(t.no, t); tell(); }
+async function saveTr(t) {
+  // Keep the batch a code was filled for, even when a later plan holds the same code.
+  const I = t.codes.some(c => c.wk === undefined) ? planIdx() : null; if (I) t.codes.forEach(c => { const a = I.byP.get(c.p); if (c.wk === undefined && a) c.wk = a.wk; });
+  const ms = moveDiff(S.trolleys.get(t.no), t); await tx(['trolleys', 'moves'], x => { x.objectStore('trolleys').put(t); ms.forEach(m => x.objectStore('moves').put(m)); }); addMv(ms); S.trolleys.set(t.no, t); tell(); }
 const clone = x => JSON.parse(JSON.stringify(x));
 function trolleyFrom(raw, strict) {
   const s = latin(raw).trim(), al = (S.meta.alias || {})[s]; if (al) return al;
@@ -1506,7 +1513,7 @@ VIEWS.db = () => {
   return h`<h1>كل الجداول المتسجلة</h1><p class="note">للعرض بس، مفيش حاجة بتتغير من هنا. دي البيانات المتسجلة على الجهاز والمتصفح ده.</p><div class="chips">${Object.keys(DB).map(k => h`<button type="button" data-act="dbT" data-id="${k}" aria-pressed="${String(k === V.db)}">${DB[k][0]} ${L(n0(DB[k][1]().length))}</button>`)}</div>
   <input class="ltr" data-live="db" aria-label="دور في الجدول" placeholder="دور في الجدول" value="${V.dbF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div id="dbx">${dbTable()}</div><button type="button" class="big pri wide" style="margin-top:10px" data-act="dbX">صدّر الجدول ${L('CSV')}</button>`;
 };
-VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="me">حسابي</button>${allowed('users') && h`<button type="button" class="wide big" style="margin-bottom:10px" data-go="users">المستخدمين</button>`}<button type="button" class="wide big" style="margin-bottom:10px" data-go="vsm">خريطة الـ VSM</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="dbs">قواعد البيانات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
+VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="me">حسابي</button>${allowed('users') && h`<button type="button" class="wide big" style="margin-bottom:10px" data-go="users">المستخدمين</button>`}<button type="button" class="wide big" style="margin-bottom:10px" data-go="gate">الاستلام والصرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="log">سجل الحركة</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="vsm">خريطة الـ VSM</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="dbs">قواعد البيانات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
 
 /* ===== 9. Actions ===== */
 async function guard(fn) { try { await fn(); } catch (e) { console.error(e); toast(e instanceof Fail ? e.html : dbErr(e), 9000); beep(); } }
@@ -1516,6 +1523,7 @@ function live(k, v) {
   if (k === 'rgF') { V.rgF = v; put($('#rgl'), regRows()); }
   if (k === 'pl') { V.plF = v; V.plP = 0; put($('#plx'), planTable()); }
   if (k === 'pj') { V.pjF = v; V.pjP = 0; put($('#pjx'), projTable(projData())); }
+  if (k === 'lg') { LG.q = v; V.lgP = 0; put($('#lgx'), lgBody()); }
   if (k === 'db') { V.dbF = v; V.dbP = 0; put($('#dbx'), dbTable()); }
   if (k === 'totals') { V.tFilter = v; put($('#trows'), totalRows(totals())); }
   if (k === 'queue') { V.qFilter = v; const s = S.scans.find(x => x.id === V.qSel); if (s) put($('#qrows'), queueRows(s)); }
@@ -1604,7 +1612,7 @@ const ACT = {
   async scopeSave() { await setMeta('scope', { usual: $('#sU').value, out: $('#sO').value, words: $('#sW').value }); reindex(); tell(); render(); toast(h`النطاق اتحفظ.`); },
   async wipe() {
     if (!await ask(h`<h2>تمسح كل بيانات المسح؟</h2><p>هيتمسح: ${L(n0(S.scans.length))} مسحة وكل التروليات المفتوحة وسجل التسليم والمواعيد. القوايم والقواعد المحفوظة هتفضل. كشف التكرار مش هيعرف التيكتات القديمة.</p>${linked() && h`<p><b>ده هيمسحها من كل الأجهزة المتوصلة، مش الجهاز ده بس.</b></p>`}<p><b>صدّر السجل الأول، مفيش رجوع.</b></p>`, 'امسح نهائي', 'رجوع', true)) return;
-    await tx(['scans', 'trolleys', 'meta', 'deliv'], x => { x.objectStore('deliv').clear(); x.objectStore('meta').delete('due'); x.objectStore('scans').clear(); x.objectStore('trolleys').clear(); x.objectStore('meta').delete('cur'); }); S.scans = []; S.trolleys.clear(); S.deliv.clear(); delete S.meta.cur; delete S.meta.due; recount(); tell(); render(); toast(h`بيانات المسح اتمسحت.`);
+    await tx(['scans', 'trolleys', 'meta', 'deliv', 'moves'], x => { x.objectStore('deliv').clear(); x.objectStore('moves').clear(); S.mv.clear(); x.objectStore('meta').delete('due'); x.objectStore('scans').clear(); x.objectStore('trolleys').clear(); x.objectStore('meta').delete('cur'); }); S.scans = []; S.trolleys.clear(); S.deliv.clear(); delete S.meta.cur; delete S.meta.due; recount(); tell(); render(); toast(h`بيانات المسح اتمسحت.`);
   },
 };
 async function importWith(k, fn) {
@@ -1637,7 +1645,7 @@ const ICON = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-6 8-6s8 2 8 6"/>', users: '<circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-3.500 3-5 7-5s7 1.500 7 5M16 5a3.500 3.500 0 0 1 0 6.500M18 15c2.500.5 4 2 4 5"/>',
   home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>', map: '<rect x="3" y="4" width="7" height="6"/><rect x="14" y="4" width="7" height="6"/><rect x="3" y="14" width="7" height="6"/><rect x="14" y="14" width="7" height="6"/>',
   trolley: '<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>', scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>', queue: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 17h.01"/>',
-  finish: '<path d="M5 21V4h12l-2 4 2 4H5"/>', more: '<path d="M4 7h16M4 12h16M4 17h16"/>', vsm: '<rect x="2" y="9" width="5" height="6"/><rect x="17" y="9" width="5" height="6"/><path d="M8 12h8M13 9l3 3-3 3"/>', dbs: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
+  gate: '<path d="M4 4h9v16H4zM21 12H9M17 8l4 4-4 4"/>', log: '<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>', finish: '<path d="M5 21V4h12l-2 4 2 4H5"/>', more: '<path d="M4 7h16M4 12h16M4 17h16"/>', vsm: '<rect x="2" y="9" width="5" height="6"/><rect x="17" y="9" width="5" height="6"/><path d="M8 12h8M13 9l3 3-3 3"/>', dbs: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
   board: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', totals: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', test: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>', setup: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'
 };
 const icon = (k, c = '') => new Safe(`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON.more}</svg>`);
@@ -1653,16 +1661,16 @@ function headerBar() {
   put($('#hd'), h`<div class="hb"><button type="button" data-go="home" aria-label="الرئيسية">${icon('home')}</button><button type="button" data-act="hBack" aria-label="رجوع" ${H.i > 0 ? '' : 'disabled'}>${icon('back', 'flip')}</button><button type="button" data-act="hFwd" aria-label="تقدّم" ${H.i < H.max ? '' : 'disabled'}>${icon('fwd', 'flip')}</button></div><div class="ht"><span id="hT">مخزن الليدات</span><span id="hR">${t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : 'مفيش ترولي مفتوح'}</span></div><button type="button" data-act="lang" lang="${lang === 'ar' ? 'en' : 'ar'}" id="lang" aria-label="${new Safe(lang === 'ar' ? 'English' : 'عربي')}">${new Safe(lang === 'ar' ? 'EN' : 'ع')}</button>${me() && h`<button type="button" data-go="me" aria-label="حسابي">${icon('user')}</button>`}`);
 }
 const ring = (pct, del) => h`<div class="ring" style="--p:${pct};--d:${del}"><span>${L(pct + '%')}</span></div>`;
-const TILES = [['map', 'اللاي أوت'], ['trolley', 'الترولي'], ['scan', 'المسح'], ['queue', 'غير مطابق'], ['finish', 'الإنهاء'], ['board', 'لوحة المشرف'], ['vsm', 'خريطة الـ VSM'], ['totals', 'إجمالي المطلوب'], ['dbs', 'قواعد البيانات'], ['test', 'شاشة الاختبار'], ['users', 'المستخدمين'], ['setup', 'الإعداد والاستيراد']];
+const TILES = [['map', 'اللاي أوت'], ['trolley', 'الترولي'], ['scan', 'المسح'], ['queue', 'غير مطابق'], ['gate', 'الاستلام والصرف'], ['log', 'سجل الحركة'], ['finish', 'الإنهاء'], ['board', 'لوحة المشرف'], ['vsm', 'خريطة الـ VSM'], ['totals', 'إجمالي المطلوب'], ['dbs', 'قواعد البيانات'], ['test', 'شاشة الاختبار'], ['users', 'المستخدمين'], ['setup', 'الإعداد والاستيراد']];
 const other = ar => new Safe(esc(lang === 'ar' ? EN[ar] || '' : ar));
 VIEWS.home = () => {
   const D = dash(V.wk), late = D.todo.filter(x => x.rank < 2).length;
-  return h`<div class="hero">${ring(D.pct, D.del)}<div><h1>${V.wk ? h`شغل ${L(V.wk)}` : 'كل الشغل'}</h1><p>${D.ders.length ? h`اتملى ${L(D.pct + '%')} · اتسلّم ${L(D.del + '%')} · فاضل ${L(n0(D.todo.length))} كود` : 'لسه مفيش شغل متسجل.'}</p>${late > 0 && h`<button type="button" data-go="map">${L(late)} لازم يخلصوا الشيفت ده</button>`}</div></div>
+  return h`<div class="hero">${ring(D.pct, D.del)}<div><h1>${V.wk ? h`شغل ${wkName(V.wk)}` : 'كل الشغل'}</h1><p>${D.ders.length ? h`اتملى ${L(D.pct + '%')} · اتسلّم ${L(D.del + '%')} · فاضل ${L(n0(D.todo.length))} كود` : 'لسه مفيش شغل متسجل.'}</p>${late > 0 && h`<button type="button" data-go="map">${L(late)} لازم يخلصوا الشيفت ده</button>`}</div></div>
   ${!S.kit.size && h`<div class="warn">لسه مفيش قايمة تجهيز متحملة. <button type="button" data-go="setup">الإعداد والاستيراد</button></div>`}
   <div class="tiles">${TILES.filter(x => allowed(x[0])).map(([r, n]) => h`<button type="button" data-go="${r}">${icon(r)}<span>${n}<br><small lang="${lang === 'ar' ? 'en' : 'ar'}">${other(n)}</small></span></button>`)}</div>`;
 };
 VIEWS.dbs = () => {
-  const c = [['trdb', 'trolley', 'داتابيز التروليات', S.reg.size, 'كل ترولي وبروجكته'], ['projdb', 'map', 'داتابيز البروجكتات', uniq([...S.kit.keys(), ...S.jobProducts.keys()]).length, 'السيركتس لكل ديريفيتيف'], ['plandb', 'totals', 'داتابيز البلان', S.plans.size, 'المطلوب واللي اتقطع لكل بلان']]; if (allowed('users')) c.push(['users', 'user', 'المستخدمين', S.users.size, 'ضيف مستخدم وغيّر وظيفته']);
+  const c = [['log', 'finish', 'سجل الحركة', S.mv.size + S.scans.filter(isIn).length, 'استلام وتحميل وصرف: إمتى ومين'], ['trdb', 'trolley', 'داتابيز التروليات', S.reg.size, 'كل ترولي وبروجكته'], ['projdb', 'map', 'داتابيز البروجكتات', uniq([...S.kit.keys(), ...S.jobProducts.keys()]).length, 'السيركتس لكل ديريفيتيف'], ['plandb', 'totals', 'داتابيز البلان', S.plans.size, 'المطلوب واللي اتقطع لكل بلان']]; if (allowed('users')) c.push(['users', 'user', 'المستخدمين', S.users.size, 'ضيف مستخدم وغيّر وظيفته']);
   return h`<h1>قواعد البيانات</h1><p class="note">كل اللي متسجل على الجهاز ده. دوس على أي داتابيز علشان تفتحها، تدور فيها وتصدّرها.</p><div class="grid" style="margin-bottom:12px">${c.map(([r, i, n, x, d]) => h`<button type="button" class="card tr" style="margin:0" data-go="${r}"><span class="t"><span>${icon(i)} ${n}</span><span>${L(n0(x))}</span></span><span class="note">${d}</span></button>`)}</div>
   <h2>الجداول</h2><div class="grid">${Object.keys(DB).filter(k => k !== 'reg').map(k => h`<button type="button" class="card tr" style="margin:0" data-act="dbGo" data-id="${k}"><span class="t"><span>${DB[k][0]}</span><span>${L(n0(DB[k][1]().length))}</span></span><span class="note">${DB[k][2].slice(0, 4).map((x, i) => [i ? ' · ' : '', x[0]])}</span></button>`)}</div>`;
 };
@@ -1708,7 +1716,7 @@ async function importLayout(f) {
   // Standby trolleys (Layout 2) are not in the file: they stay unless the file now holds the same number.
   let lay = null; const old = S.meta.lay && S.meta.lay.items.filter(i => i.p === 2); if (old && old.some(i => i.t === 't')) { const b = buildLay(map.secs), far = 1e5; lay = { v: 2, gap: 0, items: [...b.items, ...old.filter(i => i.t !== 't' || !seen.has(i.no)).map(i => Object.assign({}, i, { id: 'i' + (far + +i.id.slice(1)) }, i.z && { z: 'i' + (far + +i.z.slice(1)) }))] }; const zn = new Map(old.filter(i => i.t === 'z').map(i => [i.id, i.text])); old.forEach(i => { if (i.t === 't' && !seen.has(i.no)) list.push({ no: i.no, zone: zn.get(i.z) || 'Standby', cap: null }); }); }
   const sum = { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false, file: f.name };
-  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'), m = t.objectStore('meta'); s.clear(); list.forEach(x => s.put(x)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'map', v: map.secs }); if (lay) m.put({ k: 'lay', v: lay }); else m.delete('lay'); if (cap) m.put({ k: 'cap', v: cap }); });
+  await tx(['layout', 'meta'], t => { const s = t.objectStore('layout'), m = t.objectStore('meta'); s.clear(); list.forEach(x => s.put(x)); keepVer(m); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'map', v: map.secs }); if (lay) m.put({ k: 'lay', v: lay }); else m.delete('lay'); if (cap) m.put({ k: 'cap', v: cap }); });
   S.layout = new Map(list.map(x => [x.no, x])); Object.assign(S.meta, { layoutSum: sum, map: map.secs }, cap && { cap }); if (lay) S.meta.lay = lay; else delete S.meta.lay;
 }
 // Without a floor plan the map is drawn from the plain trolley list, 30 places a row.
@@ -1721,7 +1729,8 @@ function mapSecs() {
 }
 
 /* ===== 9d. Loads: what is on every trolley, how full it is, and whether it was delivered ===== */
-const wkOf = m => { const s = latin(m).toUpperCase().trim(), x = /(?:WK|WEEK|W)\s*\.?\s*(\d{1,2})(?!\d)/.exec(s) || /^(\d{1,2})$/.exec(s); return x ? 'WK' + x[1] : s; };
+// "CPS WK51.P2", "51.P2" and "week 51 batch 2" are all week 51, batch 2 -> "WK51 P2".
+const wkOf = m => { const s = latin(m).toUpperCase().trim(), x = /(?:WK|WEEK|W|ويك|أسبوع|اسبوع)\s*\.?\s*(\d{1,2})(?!\d)(.*)/.exec(s) || /^(\d{1,2})(?!\d)((?:\s*[.\-\/ ]\s*)?(?:P|B|PATCH|BATCH|باتش)?\s*\d{0,2})$/.exec(s); if (!x) return s; const b = /^\s*(?:[.\-\/_]\s*|(?=\s|[A-Zب]))(?:P|B|PATCH|BATCH|باتش)?\s*[.\-]?\s*(\d{1,2})(?!\d)/.exec(x[2]); return 'WK' + +x[1] + (b ? ' P' + +b[1] : ''); };
 function planIdx() {
   const byP = new Map(), wks = new Map();
   for (const x of S.plans.values()) {
@@ -1731,6 +1740,7 @@ function planIdx() {
   }
   return { byP, wks };
 }
+const derK = (p, no, wk) => p ? p + '|' + (wk || '') : '#' + no, alertH = () => +(S.meta.alertH ?? 2);
 const dueKey = (wk, p, no) => (wk || '') + '|' + (p || '#' + no);
 function unitsOf(t, I) {
   const l = t.codes.length ? t.codes.map((c, i) => [c, String(i)]) : t.w ? [[t.w, 'w']] : [];
@@ -1744,27 +1754,28 @@ const avg = (l, f) => l.length ? l.reduce((a, x) => a + f(x), 0) / l.length : 0;
 // Share of a project: by number of leads when every code has a kitting list, otherwise every code counts the same.
 function share(ders, f) { const byQ = ders.every(d => d.req > 0), w = d => byQ ? d.req : 1, W = ders.reduce((a, d) => a + w(d), 0); return W ? Math.floor(ders.reduce((a, d) => a + w(d) * d[f], 0) / W + 1e-9) : 0; }
 function dash(wk) {
-  const I = planIdx(), live = [...S.trolleys.values()].flatMap(t => unitsOf(t, I)), hist = [...S.deliv.values()], U = [...live, ...hist], weeks = uniq([...I.wks.keys(), ...U.map(u => u.wk)]).filter(Boolean).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
-  const ders = new Map(), get = (p, no, pj) => { const k = p || '#' + no; let d = ders.get(k); if (!d) ders.set(k, d = { k, p, no, pj, us: [], req: p ? reqSum(p) : 0 }); if (d.pj === '-') d.pj = pj; return d; };
-  U.filter(u => !wk || u.wk === wk).forEach(u => get(u.p, u.no, u.pj).us.push(u));
-  (wk ? [I.wks.get(wk)].filter(Boolean) : [...I.wks.values()]).forEach(o => o.ps.forEach((pj, p) => get(p, '', pj)));
-  if (!wk) S.kit.forEach(d => get(d.p, '', projKey(d.common)));
-  const now = Date.now(), end = shiftEnd(0), due = S.meta.due || {}, list = [...ders.values()];
+  const I = planIdx(), live = [...S.trolleys.values()].flatMap(t => unitsOf(t, I)), hist = [...S.deliv.values()], U = [...live, ...hist], weeks = sortWk(uniq([...I.wks.keys(), ...U.map(u => u.wk)]).filter(Boolean)), W = [...I.wks.values()].filter(o => inWk(o.wk, wk));
+  const ders = new Map(), get = (p, no, pj, w) => { const k = derK(p, no, w); let d = ders.get(k); if (!d) ders.set(k, d = { k, p, no, pj, wk: w || '', us: [], req: p ? reqSum(p) : 0 }); if (d.pj === '-') d.pj = pj; return d; };
+  U.filter(u => inWk(u.wk, wk)).forEach(u => get(u.p, u.no, u.pj, u.wk).us.push(u));
+  W.forEach(o => o.ps.forEach((pj, p) => get(p, '', pj, o.wk)));
+  if (!wk) { const has = new Set([...ders.values()].map(d => d.p)); S.kit.forEach(d => { if (!has.has(d.p)) get(d.p, '', projKey(d.common), ''); }); }
+  const now = Date.now(), speed = new Map(), wkU = new Map(live.map(u => [loadKey(u.t) + '#' + u.p, u.wk])); for (let i = S.scans.length - 1; i >= 0 && S.scans[i].ts > now - 72e5; i--) { const s = S.scans[i]; if (!isIn(s)) continue; const k = derK(s.p, s.tr, wkU.get(s.tr + '#' + s.load + '#' + s.p)), o = speed.get(k) || { q: 0, a: now }; o.q += s.qty * s.rows.length; o.a = s.ts; speed.set(k, o); }
+  const end = shiftEnd(0), due = S.meta.due || {}, list = [...ders.values()];
   for (const d of list) {
-    d.pct = avg(d.us, u => u.pct); d.dl = avg(d.us, u => u.del ? u.pct : 0); d.done = d.us.length > 0 && d.us.every(u => u.del); d.wk = wk || (d.us[0] || {}).wk || (I.byP.get(d.p) || {}).wk || '';
+    d.pct = avg(d.us, u => u.pct); d.dl = avg(d.us, u => u.del ? u.pct : 0); d.done = d.us.length > 0 && d.us.every(u => u.del);
     const open = d.us.filter(u => !u.del); d.nos = uniq(d.us.map(u => u.no)); d.miss = !d.p || !rowsOf(d.p).length ? null : d.us.length ? open.reduce((a, u) => a + (u.st && u.pct < 100 ? u.st.miss : 0), 0) : rowsOf(d.p).filter(r => !r.out).length; d.left = Math.round(d.req * (d.us.length ? avg(d.us, u => u.del ? 0 : (100 - u.pct) / 100) : 1));
-    d.dk = dueKey(d.wk, d.p, d.no); d.due = d.done ? 0 : due[d.dk] || 0; d.rank = d.due && d.due <= now ? 0 : d.due && d.due <= end ? 1 : d.due ? 2 : d.us.length ? 3 : 4;
+    d.dk = dueKey(d.wk, d.p, d.no); d.due = d.done ? 0 : due[d.dk] || due[dueKey(wkBase(d.wk), d.p, d.no)] || 0; const sp = speed.get(d.k), rt = sp && sp.q / Math.max(.5, (now - sp.a) / 36e5); d.eta = rt && d.left ? now + d.left / rt * 36e5 : 0; d.risk = !!d.due && d.pct < 100 && (d.eta ? d.eta > d.due : d.due - now < alertH() * 36e5); d.rank = d.due && d.due <= now ? 0 : d.due && d.due <= end ? 1 : d.due ? 2 : d.us.length ? 3 : 4;
   }
   const pj = new Map(); list.forEach(d => { if (!pj.has(d.pj)) pj.set(d.pj, { k: d.pj, ders: [] }); pj.get(d.pj).ders.push(d); });
-  const cutOf = k => { let a = 0, b = 0; (wk ? [I.wks.get(wk)].filter(Boolean) : [...I.wks.values()]).forEach(o => { const c = o.cut.get(k); if (c) { a += c[0]; b += c[1]; } }); return a ? [a, b] : null; };
+  const cutOf = k => { let a = 0, b = 0; W.forEach(o => { const c = o.cut.get(k); if (c) { a += c[0]; b += c[1]; } }); return a ? [a, b] : null; };
   const pjs = [...pj.values()].sort((a, b) => a.k.localeCompare(b.k)); pjs.forEach(x => { x.pct = share(x.ders, 'pct'); x.del = share(x.ders, 'dl'); x.cut = cutOf(x.k); x.ders.sort((a, b) => a.rank - b.rank || b.pct - a.pct || a.k.localeCompare(b.k)); });
-  const todo = list.filter(d => !d.done).sort((a, b) => a.rank - b.rank || (a.due - b.due) || b.pct - a.pct || a.k.localeCompare(b.k));
+  const todo = list.filter(d => !d.done).sort((a, b) => a.rank - b.rank || b.risk - a.risk || (a.due - b.due) || b.pct - a.pct || a.k.localeCompare(b.k));
   return { I, live, weeks, ders: list, pjs, todo, pct: share(list, 'pct'), del: share(list, 'dl'), nDone: list.filter(d => d.done).length };
 }
 /* Shifts: only used to turn "this shift" into a time. Editable on the layout screen. */
 const shiftTimes = () => { const l = (S.meta.shift || '07:00, 15:00, 23:00').split(/[,،;\s]+/).map(x => /^(\d{1,2})(?::(\d\d))?$/.exec(x)).filter(m => m && +m[1] < 24).map(m => +m[1] * 60 + +(m[2] || 0)); return l.length ? uniq(l).sort((a, b) => a - b) : [420, 900, 1380]; };
 function shiftEnd(n) { const l = [], d = new Date(); for (let k = 0; k < n + 3; k++) shiftTimes().forEach(m => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, 0, m).getTime(); if (x > Date.now()) l.push(x); }); return l[n]; }
-const dueText = d => { const m = Math.round((d.due - Date.now()) / 6e4), a = Math.abs(m), s = a < 60 ? h`${L(a)} دقيقة` : a < 2880 ? h`${L(Math.round(a / 60))} ساعة` : h`${L(Math.round(a / 1440))} يوم`; return !d.due ? '' : m <= 0 ? h`<span class="tag r">متأخر ${s}</span>` : h`<span class="tag ${d.rank === 1 ? 'a' : ''}">فاضل له ${s}</span>`; };
+const dueText = d => { const m = Math.round((d.due - Date.now()) / 6e4), a = Math.abs(m), s = a < 60 ? h`${L(a)} دقيقة` : a < 2880 ? h`${L(Math.round(a / 60))} ساعة` : h`${L(Math.round(a / 1440))} يوم`; return !d.due ? '' : m <= 0 ? h`<span class="tag r">متأخر ${s}</span>` : h`<span class="tag ${d.risk ? 'r' : d.rank === 1 ? 'a' : ''}">${d.risk && (d.eta ? 'مش هيلحق · ' : 'الحقه · ')}فاضل له ${s}</span> <span class="tag">${dueAt(d.due)}</span>`; };
 
 /* ----- Interactive layout screen ----- */
 const derName = d => d.p ? L(d.p) : h`ترولي ${L(d.no)}`;
@@ -1772,39 +1783,40 @@ const two = (p, d) => h`<div class="pb two"><i style="width:${p}%"></i><i style=
 const darkBg = c => { const m = /^#(..)(..)(..)$/.exec(c || ''); return !!m && .299 * parseInt(m[1], 16) + .587 * parseInt(m[2], 16) + .114 * parseInt(m[3], 16) < 110; };
 function cellHtml(no, D, due, pos = '', f = null) {
   if (f && (f[0] || f[1])) pos += `;background:linear-gradient(${f[0] || '#fff'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} calc(50% + 2px),${f[1] || '#fff'} 0)` + (darkBg(f[0]) ? ';color:#fff' : '');
-  const us = D.by.get(no) || [], see = us.filter(u => !V.wk || u.wk === V.wk), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" style="${pos}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}</button>`;
+  const us = D.by.get(no) || [], see = us.filter(u => inWk(u.wk, V.wk)), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" style="${pos}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}</button>`;
   const pct = Math.floor(avg(list, u => u.pct)), del = list.every(u => u.del), late = list.some(u => !u.del && due[dueKey(u.wk, u.p, no)] <= Date.now()), st = del ? 'del' : pct >= 100 ? 'full' : 'part';
   return h`<button type="button" class="cell ${st} ${late ? 'late' : ''} ${V.wk && !see.length ? 'dim' : ''}" style="${pos};--p:${pct}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} ${del ? 'اتسلّم' : pct + '%'}">${no}<small>${del ? '✓' : pct + '%'}</small></button>`;
 }
-const todoRow = d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${L(d.wk)}</span>`} ${dueText(d)}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}<small>${!d.us.length ? 'لسه ما بدأش' : [d.nos.length > 1 ? 'تروليات ' : 'ترولي ', L(d.nos.join(', '))]}${d.miss > 0 && h` · ناقص ${L(n0(d.miss))} صف`}${d.left > 0 && h` · فاضل ${L(n0(d.left))} ليد`}${d.miss === null && ' · من غير قايمة تجهيز'}</small></button>`;
+const todoRow = d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${wkName(d.wk)}</span>`} ${dueText(d)}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}<small>${!d.us.length ? 'لسه ما بدأش' : [d.nos.length > 1 ? 'تروليات ' : 'ترولي ', L(d.nos.join(', '))]}${d.miss > 0 && h` · ناقص ${L(n0(d.miss))} صف`}${d.left > 0 && h` · فاضل ${L(n0(d.left))} ليد`}${d.miss === null && ' · من غير قايمة تجهيز'}${d.eta > 0 && h` · بالسرعة دي يخلص ${L(fmt(d.eta).slice(5, 16))}`}</small></button>`;
 VIEWS.map = () => {
-  const D = dash(V.wk), due = S.meta.due || {}, all = layOf().items, plan = pgItems(all), on = new Set(), real = S.meta.layoutSum && !S.meta.layoutSum.isDefault; if (V.wk && !D.weeks.includes(V.wk)) { V.wk = ''; return VIEWS.map(); }
+  const D = dash(V.wk), due = S.meta.due || {}, all = layOf().items, plan = pgItems(all), on = new Set(), real = S.meta.layoutSum && !S.meta.layoutSum.isDefault; if (V.wk && !D.weeks.some(w => inWk(w, V.wk))) { V.wk = ''; return VIEWS.map(); }
   D.by = new Map(); D.live.forEach(u => { if (!D.by.has(u.no)) D.by.set(u.no, []); D.by.get(u.no).push(u); }); all.forEach(i => { if (i.t === 't') on.add(i.no); });
-  const off = [...D.by.keys()].filter(n => !on.has(n)), hot = D.todo.filter(d => d.rank < 2), n = V.allTodo ? D.todo.length : 12;
+  const off = [...D.by.keys()].filter(n => !on.has(n)), hot = D.todo.filter(d => d.rank < 2 || d.risk), n = V.allTodo ? D.todo.length : 12;
   return h`<h1>اللاي أوت</h1>${hot.length > 0 && h`<div class="card" id="hot" style="border-color:var(--red)"><h2>لازم يخلصوا الشيفت ده: ${L(hot.length)}</h2>${hot.map(todoRow)}</div>`}
   ${!real && h`<div class="warn">دي أماكن افتراضية للتجربة. استورد ملف اللاي أوت بتاعكم.</div>`}${errBox('layout')}
   <div class="card"><p class="note">دوس على أي ترولي علشان تقول اتملى قد إيه أو اتسلّم. اللي بيتمسح بيتحدّث لوحده.</p>
-  ${viewBar(plan)}${planHtml(plan, (i, pos) => cellHtml(i.no, D, due, pos, i.f))}${capBar(all)}${allowed('layedit') && h`<button type="button" class="wide" style="margin-bottom:10px" data-act="layEdit">عدّل اللاي أوت</button>${addCard(all)}`}
+  ${viewBar(plan)}${planHtml(plan, (i, pos) => cellHtml(i.no, D, due, pos, i.f))}${capBar(all)}${allowed('layedit') && h`<button type="button" class="wide" style="margin-bottom:10px" data-act="layEdit">عدّل اللاي أوت</button>${addCard(all)}${verCard()}`}
   ${off.length > 0 && h`<div class="map"><h3>مش على اللاي أوت</h3><div class="mr"><div class="mz"><div>${off.map(no => cellHtml(no, D, due))}</div></div></div></div>`}
   <div class="lg"><span style="--c:#fbbf24">بيتملى</span><span style="--c:var(--teal)">كامل</span><span style="--c:var(--nav)">اتسلّم</span><span style="--c:#fff;outline:0"><b style="color:var(--red)">إطار أحمر = متأخر</b></span></div>
-  <h2>البلان</h2><div class="chips" id="wks"><button type="button" data-act="mWeek" data-id="" aria-pressed="${String(!V.wk)}">الكل</button>${D.weeks.map(w => h`<button type="button" data-act="mWeek" data-id="${w}" aria-pressed="${String(w === V.wk)}">${L(w)}</button>`)}</div></div>
+  <h2>الداشبورد: ويك وباتش</h2>${wkBar(D.weeks)}</div>
   <div class="kpi" id="kpi"><div class="a"><b>${L(D.pct + '%')}</b>اتملى</div><div class="t"><b>${L(D.del + '%')}</b>اتسلّم</div><div class="r"><b>${L((100 - D.del) + '%')}</b>فاضل على التسليم</div><div><b>${L(D.nDone + ' / ' + D.ders.length)}</b>أكواد اتسلّمت</div></div>
-  ${D.pjs.length ? h`<h2>البروجكتات</h2><div class="pjc">${D.pjs.map(x => h`<div class="card"><div class="hd"><span>${x.k === '-' ? 'من غير بروجكت' : L(x.k)}</span><span>${L(x.pct + '%')}</span></div>${two(x.pct, x.del)}<p class="note">اتملى ${L(x.pct + '%')} · اتسلّم ${L(x.del + '%')} · فاضل ${L((100 - x.del) + '%')}${x.cut && h`<br>القص: ${frac(x.cut[1], x.cut[0])} (${L(Math.floor(100 * x.cut[1] / x.cut[0]) + '%')})`}</p>${(V.pjo === x.k ? x.ders : x.ders.slice(0, 6)).map(d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.done && h`<span class="tag g">اتسلّم</span>`}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}</button>`)}${x.ders.length > 6 && h`<button type="button" class="wide" style="margin-top:8px" data-act="mPj" data-id="${x.k}">${V.pjo === x.k ? 'اعرض أقل' : h`اعرض الكل (${L(x.ders.length)})`}</button>`}</div>`)}</div>` : h`<div class="info">لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.</div>`}
+  ${batchCards(D)}
+  ${D.pjs.length ? h`<h2>البروجكتات</h2><div class="pjc">${D.pjs.map(x => h`<div class="card"><div class="hd"><span>${x.k === '-' ? 'من غير بروجكت' : L(x.k)}</span><span>${L(x.pct + '%')}</span></div>${two(x.pct, x.del)}<p class="note">اتملى ${L(x.pct + '%')} · اتسلّم ${L(x.del + '%')} · فاضل ${L((100 - x.del) + '%')}${x.cut && h`<br>القص: ${frac(x.cut[1], x.cut[0])} (${L(Math.floor(100 * x.cut[1] / x.cut[0]) + '%')})`}</p>${(V.pjo === x.k ? x.ders : x.ders.slice(0, 6)).map(d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${D.pjs.length > 0 && !/ P/.test(V.wk) && d.wk && h`<span class="tag">${wkName(d.wk)}</span>`} ${d.done && h`<span class="tag g">اتسلّم</span>`}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}</button>`)}${x.ders.length > 6 && h`<button type="button" class="wide" style="margin-top:8px" data-act="mPj" data-id="${x.k}">${V.pjo === x.k ? 'اعرض أقل' : h`اعرض الكل (${L(x.ders.length)})`}</button>`}</div>`)}</div>` : h`<div class="info">لسه مفيش شغل متسجل. دوس على ترولي فوق وابدأ، أو استورد قايمة التجهيز وتقرير MLS.</div>`}
   ${D.todo.length > 0 && h`<div class="card" id="todo"><h2>الأكواد الناقصة: ${L(D.todo.length)}</h2><p class="note">الترتيب: المتأخر، بعده اللي ميعاده الشيفت ده، بعده الأقرب إنه يخلص.</p>${D.todo.slice(0, n).map(todoRow)}${D.todo.length > n && h`<button type="button" class="wide" style="margin-top:8px" data-act="mAll">اعرض الكل (${L(D.todo.length)})</button>`}<button type="button" class="wide pri" style="margin-top:8px" data-act="todoX">صدّر الأكواد الناقصة ${L('CSV')}</button></div>`}
-  <details class="card"><summary>الملف والشيفتات</summary><p>ملف اللاي أوت ${L('XLSX / CSV')}</p><label class="btn wide file" for="fl2">اختار ملف اللاي أوت</label><input type="file" class="vh" id="fl2" data-file="layout" accept=".xlsx,.csv,.tsv,.txt"><label for="shf">بداية كل شيفت</label><input id="shf" class="ltr" value="${S.meta.shift || '07:00, 15:00, 23:00'}"><button type="button" class="wide" style="margin-top:8px" data-act="shiftSave">احفظ الشيفتات</button></details>
+  <details class="card"><summary>الملف والشيفتات</summary><p>ملف اللاي أوت ${L('XLSX / CSV')}</p><label class="btn wide file" for="fl2">اختار ملف اللاي أوت</label><input type="file" class="vh" id="fl2" data-file="layout" accept=".xlsx,.csv,.tsv,.txt"><label for="shf">بداية كل شيفت</label><input id="shf" class="ltr" value="${S.meta.shift || '07:00, 15:00, 23:00'}"><label for="alh">نبّهني قبل الميعاد بكام ساعة</label><input id="alh" class="ltr" inputmode="decimal" value="${alertH()}"><button type="button" class="wide" style="margin-top:8px" data-act="shiftSave">احفظ الشيفتات</button></details>
   <p class="note">النسبة بعدد الليدات لو كل الأكواد ليها قايمة تجهيز، وإلا كل كود بيتحسب زي التاني.</p><p class="note">${whereNote()}</p>`;
 };
 
 /* ----- Trolley and code panels ----- */
-const dueBtns = d => h`<div class="row du">${[['0', 'الشيفت ده'], ['1', 'الشيفت الجاي'], ['3', 'بكرة'], ['', 'من غير ميعاد']].map(([n, x]) => h`<button type="button" data-act="mDue" data-id="${d.dk + '~' + n}" aria-pressed="${String(n === '' ? !d.due : d.due === shiftEnd(+n))}">${x}</button>`)}</div>`;
+const dueBtns = d => h`<div class="row du">${[['0', 'الشيفت ده'], ['1', 'الشيفت الجاي'], ['3', 'بكرة'], ['', 'من غير ميعاد']].map(([n, x]) => h`<button type="button" data-act="mDue" data-id="${d.dk + '~' + n}" aria-pressed="${String(n === '' ? !d.due : d.due === shiftEnd(+n))}">${x}</button>`)}</div>${allowed('mDue') && h`<div class="row" style="margin-top:8px;align-items:end"><div><label for="du${d.dk}">أو يوم وساعة</label><input id="du${d.dk}" type="datetime-local" class="ltr" value="${d.due ? fmt(d.due).slice(0, 16).replace(' ', 'T') : ''}"></div><button type="button" data-act="mDueAt" data-id="${d.dk}">احفظ الميعاد</button></div>`}`;
 function unitHtml(u, D) {
-  const d = D.ders.find(x => x.k === (u.p || '#' + u.no)) || {}, key = dueKey(u.wk, u.p, u.no), due = (S.meta.due || {})[key] || 0;
-  return h`<div class="unit"><h2>${u.p ? L(u.p) : 'من غير كود'} ${u.pj !== '-' && h`<span class="tag">${L(u.pj)}</span>`} ${u.del ? h`<span class="tag g">اتسلّم ${L(fmt(u.del).slice(0, 16))}</span>` : u.pct >= 100 ? h`<span class="tag g">كامل ✓</span>` : dueText({ due, rank: 1 })}</h2>
+  const d = D.ders.find(x => x.k === derK(u.p, u.no, u.wk)) || {}, key = dueKey(u.wk, u.p, u.no), due = d.due || (S.meta.due || {})[key] || 0;
+  return h`<div class="unit"><h2>${u.p ? L(u.p) : 'من غير كود'} ${u.pj !== '-' && h`<span class="tag">${L(u.pj)}</span>`} ${u.del ? h`<span class="tag g">اتسلّم ${L(fmt(u.del).slice(0, 16))}</span>` : u.pct >= 100 ? h`<span class="tag g">كامل ✓</span>` : dueText(Object.assign({ rank: 1 }, d, { due }))}</h2>
   ${two(u.pct, u.del ? u.pct : 0)}<p><b>${L(u.pct + '%')}</b> ${u.man ? 'محطوطة بإيدك' : u.st ? 'من المسح' : ''}${u.st && u.st.rows > 0 && h` · صفوف كاملة ${frac(u.st.done, u.st.rows)}`}</p>
   ${u.del ? h`<button type="button" class="wide" data-act="mUndo" data-id="${u.i}">رجّعه، لسه ما اتسلّمش</button>` : h`<b>اتملى قد إيه؟</b><div class="pc">${[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(n => h`<button type="button" data-act="mPct" data-id="${u.i + ':' + n}" aria-pressed="${String(u.pct === n)}">${L(n + '%')}</button>`)}</div>${u.man && h`<button type="button" class="wide" data-act="mPct" data-id="${u.i}:0">${u.st ? 'رجّع للعدّ من المسح' : 'صفّر النسبة'}</button>`}
   <p style="margin-top:10px"><b>لازم يتسلّم إمتى؟</b></p>${dueBtns({ dk: key, due })}
   <button type="button" class="wide big pri" style="margin-top:10px" data-act="mDeliver" data-id="${u.i}">اتسلّم</button>`}
-  <div class="row" style="margin-top:8px;align-items:end"><div><label for="mw${u.i}">الأسبوع</label><input id="mw${u.i}" class="ltr" placeholder="WK49" value="${u.wk}" autocomplete="off"></div><button type="button" data-act="mWk" data-id="${u.i}">احفظ الأسبوع</button></div></div>`;
+  <div class="row" style="margin-top:8px;align-items:end"><div><label for="mw${u.i}">الأسبوع</label><input id="mw${u.i}" class="ltr" placeholder="WK51 P2" list="wkl" value="${u.wk}" autocomplete="off"></div><button type="button" data-act="mWk" data-id="${u.i}">احفظ الأسبوع</button></div></div>`;
 }
 // "How many of how many": counted from scans, or worked out from the percentage typed by hand.
 const unitN = u => { const q = u.st ? u.st.req : 0; return [n0(u.man ? Math.round(q * u.pct / 100) : u.st ? u.st.got : 0), n0(q)]; };
@@ -1818,7 +1830,7 @@ function drawSheet() {
     ${!us.length ? !allowed('mPut') ? !(r.ps || []).length && h`<div class="info">الترولي ده لسه مش مربوط بكود في الداتابيز. كلّم الشيفت ليدر يربطه.</div>` : h`<div class="unit"><h2>الترولي فاضي. حط عليه إيه؟</h2><label for="mp">الكود</label><input id="mp" class="ltr" list="mpl" autocomplete="off" autocapitalize="characters" placeholder="82183-F4040"><datalist id="mpl">${cods.slice(0, 400).map(c => h`<option value="${c}"></option>`)}</datalist><div class="row"><div><label for="mj">البروجكت</label><input id="mj" class="ltr" autocomplete="off" placeholder="100A" value="${[r.proj, r.code].filter(Boolean).join(' ')}"></div><div><label for="mk">الأسبوع</label><input id="mk" class="ltr" autocomplete="off" placeholder="WK49" value="${V.wk || ''}"></div></div><p class="note" style="margin-top:8px">لو الكود موجود في قايمة التجهيز، النسبة هتتحسب من المسح لوحدها.</p><button type="button" class="wide big pri" data-act="mPut">حطه على الترولي</button></div>` : h`<div class="unit"><div class="row">${t.codes.length > 0 && h`<button type="button" data-go="board" data-arg="${s.no}">ليستة الترولي</button>`}${!all && h`${allowed('mAdd') && h`<button type="button" data-act="mAdd">ضيف كود</button>`}<button type="button" data-act="mScan">ابدأ المسح</button>`}</div>${all ? h`<button type="button" class="wide big" style="margin-top:8px" data-act="mNew">الترولي رجع فاضي</button>` : us[0].i === 'w' && h`<button type="button" class="wide dan" style="margin-top:8px" data-act="mClear">فضّي الترولي</button>`}</div>`}`);
   } else {
     const d = dash(V.wk).ders.find(y => y.k === s.der); if (!d) { sheet.close(); return; }
-    put(sheet, h`<div class="top"><h1>${derName(d)}</h1>${x}</div><p>${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${L(d.wk)}</span>`} ${dueText(d)}</p>${two(d.pct, d.dl)}<dl class="kv"><dt>اتملى</dt><dd>${L(Math.floor(d.pct) + '%')}</dd><dt>اتسلّم</dt><dd>${L(Math.floor(d.dl) + '%')}</dd>${d.req > 0 && h`<dt>المطلوب</dt><dd>${L(n0(d.req))}</dd><dt>الباقي</dt><dd>${L(n0(d.left))}</dd>`}${d.miss !== null && h`<dt>صفوف ناقصة</dt><dd>${L(n0(d.miss))}</dd>`}</dl>
+    put(sheet, h`<div class="top"><h1>${derName(d)}</h1>${x}</div><p>${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${wkName(d.wk)}</span>`} ${dueText(d)}</p>${two(d.pct, d.dl)}<dl class="kv"><dt>اتملى</dt><dd>${L(Math.floor(d.pct) + '%')}</dd><dt>اتسلّم</dt><dd>${L(Math.floor(d.dl) + '%')}</dd>${d.req > 0 && h`<dt>المطلوب</dt><dd>${L(n0(d.req))}</dd><dt>الباقي</dt><dd>${L(n0(d.left))}</dd>`}${d.miss !== null && h`<dt>صفوف ناقصة</dt><dd>${L(n0(d.miss))}</dd>`}</dl>
     ${!d.done && h`<p><b>لازم يتسلّم إمتى؟</b></p>${dueBtns(d)}`}<div class="unit"><h2>التروليات</h2>${d.us.length ? h`<div class="chips">${d.us.map(u => u.t ? h`<button type="button" data-act="mOpen" data-id="${u.no}">${L(u.no + ' · ' + u.pct + '%')}${u.del ? ' ✓' : ''}</button>` : h`<span class="tag g">${L(u.no)} اتسلّم ${L(fmt(u.del).slice(0, 10))}</span>`)}</div>` : h`<p>لسه ما اتحطش على أي ترولي. اكتب رقم الترولي:</p><div class="row"><input id="mt" class="ltr" inputmode="numeric" autocomplete="off" aria-label="رقم الترولي"><button type="button" class="pri" data-act="mPlace">حطه على الترولي</button></div>`}</div>`);
   }
   sheet.classList.toggle('wide', !!s.no); if (!sheet.open) sheet.showModal();
@@ -1830,7 +1842,7 @@ const trOf = no => clone(S.trolleys.get(no) || blank(no)), unitC = (t, i) => i =
 // A delivered load leaves a permanent record when the trolley is emptied, so week and project shares stay right.
 async function newLoad(t) {
   const I = planIdx(), rec = unitsOf(t, I).filter(u => u.del).map(u => ({ k: t.no + '#' + t.load + '#' + (u.p || u.i), no: t.no, load: t.load, p: u.p, pj: u.pj, wk: u.wk, pct: u.pct, del: u.del, by: u.c.by || '' }));
-  Object.assign(t, { load: t.load + 1, codes: [], status: 'open', openedAt: Date.now() }); delete t.w; await tx(['trolleys', 'deliv'], x => { x.objectStore('trolleys').put(t); rec.forEach(r => x.objectStore('deliv').put(r)); }); rec.forEach(r => S.deliv.set(r.k, r)); S.trolleys.set(t.no, t); tell();
+  Object.assign(t, { load: t.load + 1, codes: [], status: 'open', openedAt: Date.now() }); delete t.w; const em = { k: mvId(), ts: Date.now(), t: 'empty', by: byMe(), no: t.no, load: t.load - 1, p: '', wk: '' }; addMv([em]); await tx(['trolleys', 'deliv', 'moves'], x => { x.objectStore('moves').put(em); x.objectStore('trolleys').put(t); rec.forEach(r => x.objectStore('deliv').put(r)); }); rec.forEach(r => S.deliv.set(r.k, r)); S.trolleys.set(t.no, t); tell();
 }
 async function putCode(no, code, proj, wk) {
   const t = trOf(no), k = codeKey(code), kit = k && (S.kit.has(k) ? k : (S.prodLoose.get(loose(k)) || []).filter(p => S.kit.has(p))[0]), w = wkOf(wk);
@@ -1847,7 +1859,7 @@ Object.assign(ACT, {
   async mDeliver(i) {
     const no = V.sh.no, u = unitsOf(S.trolleys.get(no), planIdx()).find(y => y.i === i);
     if (u.pct < 100 && !await ask(h`<h2>ترولي ${L(no)} مليان ${L(u.pct + '%')} بس. تسلّمه ناقص؟</h2><p>${u.st && u.st.miss > 0 && !u.man ? h`لسه ناقص ${L(n0(u.st.miss))} صف.` : 'هيتسجل اتسلّم بالنسبة دي.'}</p>`, 'سلّمه ناقص', 'رجوع', true)) return;
-    const t = trOf(no), c = unitC(t, i); c.del = Date.now(); c.by = me().u; if (i !== 'w') c.closed = true; if (t.codes.every(y => y.del)) { t.status = 'closed'; t.closedAt = Date.now(); } await saveTr(t); redraw(); toast(h`اتسجل إنه اتسلّم.`);
+    const t = trOf(no), c = unitC(t, i); c.del = Date.now(); c.by = me().u; c.line = (S.layout.get(no) || {}).zone || ''; if (i !== 'w') c.closed = true; if (t.codes.every(y => y.del)) { t.status = 'closed'; t.closedAt = Date.now(); } await saveTr(t); redraw(); toast(h`اتسجل إنه اتسلّم.`);
   },
   async mUndo(i) { const t = trOf(V.sh.no), c = unitC(t, i); delete c.del; if (i !== 'w') c.closed = false; t.status = 'open'; await saveTr(t); redraw(); },
   async mWk(i) { const t = trOf(V.sh.no), v = wkOf($('#mw' + i).value); unitC(t, i).wk = v; await saveTr(t); redraw(); toast(h`اتحفظ.`); },
@@ -1857,7 +1869,7 @@ Object.assign(ACT, {
   async mClear() { const no = V.sh.no; if (!await ask(h`<h2>تفضّي ترولي ${L(no)}؟</h2><p>الكود والنسبة هيتشالوا من عليه.</p>`, 'فضّيه', 'رجوع', true)) return; const t = trOf(no); delete t.w; await saveTr(t); redraw(); },
   async mNew() { const t = trOf(V.sh.no), n = bucket(loadKey(t)).pend.size; if (!await ask(h`<h2>ترولي ${L(t.no)} رجع فاضي؟</h2><p>هيبدأ حمولة جديدة. اللي اتسلّم محفوظ في سجل التسليم.${n > 0 && h` فيه ${L(n)} مسحة ما اتحددتش ومش هتقدر تحددها بعد كده.`}</p>`, 'أيوه، ابدأ')) return; await newLoad(t); redraw(); },
   async mAdd() { const no = V.sh.no; await openTrolley(no); go('add'); }, async mScan() { const no = V.sh.no; await openTrolley(no); go(cur().codes.some(c => !c.closed) ? 'scan' : 'add'); },
-  async shiftSave() { const v = $('#shf').value; if (!/\d/.test(v)) { toast(h`اكتب المواعيد زي ${L('07:00, 15:00, 23:00')}`); return; } await setMeta('shift', v); tell(); redraw(); toast(h`اتحفظ.`); },
+  async shiftSave() { const v = $('#shf').value; if (!/\d/.test(v)) { toast(h`اكتب المواعيد زي ${L('07:00, 15:00, 23:00')}`); return; } await setMeta('shift', v); const ah = num($('#alh').value); if (ah !== null && ah >= 0) await setMeta('alertH', ah); tell(); redraw(); toast(h`اتحفظ.`); },
   todoX() { saveCsv('missing-codes', [['الكود', 'الترولي', 'البروجكت', 'الأسبوع', 'اتملى', 'اتسلّم', 'صفوف ناقصة', 'ليدات فاضلة', 'الميعاد', 'الحالة'], ...dash(V.wk).todo.map(d => [d.p, d.nos.join(' + '), d.pj === '-' ? '' : d.pj, d.wk, Math.floor(d.pct) + '%', Math.floor(d.dl) + '%', d.miss ?? '', d.req ? d.left : '', d.due ? fmt(d.due) : '', ['متأخر', 'الشيفت ده', 'له ميعاد', 'بيتملى', 'لسه ما بدأش'][d.rank]])]); }
 });
 setInterval(() => { if (!document.hidden && !sheet.open && !dlg.open && pick.hidden && !ptrDown && ['map', 'home'].includes(V.route) && !$('details[open]', main)) redraw(); }, 60000);
@@ -1879,33 +1891,10 @@ Object.assign(ACT, {
   async bAdd() { const no = trKey($('#bN').value), p = $('#bP').value; if (!/\d/.test(no)) { toast(h`رقم الترولي مش مظبوط.`); return; } if (!S.layout.has(no) && !S.trolleys.has(no) && !await ask(h`<h2>ترولي ${L(no)} مش في التوزيع</h2><p>اتأكد من الرقم. تكمّل من غير منطقة؟</p>`, 'ضيفه')) return; if (p.trim()) { if (!await putCode(no, p, '', '')) return; } else if (!S.trolleys.has(no)) await saveTr(blank(no)); go('board', no); }
 });
 
-/* ===== 9e. Value stream map: live numbers from this device, the rest typed in after measuring ===== */
-const med = l => { const a = l.filter(x => x > 0).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
-const VS = [['cut', 'القص CST', [['chg', 'وقت التغيير'], ['up', 'تشغيل المكن'], ['w', 'انتظار قبلها']]], ['qc', 'فحص الجودة', [['ct', 'وقت الدورة'], ['rej', 'نسبة المرفوض'], ['ops', 'عدد العمال'], ['w', 'انتظار قبلها']]], ['kit', 'التجهيز على الترولي', [['ct', 'وقت الدورة'], ['ops', 'عدد العمال'], ['w', 'انتظار قبلها']]], ['store', 'مخزن الليدات', [['w', 'انتظار قبلها']]], ['out', 'التسليم للخط', [['ct', 'وقت الدورة'], ['w', 'انتظار قبلها']]]];
-VIEWS.vsm = () => {
-  const m = S.meta.vsm || {}, C = S.meta.cap, D = dash(''), J = [...S.jobs.values()].filter(j => j.tm && !isDel(j)), H1 = 36e5, dif = (a, b) => med(J.map(j => j.tm[a] !== null && j.tm[b] !== null ? j.tm[b] - j.tm[a] : 0)), wait = dif(0, 1), run = dif(1, 2), per = med(J.map(j => j.tm[1] && j.tm[2] && j.aq ? (j.tm[2] - j.tm[1]) / 1000 / j.aq : 0)), hrs = x => x === null ? '' : h`${L((x / H1).toFixed(1))} ساعة`, bun = uniq(J.flatMap(j => j.bq)).sort((a, b) => b - a).slice(0, 4);
-  const tot = C ? C.rows.reduce((a, r) => ({ q: a.q + r.q, need: a.need + r.need, has: a.has + r.has }), { q: 0, need: 0, has: 0 }) : null, sec = C && C.days && tot.q ? C.days * 86400 / tot.q : null, pos = [...S.layout.keys()].length, busy = uniq(D.live.map(u => u.no)).length, full = uniq(D.live.filter(u => !u.del && u.pct >= 100).map(u => u.no)).length, dn = D.live.filter(u => u.del).length + S.deliv.size, rowsN = Math.max(0, ...[...S.kit.values()].map(d => d.rows.length));
-  const auto = { cut: [['وقت الليد', per === null ? '' : h`${L(per.toFixed(1))} ثانية`], ['وقت الأمر', hrs(run)], ['الربطة', bun.length ? L(bun.join(', ')) : '']], qc: [], kit: [['أكبر ليستة', rowsN ? h`${L(n0(rowsN))} صف` : ''], ['اتملى دلوقتي', L(D.pct + '%')]], store: [['أماكن', L(n0(pos))], ['تروليات متخصصة', tot ? L(n0(tot.has)) : ''], ['المحتاج', tot ? L(tot.need.toFixed(1)) : ''], ['عليها شغل', L(busy)], ['كاملة', L(full)]], out: [['حمولات اتسلّمت', L(n0(dn))]] };
-  const W = { cut: hrs(wait), store: C && C.days ? h`${L(C.days * 24)} ساعة` : '' }, w = k => (m[k] || {}).w ? L(m[k].w) : W[k] || h`<b style="color:var(--red)">؟</b>`, proc = { cut: hrs(run) }, cell = v => v || 'محتاج قياس';
-  const short = C ? C.rows.filter(r => r.need - r.has > .01).sort((a, b) => (b.need - b.has) - (a.need - a.has)) : [], spare = C ? C.rows.map(r => ({ r, n: r.has - Math.max(1, Math.ceil(r.need - .01)) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n) : [], tb = (l, f, c) => h`<table><tr><th>الخط</th><th>محتاج</th><th>عنده</th><th>${c}</th></tr>${l.map(f)}</table>`;
-  return h`<h1>خريطة الـ VSM</h1><p class="note">الأرقام بتتحدّث لوحدها من البيانات. دوس على أي خطوة علشان تكتب اللي قستوه. الأصفر لسه محتاج قياس.</p>
-  ${!C && h`<div class="warn">علشان الطلب والتروليات يظهروا، استورد ملف اللاي أوت اللي فيه شيت ${L('Capacity Per Line')} من شاشة اللاي أوت.</div>`}${!J.some(j => j.tm[1]) && h`<div class="warn">علشان أوقات القص تظهر، استورد تقرير MLS تاني.</div>`}
-  <div class="card vs" tabindex="0"><div><div class="vt"><div class="bx">الموردين<small>سلك وترمنالات وسيل</small></div><div class="ar">طلب الخامات</div><div class="bx">تخطيط الإنتاج: MLS<small>بلان الـ CPS${C && C.days && h` كل ${L(C.days)} يوم`}</small></div><div class="ar">الطلب بالـ CPS</div><div class="bx">خطوط التجميع<small>${tot ? h`${L(n0(Math.round(tot.q)))} ليد في الـ CPS` : 'الطلب مش معروف'}${sec !== null && h`<br>تاكت: ربطة 50 كل ${L((sec * 50).toFixed(1))} ثانية${C.per && h`<br>ترولي كل ${L(Math.round(sec * C.per / 60))} دقيقة`}`}</small></div></div>
-  <div class="vi"><span>أوامر القص</span><b></b><span>قايمة التجهيز</span><span>توزيع التروليات</span><span>المطلوب في الشيفت</span></div>
-  <div class="vf">${VS.map(([k, n, f]) => h`<section><div><div class="tri">I</div><i>${lang === 'ar' ? '⬅' : '➡'}</i></div><button type="button" class="vb" data-act="vsEd" data-id="${k}"><b>${n}</b>${auto[k].map(([a, v]) => h`<span class="${v ? '' : 'q'}"><span>${a}</span><b>${cell(v)}</b></span>`)}${f.filter(x => x[0] !== 'w').map(([i, a]) => { const v = (m[k] || {})[i]; return h`<span class="${v ? '' : 'q'}"><span>${a}</span><b>${v ? L(v) : 'محتاج قياس'}</b></span>`; })}</button></section>`)}</div>
-  <div class="vl">${VS.map(([k]) => h`<div><i>${w(k)}</i><s>${(m[k] || {}).ct ? L(m[k].ct) : proc[k] || (k === 'store' ? 'تخزين بس' : h`<b style="color:var(--red)">؟</b>`)}</s></div>`)}</div></div></div>
-  <p class="note">فوق: الانتظار. تحت: الشغل. التاكت محسوب على ٢٤ ساعة من غير راحات، ووقت المخزن مفترض إنه CPS كامل. ترتيب الخطوات محتاج تأكيدكم.</p>
-  ${C && h`<div class="kpi"><div><b>${L(tot.has)}</b>تروليات متخصصة</div><div><b>${L(tot.need.toFixed(1))}</b>المحتاج</div><div class="r"><b>${L(short.reduce((a, r) => a + Math.ceil(r.need - .01) - r.has, 0))}</b>ناقصين على ${L(short.length)} خط</div><div class="t"><b>${L(spare.reduce((a, x) => a + x.n, 0))}</b>زيادة ممكن تتنقل</div></div><div class="pjc"><div class="card"><h2>خطوط ناقصها تروليات</h2>${tb(short, r => h`<tr><td>${L(r.p + ' ' + r.l)}</td><td>${L(r.need.toFixed(1))}</td><td>${L(r.has)}</td><td><b style="color:var(--red)">${L('+' + (Math.ceil(r.need - .01) - r.has))}</b></td></tr>`, 'زوّد')}</div><div class="card"><h2>خطوط عندها زيادة</h2>${tb(spare, ({ r, n }) => h`<tr><td>${L(r.p + ' ' + r.l)}</td><td>${L(r.need.toFixed(1))}</td><td>${L(r.has)}</td><td><b style="color:var(--teal)">${L(n)}</b></td></tr>`, 'زيادة')}</div></div>`}`;
-};
-Object.assign(ACT, {
-  vsEd(k) { const x = VS.find(v => v[0] === k), m = (S.meta.vsm || {})[k] || {}; V.sh = null; put(sheet, h`<div class="top"><h1>${x[1]}</h1><button type="button" data-act="mClose" aria-label="قفل">✕</button></div><p class="note">اكتب الرقم ومعاه الوحدة، زي ${L('45 s')} أو ${L('2 h')}. سيبه فاضي لو لسه ما اتقاسش.</p>${x[2].map(([i, n]) => h`<label for="vs-${i}">${n}</label><input id="vs-${i}" class="ltr" autocomplete="off" value="${m[i] || ''}">`)}<button type="button" class="wide big pri" style="margin-top:12px" data-act="vsSave" data-id="${k}">احفظ</button>`); sheet.showModal(); },
-  async vsSave(k) { const o = {}; VS.find(v => v[0] === k)[2].forEach(([i]) => { const v = latin($('#vs-' + i).value).trim(); if (v) o[i] = v; }); await setMeta('vsm', Object.assign({}, S.meta.vsm, { [k]: o })); tell(); sheet.close(); render(); }
-});
-
 /* ===== 9f. Users. Kept on this device; this keeps honest people in their own role, it is not server security ===== */
 // Role: [Arabic name, level]. 3 = users and everything, 2 = imports and settings, 1 = deadlines and undoing a delivery, 0 = floor work.
 const ROLES = { dev: ['ديفلوبر', 3], admin: ['أدمن', 3], eng: ['مهندس', 2], shift: ['شيفت ليدر', 1], lstl: ['ليد ستور تيم ليدر', 1], lsl: ['ليد ستور ليدنج', 1], op: ['أوبريتور', 0], lsop: ['ليد ستور أوبريتور', 0] };
-const NEED = { dirPick: 2, dirOff: 2, netGo: 2, netCopy: 2, netOff: 2, users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, trAdd: 2, szSave: 2, gapFix: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
+const NEED = { dirPick: 2, dirOff: 2, netGo: 2, netCopy: 2, netOff: 2, users: 3, uAdd: 3, uSave: 3, uDel: 3, lvSave: 3, uReset: 3, uSel: 3, wipe: 2, setup: 2, laySave: 2, layedit: 2, layEdit: 2, edSave: 2, trAdd: 2, layBack: 2, szSave: 2, gapFix: 2, layDef: 2, scopeSave: 2, shiftSave: 2, vsEd: 2, vsSave: 2, plDel: 2, mDue: 1, mUndo: 1, reopen: 1, mvVoid: 1, bDue: 1, mDueAt: 1, vsMv: 2, vsHide: 2, mClear: 1, trdb: 1, rgSave: 1, rgDel: 1, rgOpen: 1, rgPaste: 1, add: 1, addOk: 1, paste: 1, codeDel: 1, mPut: 1, mAdd: 1, mPlace: 1, bAdd: 1, pjDel: 2 };
 const LV = ['الشغل على الأرض', 'وكمان المواعيد وإرجاع التسليم وربط التروليات بالأكواد', 'وكمان الاستيراد والإعدادات', 'كل حاجة والمستخدمين'];
 const lvl = r => r === 'dev' ? 3 : (S.meta.roles || {})[r] ?? ROLES[r][1];
 let who = ''; try { who = localStorage.getItem('user') || ''; } catch (_) {}
@@ -1985,6 +1974,206 @@ Object.assign(ACT, {
   async uDel() { if (V.uSel && (S.users.get(V.uSel) || {}).role === 'dev' && !isDev()) { toast(h`حساب الديفلوبر محدش يعدّله غيره.`); return; } const u = V.uSel; if (u === who || lastBoss(u)) { toast(h`مش هينفع تمسح الحساب ده.`); return; } if (!await ask(h`<h2>تمسح حساب ${L(u)}؟</h2><p>الشغل اللي سجله هيفضل محفوظ.</p>`, 'امسح الحساب', 'رجوع', true)) return; await tx(['users'], t => { t.objectStore('users').delete(u); }); S.users.delete(u); V.uSel = ''; tell(); render(); }
 });
 
+
+/* ===== 9g. Lead store ledger: every ticket in, every ticket or trolley out, when and by whom ===== */
+// Loads come from the scan log. Everything else is an append-only record in "moves"; a cancelled record is kept and marked void.
+const MV = { in: 'استلام', load: 'تحميل على ترولي', put: 'كود اتحط على ترولي', man: 'نسبة بالإيد', out: 'صرف ترولي', out1: 'صرف تيكت', back: 'رجوع من الصرف', empty: 'ترولي اتفضّى' };
+const mvId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), byMe = () => (me() || {}).u || '';
+const isIn = s => s.res === 'ok' || s.res === 'over', jobOf = s => { const k = keyOf(s || ''); return S.jobs.get(k) || S.plans.get('J|' + k) || null; };
+const wkJob = s => { const j = jobOf(s); return j ? wkOf(j.mk) : ''; }, tkOf = (no, load, p) => S.scans.filter(s => isIn(s) && s.tr === no && s.load === load && (!p || s.p === p));
+// What changed on a trolley, as ledger records.
+function moveDiff(a, t) {
+  const l = [], at = Date.now(), one = (x, i) => i === 'w' ? x.w : x.codes.find(c => c.p === i), old = a && a.load === t.load ? a : null, ids = [...t.codes.map(c => c.p), ...(t.w ? ['w'] : [])];
+  const rec = (ty, c, o) => l.push(Object.assign({ k: mvId(), ts: at, t: ty, by: byMe(), no: t.no, load: t.load, p: c.p || '', wk: c.wk || '', pj: c.proj || (c.p ? projKey(commonOf(c.p)) : '') }, o));
+  for (const i of ids) {
+    const c = one(t, i), o = old && (one(old, i) || (old.w && loose(old.w.p) === loose(c.p) ? old.w : null)); if (!o) rec('put', c); if (c.man && c.man !== ((o || {}).man || 0)) rec('man', c, { pct: c.man });
+    if (c.del && !(o || {}).del) { const s = tkOf(t.no, t.load, c.p).filter(x => !S.mv.has('o1|' + x.dk)); rec('out', c, { ts: c.del, line: c.line || '', tk: s.length, qty: s.reduce((n, x) => n + x.qty, 0) }); }
+    if (!c.del && (o || {}).del) rec('back', c);
+  }
+  return l;
+}
+const addMv = l => { l.forEach(m => S.mv.set(m.k, m)); };
+async function saveMv(l) { await tx(['moves'], x => { l.forEach(m => x.objectStore('moves').put(m)); }); addMv(l); tell(); }
+// One list of everything that happened, newest first.
+function events() {
+  const l = [...S.mv.values()], had = new Set(l.filter(m => m.t === 'out').map(m => m.no + '#' + m.load + '#' + m.p));
+  S.scans.forEach(s => { if (isIn(s)) l.push({ k: 's' + s.id, ts: s.ts, t: 'load', by: s.by || '', no: s.tr, load: s.load, p: s.p, wk: wkJob(s.serial), qty: s.qty, tk: 1, serial: s.serial, seq: s.seq, dk: s.dk }); });
+  // Deliveries made before this log existed.
+  const add = (no, load, p, del, by, wk, pct) => { if (del && !had.has(no + '#' + load + '#' + p)) l.push({ k: 'd' + no + '#' + load + p, ts: del, t: 'out', by: by || '', no, load, p, wk: wk || '', pct }); };
+  S.deliv.forEach(d => add(d.no, d.load, d.p, d.del, d.by, d.wk, d.pct)); S.trolleys.forEach(t => [...t.codes, ...(t.w ? [t.w] : [])].forEach(c => add(t.no, t.load, c.p || '', c.del, c.by, c.wk)));
+  const wk = new Map(); S.deliv.forEach(d => wk.set(d.no + '#' + d.load + '#' + d.p, d.wk)); S.trolleys.forEach(t => t.codes.forEach(c => { if (c.wk) wk.set(t.no + '#' + t.load + '#' + c.p, c.wk); }));
+  l.forEach(m => { if (m.t === 'load' && !m.wk) m.wk = wk.get(m.no + '#' + m.load + '#' + m.p) || ''; });
+  return l.sort((a, b) => b.ts - a.ts);
+}
+// Where every ticket is now: in the store, on a trolley, or gone to a line.
+function stock(f) {
+  const gone = new Map(), tk = [], seen = new Set(); S.deliv.forEach(d => gone.set(d.no + '#' + d.load + '#' + d.p, d.del)); S.trolleys.forEach(t => t.codes.forEach(c => { if (c.del) gone.set(t.no + '#' + t.load + '#' + c.p, c.del); }));
+  const fin = m => { const o = m.dk && S.mv.get('o1|' + m.dk); return o && !o.void ? o : null; };
+  S.scans.forEach(s => { if (!isIn(s)) return; const o = fin(s), i = s.dk && S.mv.get('in|' + s.dk), g = gone.get(s.tr + '#' + s.load + '#' + s.p); if (s.dk) seen.add(s.dk); tk.push({ dk: s.dk, serial: s.serial, seq: s.seq, p: s.p, wk: wkJob(s.serial), qty: s.qty, in: i && !i.void ? i.ts : 0, load: s.ts, no: s.tr, ld: s.load, out: o ? o.ts : g || 0, by1: !!o }); });
+  S.mv.forEach(m => { if (m.t !== 'in' || m.void || m.x || seen.has(m.dk)) return; const o = fin(m); tk.push({ dk: m.dk, serial: m.serial, seq: m.seq, p: m.p, wk: m.wk, qty: m.qty || 0, in: m.ts, load: 0, no: '', out: o ? o.ts : 0, by1: !!o }); });
+  const l = tk.filter(x => inWk(x.wk, f)), sum = a => ({ n: a.length, q: a.reduce((n, x) => n + x.qty, 0) });
+  return { l, got: sum(l), store: sum(l.filter(x => !x.load && !x.out)), on: sum(l.filter(x => x.load && !x.out)), out: sum(l.filter(x => x.out)) };
+}
+const bqOf = x => { const b = x.bq && x.bq.length ? x.bq : (S.jobs.get(x.s) || {}).bq || []; return b.length === 1 ? b[0] : null; };
+// Tickets to receive per job: planned quantity over the bundle size, both read from the MLS report.
+function expected(f, st) {
+  const got = new Map(), sc = nums(scope().out), l = []; let noB = 0, outN = 0; st.l.forEach(x => { const k = keyOf(x.serial || ''); if (k) { const g = got.get(k) || { n: 0, q: 0 }; g.n++; g.q += x.qty; got.set(k, g); } });
+  for (const x of S.plans.values()) {
+    if (x.t !== 'J' || isDel(x) || !inWk(wkOf(x.mk), f)) continue; const b = bqOf(x), j = S.jobs.get(x.s); if ((j && j.out) || (b && sc.includes(b))) { outN++; continue; } if (!b || !x.pq) { noB++; continue; }
+    const g = got.get(keyOf(x.s)) || { n: 0, q: 0 }, need = Math.ceil(x.pq / b - 1e-9); l.push({ s: x.s, wk: wkOf(x.mk), ps: x.ps, c: x.c, e: x.e, w: x.w, len: x.l, pq: x.pq, b, need, n: g.n, q: g.q, left: Math.max(0, need - g.n), cut: /complete/i.test(x.st) });
+  }
+  return { l, noB, outN, need: l.reduce((a, x) => a + x.need, 0), n: l.reduce((a, x) => a + Math.min(x.n, x.need), 0), q: l.reduce((a, x) => a + x.pq, 0), left: l.reduce((a, x) => a + x.left, 0) };
+}
+
+/* ----- Week and batch filter, shared by the dashboard, the ledger and the value stream map ----- */
+const wkBase = w => (w || '').replace(/^(WK\d+) P\d+$/, '$1'), inWk = (w, f) => !f || w === f || (w || '').startsWith(f + ' ');
+const wkName = w => { const m = /^WK(\d+)(?: P(\d+))?$/.exec(w || ''); return !m ? L(w) : m[2] ? h`ويك ${L(m[1])} باتش ${L(m[2])}` : h`ويك ${L(m[1])}`; };
+const allWks = () => { const s = new Set(planIdx().wks.keys()); S.trolleys.forEach(t => [...t.codes, ...(t.w ? [t.w] : [])].forEach(c => { if (c.wk) s.add(c.wk); })); S.deliv.forEach(d => { if (d.wk) s.add(d.wk); }); return sortWk([...s]); };
+const sortWk = l => l.sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+function wkBar(ws) {
+  const b = (w, x) => h`<button type="button" data-act="mWeek" data-id="${w}" aria-pressed="${String(w === V.wk || (!!w && w === wkBase(V.wk) && !x))}">${!w ? 'الكل' : x ? h`باتش ${L(w.split(' P')[1] || '-')}` : wkName(w)}</button>`, bs = uniq(ws.map(wkBase)), sub = V.wk ? ws.filter(w => w !== wkBase(w) && wkBase(w) === wkBase(V.wk)).reverse() : [];
+  return h`<div class="chips" id="wks">${b('')}${bs.map(w => b(w))}</div>${sub.length > 0 && h`<div class="chips" id="bts"><button type="button" data-act="mWeek" data-id="${wkBase(V.wk)}" aria-pressed="${String(V.wk === wkBase(V.wk))}">كل الباتشات</button>${sub.map(w => b(w, 1))}</div>`}`;
+}
+const hhmm = ts => fmt(ts).slice(11, 16), shiftNo = ts => { const d = new Date(ts), m = d.getHours() * 60 + d.getMinutes(), s = shiftTimes(); let k = s.length - 1; s.forEach((x, i) => { if (m >= x) k = i; }); return k + 1; };
+const dueAt = ts => h`${L(new Date(ts).toDateString() === new Date().toDateString() ? hhmm(ts) : fmt(ts).slice(5, 16))} · شيفت ${L(shiftNo(ts - 1))}`;
+
+/* ----- Batch dashboard under the layout ----- */
+function batchCards(D) {
+  const bs = sortWk(uniq(D.ders.map(d => d.wk))).filter(w => w || !D.weeks.length), E = expected(V.wk, stock(V.wk)), st = D.ders; if (!st.length) return '';
+  const full = st.filter(d => d.pct >= 100), rest = st.filter(d => d.pct < 100).sort((a, b) => b.pct - a.pct), g = [[80, 100], [50, 80], [1, 50], [0, 1]].map(([a, b]) => [a, b, rest.filter(d => d.pct >= a && d.pct < b).length]);
+  return h`<div class="pjc" id="bat">${bs.map(w => { const l = st.filter(d => d.wk === w), e = E.l.filter(x => x.wk === w), p = share(l, 'pct'), dl = share(l, 'dl'), mis = missPj(l); return h`<button type="button" class="card tr bt" data-act="mWeek" data-id="${w}"><span class="t"><span>${w ? wkName(w) : 'من غير ويك'}</span><span>${L(p + '%')}</span></span>${two(p, dl)}<span class="note">أكواد كاملة ${frac(l.filter(d => d.pct >= 100).length, l.length)} · اتصرف ${L(dl + '%')}${e.length > 0 && h`<br>تيكتات اتستلمت ${frac(e.reduce((a, x) => a + Math.min(x.n, x.need), 0), e.reduce((a, x) => a + x.need, 0))}`}${mis.length > 0 && h`<br>الناقص: ${mis.slice(0, 3).map((x, i) => [i ? '، ' : '', x[0] === '-' ? 'من غير بروجكت' : L(x[0]), ' ', L(x[1] + '%')])}`}</span></button>`; })}</div>
+  <div class="card" id="dist"><h2>الأكواد: ${L(st.length)} · خلص منها ${L(full.length)}</h2><p class="note">${rest.length ? h`الباقي ${L(rest.length)}: ${g.filter(x => x[2]).map(([a, b, n], i) => [i ? ' · ' : '', h`${L(n)} ${b === 1 ? 'لسه ما بدأش' : L('(' + a + '-' + (b - 1) + '%)')}`])}` : 'كل الأكواد كاملة.'}</p>${trend(D)}</div>
+  ${V.wk && allowed('mDue') && h`<div class="card"><h2>ميعاد تسليم ${wkName(V.wk)}</h2><p class="note">بيتحط على الأكواد اللي لسه مالهاش ميعاد. وأي كود تقدر تغيّر ميعاده لوحده.</p><div class="row" style="align-items:end"><div><label for="bdue">اليوم والساعة</label><input id="bdue" type="datetime-local" class="ltr"></div><button type="button" class="pri" data-act="bDue">طبّقه على الأكواد</button></div></div>`}`;
+}
+// Share of the whole batch still missing, by project. The parts add up to what is missing.
+function missPj(l) { const byQ = l.every(d => d.req > 0), W = l.reduce((a, d) => a + (byQ ? d.req : 1), 0), m = new Map(); l.forEach(d => { const x = (byQ ? d.req : 1) * (100 - d.pct) / (W || 1); if (x > 0) m.set(d.pj, (m.get(d.pj) || 0) + x); }); return [...m].map(([k, v]) => [k, Math.max(1, Math.round(v))]).sort((a, b) => b[1] - a[1]); }
+const TR_C = ['#257de0', '#f47230', '#00b894'];
+// Filled percentage of each batch at the end of every day, rebuilt from the scan log.
+function trendData(D) {
+  const bs = sortWk(uniq(D.ders.map(d => d.wk).filter(Boolean))).slice(0, 3).reverse(); if (!bs.length) return null; const ev = events().filter(m => m.t === 'load' && bs.includes(m.wk)), ids = new Set(ev.map(m => m.k)); if (!ev.length) return null;
+  const by = new Map(), fill = new Map(), wk = new Map(ev.map(m => [m.k, m.wk])); S.scans.filter(s => ids.has('s' + s.id)).sort((a, b) => a.ts - b.ts).forEach(s => { const w = wk.get('s' + s.id), day = fmt(s.ts).slice(0, 10); s.rows.forEach(id => { const r = S.rowById.get(id); if (!r) return; const k = s.tr + '#' + s.load + '|' + id, g = fill.get(k) || 0, q = Math.min(s.qty, Math.max(0, (r.req || 0) - g)); fill.set(k, g + q); const c = w + '|' + r.p + '|' + day; by.set(c, (by.get(c) || 0) + q); }); });
+  const d0 = new Date(Math.min(...ev.map(m => m.ts))), days = []; d0.setHours(12, 0, 0, 0); for (const d = d0; fmt(d.getTime()).slice(0, 10) <= fmt(Date.now()).slice(0, 10); d.setDate(d.getDate() + 1)) days.push(fmt(d.getTime()).slice(0, 10));
+  const linesG = bs.map(w => { const l = D.ders.filter(d => d.wk === w).map(d => ({ p: d.p, req: d.req, n: 0, u: Math.max(1, d.us.length), pct: 0 })); return { w, v: days.map(d => { l.forEach(c => { c.n += by.get(w + '|' + c.p + '|' + d) || 0; c.pct = c.req ? Math.min(100, 100 * c.n / (c.req * c.u)) : 0; }); return share(l, 'pct'); }) }; }), cut = Math.max(0, days.length - 21); return { days: days.slice(cut), linesG: linesG.map(x => ({ w: x.w, v: x.v.slice(cut) })) };
+}
+function trend(D) {
+  const T = trendData(D); if (!T) return h`<p class="note">الترند بيظهر بعد أول تيكت يتمسح على ترولي ليه ويك وباتش.</p>`; const W = 720, H = 190, n = T.days.length, X = i => n === 1 ? W / 2 : 40 + i * (W - 60) / (n - 1), Y = v => 14 + (100 - v) * (H - 44) / 100, i = Math.min(V.trI ?? n - 1, n - 1), lab = [0, Math.floor((n - 1) / 2), n - 1];
+  return h`<h2>الترند: اتملى كام كل يوم</h2><div class="lg">${T.linesG.map((x, k) => h`<span style="--c:${TR_C[k]}">${wkName(x.w)}</span>`)}</div><div class="tr0" dir="ltr"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr('الترند: اتملى كام كل يوم')}">${new Safe([0, 50, 100].map(v => `<line x1="40" x2="${W - 20}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="34" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`).join('') + `<line x1="${X(i)}" x2="${X(i)}" y1="14" y2="${H - 30}" stroke="#94a3b8"/>` + T.linesG.map((x, k) => `<polyline fill="none" stroke="${TR_C[k]}" stroke-width="2.5" stroke-linejoin="round" points="${x.v.map((v, j) => X(j) + ',' + Y(v)).join(' ')}"/><circle cx="${X(i)}" cy="${Y(x.v[i])}" r="5" fill="${TR_C[k]}" stroke="#fff" stroke-width="2"/>`).join('') + uniq(lab).map(j => `<text x="${X(j)}" y="${H - 8}" text-anchor="${n === 1 ? 'middle' : j === 0 ? 'start' : j === n - 1 ? 'end' : 'middle'}">${T.days[j].slice(5)}</text>`).join(''))}</svg><input type="range" id="trR" min="0" max="${n - 1}" value="${i}" aria-label="${tr('اختار اليوم')}" ${n === 1 ? 'disabled' : ''}></div>
+  <p id="trV">${L(T.days[i])}: ${T.linesG.map((x, k) => [k ? ' · ' : '', wkName(x.w), ' ', h`<b>${L(x.v[i] + '%')}</b>`])}</p><p class="note">حرّك المؤشر علشان تشوف كانت كام في أي يوم. محسوب من التيكتات الممسوحة، من غير النسب اللي بالإيد.</p>`;
+}
+main.addEventListener('input', e => { if (e.target.id === 'trR') { V.trI = +e.target.value; const D = dash(V.wk), box = $('#dist'); if (box) { const t = document.createElement('div'); put(t, trend(D)); $('#dist svg').replaceWith($('svg', t)); $('#trV').replaceWith($('#trV', t)); } } });
+
+/* ----- Store gate: receive tickets, issue one ticket or a whole trolley ----- */
+const linesG = () => uniq([...S.layout.values()].map(x => x.zone).filter(Boolean)).sort();
+VIEWS.gate = () => {
+  const m = V.gt || 'in', st = stock(V.wk), E = expected(V.wk, st), t = m === 'out' && V.gno ? S.trolleys.get(V.gno) : null, us = t ? unitsOf(t, planIdx()) : [];
+  return h`<h1>الاستلام والصرف</h1><div class="seg row" id="gm"><button type="button" class="big" data-act="gMode" data-id="in" aria-pressed="${String(m === 'in')}">استلام: داخل الستور</button><button type="button" class="big" data-act="gMode" data-id="out" aria-pressed="${String(m === 'out')}">صرف: طالع للخط</button></div>
+  <div class="stick" style="margin-top:10px">${m === 'out' && h`<label for="gL">طالع لأنهي خط؟</label><input id="gL" list="gLl" value="${V.gl || ''}" autocomplete="off"><datalist id="gLl">${linesG().map(x => h`<option value="${x}"></option>`)}</datalist>`}${scanbar(m === 'in' ? 'امسح تيكت داخل' : 'امسح الترولي أو التيكت', false)}<div id="gres">${gRes()}</div></div>
+  ${m === 'out' && (t ? h`<div class="card"><h2>ترولي ${L(t.no)}</h2>${us.length ? us.map(u => h`<div class="unit"><b>${u.p ? L(u.p) : 'من غير كود'}</b> ${u.wk && h`<span class="tag">${wkName(u.wk)}</span>`} ${u.del ? h`<span class="tag g">اتصرف ${L(fmt(u.del).slice(0, 16))}</span>` : h`<b>${L(u.pct + '%')}</b>`}${two(u.pct, u.del ? u.pct : 0)}</div>`) : h`<p>الترولي فاضي.</p>`}${us.some(u => !u.del) && h`<p class="note">امسح تيكت علشان يطلع لوحده، أو طلّع الترولي كله.</p><button type="button" class="wide big pri" data-act="gAll">طلّع الترولي كله</button>`}<button type="button" class="wide" style="margin-top:8px" data-act="gClr">ترولي تاني</button></div>` : h`<div class="info">امسح الترولي الأول، وبعده التيكت اللي طالع. التيكت اللي لسه ما اتحملش على ترولي امسحه على طول.</div>`)}
+  ${wkBar(allWks())}${flowKpi(st, E)}
+  ${m === 'in' && h`<div class="card" id="exp"><h2>التيكتات المطلوب استلامها</h2><p>${frac(E.n, E.need)} تيكت · فاضل <b>${L(n0(E.left))}</b></p>${two(E.need ? Math.floor(100 * E.n / E.need) : 0, 0)}<p class="note">عدد التيكتات = كمية أمر الشغل ÷ حجم الربطة، والاتنين من تقرير MLS.${E.noB > 0 && h` ${L(n0(E.noB))} أمر من غير كمية أو ربطة واضحة، فمش محسوبين.`}${E.outN > 0 && h` ${L(n0(E.outN))} أمر خارج نطاق CST.`}</p>${E.l.length > 0 ? h`<div class="row"><button type="button" data-act="gLeft" aria-pressed="${String(!V.gAllJ)}">الناقص بس</button><button type="button" data-act="gX">صدّر ${L('CSV')}</button></div><div class="dbt" tabindex="0" style="margin-top:8px"><table><thead><tr><th>أمر الشغل</th><th>الأطراف</th><th>السلك</th><th>الكمية</th><th>الربطة</th><th>تيكتات</th><th>اتستلم</th><th>لسه ما وصلش</th></tr></thead><tbody>${E.l.filter(x => V.gAllJ || x.left).sort((a, b) => b.n - a.n || a.s.localeCompare(b.s)).slice(0, 100).map(x => h`<tr><td>${L(x.s)}</td><td>${L(x.e)}</td><td>${L(x.w)}</td><td>${L(n0(x.pq))}</td><td>${L(x.b)}</td><td>${L(x.need)}</td><td>${L(x.n)}</td><td><b>${L(x.left)}</b></td></tr>`)}</tbody></table></div>` : h`<p>استورد تقرير MLS علشان العدد المطلوب يظهر.</p>`}</div>`}
+  <button type="button" class="wide big" data-go="log">سجل الحركة كله</button>${camNote()}`;
+};
+const gRes = () => { const r = V.gr; return h`<div class="res ${!r ? '' : r.bad ? 'bad' : r.ask ? 'ask' : 'ok'}" role="${r && r.bad ? 'alert' : 'status'}">${r ? h`<b>${r.t}</b><span>${r.s}</span>` : h`<b>جاهز</b><span>${V.gt === 'out' ? 'امسح الترولي أو التيكت' : 'امسح تيكت داخل'}</span>`}</div>${r && r.undo && h`<button type="button" class="wide" style="margin-top:6px" data-act="gUndo" data-id="${r.undo}">إلغاء آخر حركة</button>`}`; };
+const kpi = (n, q, x, c) => h`<div class="${c || ''}"><b>${L(n0(n))}</b>${x}${q !== null && h`<br><small>${L(n0(q))} سلكة</small>`}</div>`;
+const flowKpi = (st, E) => h`<div class="kpi" id="fk">${kpi(st.got.n, st.got.q, 'تيكت دخل', 't')}${kpi(st.store.n, st.store.q, 'في الستور لسه ما اتحملش')}${kpi(st.on.n, st.on.q, 'على التروليات')}${kpi(st.out.n, st.out.q, 'تيكت طلع', 'a')}${E.need > 0 && kpi(E.left, null, 'تيكت لسه ما وصلش', 'r')}</div>`;
+async function gScan(raw) {
+  const bad = (t, s) => { V.gr = { bad: 1, t, s }; beep(); render(); }, tn = trolleyFrom(raw, true);
+  if (V.gt === 'out') { V.gl = ($('#gL') || {}).value || V.gl || ''; if (tn) { if (!S.trolleys.has(tn)) return bad(h`ترولي ${L(tn)} فاضي`, 'مفيش عليه شغل متسجل.'); V.gno = tn; if (!V.gl) V.gl = (S.layout.get(tn) || {}).zone || ''; V.gr = { t: h`ترولي ${L(tn)}`, s: 'امسح التيكت، أو طلّع الترولي كله.' }; return render(); } }
+  else if (tn) return bad('ده ترولي', 'شاشة الاستلام للتيكتات بس.');
+  const T = parseTicket(raw, []), serial = fv(T, 'serial'), seq = fv(T, 'seq'), p = T.products.length === 1 ? T.products[0] : fv(T, 'product'), id = h`${L([serial, seq].filter(Boolean).join(' · ') || p || raw.slice(0, 30))}`, by = byMe(), j = T.job;
+  if (V.gt !== 'out') {
+    const o = T.dk && S.mv.get('in|' + T.dk), ld = T.dk && S.dup.get(T.dk);
+    if (o && !o.void) return bad('مكرر', h`${id} دخل قبل كده ${L(fmt(o.ts))}${o.by && h` بواسطة ${L(o.by)}`}.`);
+    if (ld) return bad('متسجل قبل كده', h`${id} اتحمل على ترولي ${L(ld.tr)} ${L(fmt(ld.ts))}، فمحسوب إنه دخل.`);
+    if (!serial && !p) return bad('التيكت مش مقروء', 'مفيش سيريال ولا كود. جرّبه على شاشة الاختبار.');
+    const x = (j && j.out) || (T.qty && nums(scope().out).includes(T.qty)), m = { k: T.dk ? 'in|' + T.dk : mvId(), ts: Date.now(), t: 'in', by, no: '', p, wk: j ? wkOf(j.mk) : wkJob(serial), pj: j ? projKey(j.common) : '', qty: T.qty, tk: 1, serial, seq, dk: T.dk, raw }; if (x) m.x = 1;
+    await saveMv([m]); const e = j ? expected('', stock('')).l.find(y => keyOf(y.s) === keyOf(j.s)) : null;
+    V.gr = { ask: !T.qty || !T.dk || !!x, undo: m.k, t: x ? 'خارج النطاق' : h`دخل ${L('+' + (T.qty || '?'))}`, s: h`${id}${m.wk && h` · ${wkName(m.wk)}`}${e && h` · ${L(e.n + ' / ' + e.need)} تيكت من الأمر ده`}${!T.qty && ' · الكمية مش معروفة'}${!T.dk && ' · مفيش سيريال وترتيب، فالتكرار ما اتراجعش'}` }; return render();
+  }
+  if (!V.gl) return bad('اختار الخط', 'اكتب التيكت طالع لأنهي خط، وامسحه تاني.');
+  if (!T.dk) return bad('التيكت مش كامل', 'لازم سيريال وترتيب علشان نعرف أنهي ربطة طلعت.');
+  const q = S.mv.get('o1|' + T.dk), a = stock('').l.find(x => x.dk === T.dk); if (q && !q.void) return bad('طلع قبل كده', h`${id} طلع ${L(fmt(q.ts))} لخط ${L(q.line)}${q.by && h` بواسطة ${L(q.by)}`}.`);
+  if (!a) return bad('ما دخلش الستور', h`${id} مالوش استلام ولا تحميل. استلمه الأول.`); if (a.out) return bad('طلع قبل كده', h`${id} طلع مع ترولي ${L(a.no)} ${L(fmt(a.out))}.`);
+  if (V.gno && a.no !== V.gno) return bad('مش على الترولي ده', a.no ? h`${id} متحمل على ترولي ${L(a.no)}، مش ${L(V.gno)}.` : h`${id} في الستور ولسه ما اتحملش على ترولي.`);
+  const m = { k: 'o1|' + T.dk, ts: Date.now(), t: 'out1', by, no: a.no, load: a.ld, p: a.p || p, wk: a.wk, pj: a.p ? projKey(commonOf(a.p)) : '', qty: a.qty, tk: 1, serial, seq, dk: T.dk, line: V.gl }; await saveMv([m]);
+  V.gr = { undo: m.k, t: h`طلع ${L('-' + a.qty)}`, s: h`${id} · خط ${L(V.gl)}${m.p && h` · كود ${L(m.p)}`}${a.no && h` · من ترولي ${L(a.no)}`}` }; render();
+}
+
+/* ----- The ledger screen ----- */
+const LG = { t: '', a: '', b: '', q: '', g: 'day' };
+const lgRows = () => { const f = fold(LG.q), a = LG.a ? new Date(LG.a).getTime() : 0, b = LG.b ? new Date(LG.b).getTime() + 59999 : Infinity; return events().filter(m => (!LG.t || m.t === LG.t || (LG.t === 'out' && m.t === 'out1')) && m.ts >= a && m.ts <= b && inWk(m.wk, V.wk) && (!f || f.split(' ').every(w => fold([m.no, m.p, m.pj, m.serial, m.seq, m.by, m.line].join(' ')).includes(w)))); };
+const LG_C = [['الوقت', m => fmt(m.ts).slice(0, 16)], ['الحركة', m => tr(MV[m.t]) + (m.void ? ' (' + tr('ملغية') + ')' : '') + (m.x ? ' (' + tr('خارج النطاق') + ')' : '')], ['مين', m => m.by], ['الترولي', m => m.no], ['الكود', m => m.p], ['الأسبوع', m => m.wk], ['تيكتات', m => m.tk ?? ''], ['سلك', m => m.qty ?? ''], ['طالع لخط', m => m.line], ['السيريال', m => m.serial], ['الترتيب', m => m.seq], ['النسبة', m => m.pct ? m.pct + '%' : '']];
+function lgSum(l) {
+  const k = m => { const s = fmt(m.ts); return LG.g === 'hour' ? s.slice(0, 13) + ':00' : LG.g === 'shift' ? s.slice(0, 10) + ' S' + shiftNo(m.ts) : s.slice(0, 10); }, g = new Map(), z = () => ({ in: [0, 0], load: [0, 0], out: [0, 0], tr: new Set(), by: new Set() });
+  l.forEach(m => { if (m.void || m.x || !['in', 'load', 'out', 'out1'].includes(m.t)) return; const n = k(m), o = g.get(n) || g.set(n, z()).get(n), a = o[m.t === 'out1' ? 'out' : m.t]; a[0] += m.tk || 0; a[1] += m.qty || 0; if (m.t === 'out') o.tr.add(m.no + '#' + m.load); if (m.by) o.by.add(m.by); });
+  return [...g].slice(0, 14);
+}
+const lgBody = () => {
+  const l = lgRows(), g = lgSum(l), mx = Math.max(1, ...g.flatMap(([, o]) => [o.in[1], o.load[1], o.out[1]])), pages = Math.max(1, Math.ceil(l.length / DB_PAGE)), pg = V.lgP = Math.min(Math.max(0, V.lgP || 0), pages - 1), bar = (n, c) => h`<i style="width:${Math.max(n ? 1 : 0, 100 * n / mx)}%;background:${c}"></i>`, cell = v => { const a = v.split(' / '); return a.length > 2 ? h`<span title="${v}">${L(a[0])} <span class="tag">${L('+' + (a.length - 1))}</span></span>` : /[\u0600-\u06FF]/.test(v) ? v : L(v); };
+  return h`${g.length > 0 && h`<div class="card"><h2>دخل كام واتحمل كام وطلع كام (سلك)</h2><div class="lg"><span style="--c:${TR_C[0]}">استلام</span><span style="--c:${TR_C[1]}">تحميل على ترولي</span><span style="--c:${TR_C[2]}">صرف</span></div><div class="dbt" tabindex="0"><table class="lgs"><thead><tr><th>الوقت</th><th>المقارنة</th><th>دخل</th><th>اتحمل</th><th>طلع</th><th>تروليات طلعت</th><th>مين</th></tr></thead><tbody>${g.map(([k, o]) => h`<tr><td>${L(k)}</td><td class="bars">${bar(o.in[1], TR_C[0])}${bar(o.load[1], TR_C[1])}${bar(o.out[1], TR_C[2])}</td>${[o.in, o.load, o.out].map(x => h`<td><b>${L(n0(x[1]))}</b> <small>(${L(n0(x[0]))})</small></td>`)}<td>${L(o.tr.size)}</td><td>${L([...o.by].join(', '))}</td></tr>`)}</tbody></table></div><p class="note">الرقم بين القوسين عدد التيكتات.</p></div>`}
+  ${l.length ? h`<p class="note" id="lgN">ظاهر ${L(n0(pg * DB_PAGE + 1) + ' - ' + n0(Math.min(l.length, (pg + 1) * DB_PAGE)))} من ${L(n0(l.length))}. حرّك الجدول بالعرض علشان تشوف باقي الأعمدة.</p><div class="dbt" tabindex="0" id="lgT"><table><thead><tr>${LG_C.map(c => h`<th>${c[0]}</th>`)}${allowed('mvVoid') && h`<th>إلغاء</th>`}</tr></thead><tbody>${l.slice(pg * DB_PAGE, (pg + 1) * DB_PAGE).map(m => h`<tr class="${m.void ? 'vd' : ''}">${LG_C.map(c => h`<td>${cell(String(c[1](m) ?? ''))}</td>`)}${allowed('mvVoid') && h`<td>${['in', 'out1'].includes(m.t) && h`<button type="button" data-act="mvVoid" data-id="${m.k}">${m.void ? 'رجّعها' : 'الغيها'}</button>`}</td>`}</tr>`)}</tbody></table></div>${pages > 1 && h`<div class="row" style="margin-top:10px"><button type="button" data-act="lgPg" data-id="-1" ${pg ? '' : 'disabled'}>السابق</button><button type="button" data-act="lgPg" data-id="1" ${pg < pages - 1 ? '' : 'disabled'}>التالي</button></div>`}` : h`<div class="info">مفيش حركة بالفلتر ده.</div>`}`;
+};
+VIEWS.log = () => { const st = stock(V.wk); return h`<h1>سجل الحركة</h1><p class="note">كل تيكت دخل، واتحمل على أنهي ترولي، وطلع لأنهي خط: إمتى ومين. بيتحدّث لوحده.</p>${wkBar(allWks())}${flowKpi(st, expected(V.wk, st))}
+  <div class="chips" id="lgt">${[['', 'الكل'], ['in', 'استلام'], ['load', 'تحميل على ترولي'], ['out', 'صرف'], ['put', MV.put], ['man', MV.man], ['back', MV.back], ['empty', MV.empty]].map(([k, x]) => h`<button type="button" data-act="lgt" data-id="${k}" aria-pressed="${String(LG.t === k)}">${x}</button>`)}</div>
+  <div class="row"><div><label for="lga">من وقت</label><input id="lga" type="datetime-local" class="ltr" data-change="lga" value="${LG.a}"></div><div><label for="lgb">لحد وقت</label><input id="lgb" type="datetime-local" class="ltr" data-change="lgb" value="${LG.b}"></div><div><label for="lgg">اجمع الأرقام</label><select id="lgg" data-change="lgg">${[['hour', 'كل ساعة'], ['shift', 'كل شيفت'], ['day', 'كل يوم']].map(([k, x]) => h`<option value="${k}" ${LG.g === k ? 'selected' : ''}>${x}</option>`)}</select></div></div>
+  <input class="ltr" data-live="lg" aria-label="دور في السجل" placeholder="ترولي، كود، سيريال، خط، أو اسم" value="${LG.q}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin:10px 0"><div id="lgx">${lgBody()}</div><button type="button" class="wide big pri" style="margin-top:10px" data-act="lgX">صدّر السجل ${L('CSV')}</button>`; };
+
+/* ----- Value stream map: built from the ledger, the MLS times and the layout. Only what the data cannot know is typed in ----- */
+const med = l => { const a = l.filter(x => x > 0).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+// "45 s", "2 min", "1.5 h", "3 days", in English or Arabic.
+const dur = s => { const m = /^([\d.]+)\s*(\S*)/.exec(latin(s || '').trim().toLowerCase()); if (!m) return null; const u = m[2]; return +m[1] * (/^(s|ث)/.test(u) ? 1e3 : /^(m|د)/.test(u) ? 6e4 : /^(h|س)/.test(u) ? 36e5 : /^(d|ي)/.test(u) ? 864e5 : NaN) || null; };
+const span = x => x === null ? '' : x < 9e4 ? h`${L((x / 1e3).toFixed(x < 1e4 ? 1 : 0))} ثانية` : x < 54e5 ? h`${L(Math.round(x / 6e4))} دقيقة` : x < 1728e5 ? h`${L((x / 36e5).toFixed(1))} ساعة` : h`${L((x / 864e5).toFixed(1))} يوم`;
+const VS = [['cut', 'القص CST', [['chg', 'وقت التغيير'], ['up', 'تشغيل المكن'], ['ct', 'وقت الدورة'], ['w', 'انتظار قبلها']]], ['qc', 'فحص الجودة', [['ct', 'وقت الدورة'], ['rej', 'نسبة المرفوض'], ['ops', 'عدد العمال'], ['w', 'انتظار قبلها']]], ['store', 'استلام الستور', [['ct', 'وقت الدورة'], ['ops', 'عدد العمال'], ['w', 'انتظار قبلها']]], ['kit', 'التجهيز على الترولي', [['ct', 'وقت الدورة'], ['ops', 'عدد العمال'], ['w', 'انتظار قبلها']]], ['out', 'الصرف للخط', [['ct', 'وقت الدورة'], ['w', 'انتظار قبلها']]]];
+const vsOrd = () => { const o = (S.meta.vsm || {}).ord || []; return VS.slice().sort((a, b) => (o.indexOf(a[0]) + 1 || 50 + VS.indexOf(a)) - (o.indexOf(b[0]) + 1 || 50 + VS.indexOf(b))); };
+function flow(f) {
+  const st = stock(f), E = expected(f, st), J = [...S.jobs.values()].filter(j => j.tm && !isDel(j) && inWk(wkOf(j.mk), f)), dif = (a, b) => med(J.map(j => j.tm[a] !== null && j.tm[b] !== null ? j.tm[b] - j.tm[a] : 0)), first = new Map(), now = Date.now(), day = now - 864e5;
+  st.l.forEach(x => { const k = keyOf(x.serial || ''), a = x.in || x.load; if (k && (!first.has(k) || a < first.get(k))) first.set(k, a); }); const beg = new Map(); st.l.forEach(x => { if (x.load) { const k = x.no + '#' + x.ld + '#' + x.p; beg.set(k, Math.min(beg.get(k) || Infinity, x.load)); } });
+  const rate = k => { const l = st.l.filter(x => x[k] > day); return l.length < 2 ? null : l.reduce((a, x) => a + x.qty, 0) / Math.max(1, (now - Math.min(...l.map(x => x[k]))) / 36e5); };
+  return { st, E, J, bun: uniq(J.flatMap(j => j.bq)).sort((a, b) => b - a), run: dif(1, 2), per: med(J.map(j => j.tm[1] && j.tm[2] && j.aq ? (j.tm[2] - j.tm[1]) / j.aq : 0)), w: { cut: dif(0, 1), store: med(J.map(j => first.has(j.s) && j.tm[2] ? first.get(j.s) - j.tm[2] : 0)), kit: med(st.l.map(x => x.in && x.load ? x.load - x.in : 0)), out: med([...new Map(st.l.filter(x => x.load && x.out).map(x => [x.no + '#' + x.ld + '#' + x.p, x.out])).entries()].map(([k, o]) => o - beg.get(k))) }, r: { store: rate('in'), kit: rate('load'), out: rate('out') }, old: st.l.filter(x => !x.load && !x.out && x.in).sort((a, b) => a.in - b.in) };
+}
+// Scans that went wrong, biggest reason first: the Pareto for quality work.
+function pareto(f) { const m = new Map(); let n = 0; S.scans.forEach(s => { if (!inWk(wkJob(s.serial), f)) return; n++; if (['rejected', 'dup', 'unmatched'].includes(s.res)) m.set(s.why, (m.get(s.why) || 0) + 1); }); const l = [...m].sort((a, b) => b[1] - a[1]), bad = l.reduce((a, x) => a + x[1], 0); return { n, bad, l }; }
+VIEWS.vsm = () => {
+  const m = S.meta.vsm || {}, hid = m.hid || [], C = S.meta.cap, D = dash(V.wk), F = flow(V.wk), P = pareto(V.wk), L0 = vsOrd().filter(v => !hid.includes(v[0]));
+  const tot = C ? C.rows.reduce((a, r) => ({ q: a.q + r.q, need: a.need + r.need, has: a.has + r.has }), { q: 0, need: 0, has: 0 }) : null, takt = C && C.days && tot.q ? C.days * 864e5 / tot.q : null, open = D.live.filter(u => !u.del), busy = uniq(open.filter(u => u.pct > 0).map(u => u.no)).length, full = uniq(open.filter(u => u.pct >= 100).map(u => u.no)).length;
+  const rt = k => F.r[k] === null ? '' : h`${L(n0(Math.round(F.r[k])))} سلكة/ساعة`, wt = Object.fromEntries(VS.map(([k]) => [k, F.w[k] ?? dur((m[k] || {}).w)])), va = Object.fromEntries(VS.map(([k]) => [k, k === 'cut' && F.run !== null ? F.run : dur((m[k] || {}).ct)]));
+  const wip = { store: [F.E.left, 'لسه ما وصلوش'], kit: [F.st.store.n, 'في الستور'], out: [F.st.on.n, 'على التروليات'] }, ws = L0.map(v => wt[v[0]]).filter(x => x !== null), W = ws.reduce((a, x) => a + x, 0), A = L0.map(v => va[v[0]]).filter(x => x !== null).reduce((a, x) => a + x, 0), all = L0.every(([k]) => wt[k] !== null && va[k] !== null), top = L0.filter(([k]) => wt[k] !== null).sort((a, b) => wt[b[0]] - wt[a[0]])[0];
+  const auto = { cut: [['وقت الليد', span(F.per)], ['وقت الأمر', span(F.run)], ['الربطة', F.bun.length ? L(F.bun.slice(0, 4).join(', ')) : '']], qc: [], store: [['تيكتات دخلت', F.E.need ? frac(F.E.n, F.E.need) : L(n0(F.st.got.n))], ['السرعة', rt('store')]], kit: [['اتملى', L(D.pct + '%')], ['السرعة', rt('kit')], ['تروليات بتتملى', h`${L(busy)} / ${L(S.layout.size)}`]], out: [['اتصرف', L(D.del + '%')], ['السرعة', rt('out')], ['كاملة مستنية', L(full)]] };
+  const short = C ? C.rows.filter(r => r.need - r.has > .01).sort((a, b) => (b.need - b.has) - (a.need - a.has)) : [], spare = C ? C.rows.map(r => ({ r, n: r.has - Math.max(1, Math.ceil(r.need - .01)) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n) : [], tb = (l, f, c) => h`<table><tr><th>الخط</th><th>محتاج</th><th>عنده</th><th>${c}</th></tr>${l.map(f)}</table>`;
+  const slow = ['store', 'kit', 'out'].filter(k => F.r[k] !== null).sort((a, b) => F.r[a] - F.r[b])[0], need = takt ? 36e5 / takt : null, hot = D.todo.filter(d => d.rank === 0 || d.risk), nm = k => VS.find(v => v[0] === k)[1], old = F.old.filter(x => Date.now() - x.in > 864e5);
+  const act = [hot.length > 0 && [h`${L(hot.length)} كود متأخر أو مش هيلحق ميعاده.`, 'map'], top && wt[top[0]] > 0 && [h`أطول انتظار قبل «${top[1]}»: ${span(wt[top[0]])}. ابدأ التحسين من هنا.`], slow && need && F.r[slow] < need && [h`أبطأ خطوة «${nm(slow)}»: ${L(n0(Math.round(F.r[slow])))} سلكة/ساعة، والمطلوب ${L(n0(Math.round(need)))}.`], old.length > 0 && [h`${L(old.length)} تيكت في الستور من أكتر من يوم. الأقدم يتحمل الأول (${L('FIFO')}).`, 'log'], short.length > 0 && [h`${L(short.length)} خط ناقصه تروليات، و${L(spare.length)} خط عنده زيادة.`, 'map'], P.bad > 0 && [h`${L((100 * P.bad / P.n).toFixed(1) + '%')} من المسحات فيها مشكلة. أكبر سبب: ${WHY[P.l[0][0]] || '-'}.`]].filter(Boolean);
+  return h`<h1>خريطة الـ VSM</h1><p class="note">الأرقام بتتحدّث لوحدها من البيانات. دوس على أي خطوة علشان تكتب اللي قستوه، ترتّبها أو تخفيها. الأصفر لسه محتاج قياس.</p>${wkBar(allWks())}
+  ${!C && h`<div class="warn">علشان الطلب والتروليات يظهروا، استورد ملف اللاي أوت اللي فيه شيت ${L('Capacity Per Line')} من شاشة اللاي أوت.</div>`}${!F.J.some(j => j.tm[1]) && h`<div class="warn">علشان أوقات القص تظهر، استورد تقرير MLS تاني.</div>`}
+  <div class="kpi" id="vk"><div class="r"><b>${ws.length ? span(W + A) : '؟'}</b>${all ? 'الوقت الكلي' : 'الوقت الكلي (اللي اتقاس بس)'}</div><div class="t"><b>${A ? span(A) : '؟'}</b>وقت الشغل الفعلي</div><div><b>${all && W + A ? L((100 * A / (W + A)).toFixed(1) + '%') : '؟'}</b>كفاءة الوقت (${L('PCE')})</div><div><b>${takt ? span(takt * 50) : '؟'}</b>تاكت ربطة ${L('50')}</div><div class="a"><b>${P.n ? L((100 - 100 * P.bad / P.n).toFixed(1) + '%') : '؟'}</b>مسح صح من أول مرة</div></div>
+  ${act.length > 0 && h`<div class="card" id="act"><h2>ابدأ بإيه دلوقتي</h2>${act.map(([x, r], i) => h`<div class="kaz"><b>${L(i + 1)}</b><span>${x}</span>${r && h`<button type="button" data-go="${r}">افتح</button>`}</div>`)}</div>`}
+  <div class="card vs" tabindex="0" style="--n:${L0.length}"><div><div class="vt"><div class="bx">الموردين<small>سلك وترمنالات وسيل</small></div><div class="ar">طلب الخامات</div><div class="bx">تخطيط الإنتاج: MLS<small>بلان الـ CPS${C && C.days && h` كل ${L(C.days)} يوم`}</small></div><div class="ar">الطلب بالـ CPS</div><div class="bx">خطوط التجميع<small>${tot ? h`${L(n0(Math.round(tot.q)))} ليد في الـ CPS` : 'الطلب مش معروف'}</small></div></div>
+  <div class="vf">${L0.map(([k, n, f]) => h`<section><div><div class="tri">I</div><small class="wp">${wip[k] ? h`<b>${L(n0(wip[k][0]))}</b> تيكت ${wip[k][1]}` : ''}</small><i>${lang === 'ar' ? '⬅' : '➡'}</i></div><button type="button" class="vb ${top && top[0] === k ? 'top' : ''}" data-act="vsEd" data-id="${k}"><b>${n}</b>${auto[k].map(([a, v]) => h`<span class="${v ? '' : 'q'}"><span>${a}</span><b>${v || 'محتاج قياس'}</b></span>`)}${f.filter(x => x[0] !== 'w' && !(k === 'cut' && x[0] === 'ct')).map(([i, a]) => { const v = (m[k] || {})[i]; return h`<span class="${v ? '' : 'q'}"><span>${a}</span><b>${v ? L(v) : 'محتاج قياس'}</b></span>`; })}</button></section>`)}</div>
+  <div class="vl">${L0.map(([k]) => h`<div><i>${wt[k] === null ? h`<b style="color:var(--red)">؟</b>` : span(wt[k])}</i><s>${va[k] === null ? h`<b style="color:var(--red)">؟</b>` : span(va[k])}</s></div>`)}</div></div></div>
+  ${hid.length > 0 && h`<div class="chips">${hid.map(k => h`<button type="button" data-act="vsHide" data-id="${k}">أظهر «${nm(k)}»</button>`)}</div>`}
+  <p class="note">فوق: الانتظار. تحت: الشغل. الإطار الأحمر: أطول انتظار. السرعة من آخر ${L(24)} ساعة. التاكت محسوب على ${L(24)} ساعة من غير راحات. الأوقات هي الوسيط، مش المتوسط.</p>
+  ${P.bad > 0 && h`<div class="card" id="par"><h2>أسباب مشاكل المسح (باريتو)</h2>${P.l.slice(0, 6).map(([w, n]) => h`<div class="pr"><span>${WHY[w] || '-'}</span><div><i style="width:${100 * n / P.l[0][1]}%"></i></div><b>${L(n0(n))} · ${L(Math.round(100 * n / P.bad) + '%')}</b></div>`)}</div>`}
+  ${C && h`<div class="kpi"><div><b>${L(tot.has)}</b>تروليات متخصصة</div><div><b>${L(tot.need.toFixed(1))}</b>المحتاج</div><div class="r"><b>${L(short.reduce((a, r) => a + Math.ceil(r.need - .01) - r.has, 0))}</b>ناقصين على ${L(short.length)} خط</div><div class="t"><b>${L(spare.reduce((a, x) => a + x.n, 0))}</b>زيادة ممكن تتنقل</div></div><div class="pjc"><div class="card"><h2>خطوط ناقصها تروليات</h2>${tb(short, r => h`<tr><td>${L(r.p + ' ' + r.l)}</td><td>${L(r.need.toFixed(1))}</td><td>${L(r.has)}</td><td><b style="color:var(--red)">${L('+' + (Math.ceil(r.need - .01) - r.has))}</b></td></tr>`, 'زوّد')}</div><div class="card"><h2>خطوط عندها زيادة</h2>${tb(spare, ({ r, n }) => h`<tr><td>${L(r.p + ' ' + r.l)}</td><td>${L(r.need.toFixed(1))}</td><td>${L(r.has)}</td><td><b style="color:var(--teal)">${L(n)}</b></td></tr>`, 'زيادة')}</div></div>`}`;
+};
+const vsSet = o => setMeta('vsm', Object.assign({}, S.meta.vsm, o));
+Object.assign(ACT, {
+  vsEd(k) { const x = VS.find(v => v[0] === k), m = (S.meta.vsm || {})[k] || {}; V.sh = null; put(sheet, h`<div class="top"><h1>${x[1]}</h1><button type="button" data-act="mClose" aria-label="قفل">✕</button></div><p class="note">اكتب الرقم ومعاه الوحدة، زي ${L('45 s')} أو ${L('2 h')}. سيبه فاضي لو لسه ما اتقاسش. لو البيانات بتحسب الوقت لوحدها، المحسوب هو اللي بيظهر.</p>${x[2].map(([i, n]) => h`<label for="vs-${i}">${n}</label><input id="vs-${i}" class="ltr" autocomplete="off" value="${m[i] || ''}">`)}<button type="button" class="wide big pri" style="margin-top:12px" data-act="vsSave" data-id="${k}">احفظ</button><div class="row" style="margin-top:8px"><button type="button" data-act="vsMv" data-id="${k}:-1">قدّمها خطوة</button><button type="button" data-act="vsMv" data-id="${k}:1">أخّرها خطوة</button><button type="button" data-act="vsHide" data-id="${k}">اخفيها</button></div>`); sheet.showModal(); },
+  async vsSave(k) { const o = {}; VS.find(v => v[0] === k)[2].forEach(([i]) => { const v = latin($('#vs-' + i).value).trim(); if (v) o[i] = v; }); await vsSet({ [k]: o }); tell(); sheet.close(); render(); },
+  async vsMv(x) { const [k, d] = x.split(':'), o = vsOrd().map(v => v[0]), i = o.indexOf(k), j = i + +d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; await vsSet({ ord: o }); tell(); render(); },
+  async vsHide(k) { const h0 = (S.meta.vsm || {}).hid || [], on = h0.includes(k); if (!on && h0.length > VS.length - 2) { toast(h`لازم خطوة واحدة تفضل ظاهرة.`); return; } await vsSet({ hid: on ? h0.filter(x => x !== k) : [...h0, k] }); tell(); if (sheet.open) sheet.close(); render(); },
+  gMode(k) { V.gt = k; V.gr = null; render(); }, gClr() { V.gno = ''; V.gr = null; render(); }, gLeft() { V.gAllJ = !V.gAllJ; render(); },
+  async gAll() {
+    V.gl = $('#gL').value.trim(); if (!V.gl) { toast(h`اكتب الترولي طالع لأنهي خط.`); return; } const no = V.gno, us = unitsOf(S.trolleys.get(no), planIdx()).filter(u => !u.del), p = Math.floor(avg(us, u => u.pct));
+    if (!await ask(h`<h2>تطلّع ترولي ${L(no)} لخط ${L(V.gl)}؟</h2><p>${us.map((u, i) => [i ? '، ' : '', u.p ? L(u.p) : 'من غير كود', ' ', L(u.pct + '%')])}</p>${p < 100 && h`<div class="warn">الترولي مش كامل.</div>`}`, p < 100 ? 'طلّعه ناقص' : 'طلّعه', 'رجوع', p < 100)) return;
+    const t = trOf(no); us.forEach(u => { const c = unitC(t, u.i); c.del = Date.now(); c.by = byMe(); c.line = V.gl; if (u.i !== 'w') c.closed = true; }); if (t.codes.every(y => y.del)) { t.status = 'closed'; t.closedAt = Date.now(); } await saveTr(t); V.gr = { t: h`ترولي ${L(no)} طلع`, s: h`خط ${L(V.gl)}` }; V.gno = ''; render();
+  },
+  async gUndo(k) { const m = S.mv.get(k); if (!m || !await ask(h`<h2>تلغي آخر حركة؟</h2><p>هتفضل متسجلة في السجل ومكتوب عليها «ملغية».</p>`, 'الغيها', 'رجوع', true)) return; await saveMv([Object.assign({}, m, { void: Date.now(), vby: byMe() })]); V.gr = null; render(); },
+  async mvVoid(k) { const m = S.mv.get(k); if (!m) return; if (!await ask(m.void ? h`<h2>ترجّع الحركة دي؟</h2>` : h`<h2>تلغي الحركة دي؟</h2><p>هتفضل متسجلة في السجل ومكتوب عليها «ملغية».</p>`, m.void ? 'رجّعها' : 'الغيها', 'رجوع', !m.void)) return; const n = Object.assign({}, m); if (m.void) { delete n.void; delete n.vby; } else { n.void = Date.now(); n.vby = byMe(); } await saveMv([n]); render(); },
+  lgt(k) { LG.t = k; V.lgP = 0; render(); }, lgPg(d) { V.lgP += +d; put($('#lgx'), lgBody()); }, lgX() { saveCsv('ledger', [LG_C.map(c => c[0]), ...lgRows().map(m => LG_C.map(c => c[1](m) ?? ''))]); },
+  gX() { saveCsv('to-receive', [['أمر الشغل', 'الأسبوع', 'الأطراف', 'السلك', 'الكمية', 'الربطة', 'تيكتات', 'اتستلم', 'فاضل'], ...expected(V.wk, stock(V.wk)).l.map(x => [x.s, x.wk, x.e, x.w, x.pq, x.b, x.need, x.n, x.left])]); },
+  async bDue() { const v = new Date($('#bdue').value).getTime(); if (!v) { toast(h`اختار اليوم والساعة.`); return; } const d = Object.assign({}, S.meta.due); let n = 0; dash(V.wk).ders.forEach(x => { if (!x.done && !x.due) { d[x.dk] = v; n++; } }); await setMeta('due', d); tell(); redraw(); toast(n ? h`الميعاد اتحط على ${L(n)} كود.` : h`كل الأكواد ليها ميعاد. غيّر الكود اللي عايزه لوحده.`); },
+  async mDueAt(k) { const v = new Date($('#du' + CSS.escape(k)).value).getTime(); if (!v) { toast(h`اختار اليوم والساعة.`); return; } await setMeta('due', Object.assign({}, S.meta.due, { [k]: v })); tell(); redraw(); toast(h`اتحفظ.`); }
+});
+main.addEventListener('change', e => { const k = e.target.dataset.change; if (['lga', 'lgb', 'lgg'].includes(k)) { LG[k[2]] = e.target.value; V.lgP = 0; put($('#lgx'), lgBody()); } });
 /* ===== 9h. Floor plan: drawn like the factory's own sheet, and editable like a slide ===== */
 // Everything is placed in centimetres. Items: t trolley, z zone label, s section title, a walkway, b room.
 // Two pages: Layout 1 is the real floor, Layout 2 is the standby floor (areas 3 and 4). p is the page, 1 when missing.
@@ -2014,8 +2203,10 @@ function standby(items) {
 }
 // The editor works on one page; every other view shows all lead stores side by side, the new site on the right.
 const pgOf = i => i.p || 1, pgNow = () => V.route === 'layedit' ? V.pg || 1 : 0;
-const pgItems = l => { const p = pgNow(); if (p) return l.filter(i => pgOf(i) === p); const a = l.filter(i => pgOf(i) === 1); if (V.big && !V.lv && a.some(i => i.t === 't')) return a; const off = Math.max(0, ...a.map(i => i.x + i.w)) + 300; return [...a, ...l.filter(i => pgOf(i) === 2).map(i => Object.assign({}, i, { x: i.x + off }))]; };
-const areaName = (n, t) => /lead\s*store/i.test(t || '') ? t : 'Lead Store ' + n + (t ? ' · ' + t : '');
+const pgItems = l0 => { const p = pgNow(), l = p ? l0 : seen(l0); if (p) return l.filter(i => pgOf(i) === p); const a = l.filter(i => pgOf(i) === 1); if (V.big && !V.lv && a.some(i => i.t === 't')) return a; const off = Math.max(0, ...a.map(i => i.x + i.w)) + 300; return [...a, ...l.filter(i => pgOf(i) === 2).map(i => Object.assign({}, i, { x: i.x + off }))]; };
+const areaName = (n, t, nm) => nm || /lead\s*store/i.test(t || '') ? t : 'Lead Store ' + n + (t ? ' · ' + t : '');
+// A hidden area stays saved with everything in it; only the map leaves it out.
+const seen = l => { const h = l.filter(i => i.t === 's' && i.hid); return h.length ? l.filter(i => !h.some(s => s === i || inArea(s, i))) : l; };
 // Saved plans from before the standard size was known move to it, with the same division.
 function upLay(o) {
   const t0 = o.items.find(i => i.t === 't'), l = clone(o.items), g0 = o.gap ?? 10; if (!t0) return null; let hit = false, gap = g0;
@@ -2029,9 +2220,10 @@ const areasOf = l => { const s = l.filter(i => i.t === 's').sort((a, b) => pgOf(
 const inArea = (s, i) => i !== s && pgOf(i) === pgOf(s) && i.x + i.w / 2 >= s.x && i.x + i.w / 2 <= s.x + s.w && i.y >= s.y;
 function areaInfo(l, s, gap) {
   const mine = l.filter(i => inArea(s, i)), ts = mine.filter(i => i.t === 't'), t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, w = t0.w, hh = t0.h, cnt = new Map(); ts.forEach(i => cnt.set(i.y, (cnt.get(i.y) || 0) + 1));
-  const ys = [...cnt].filter(([, c]) => c > 1 || ts.length < 3).map(x => x[0]).sort((a, b) => a - b), pitch = hh + ZH + AH, base = s.y + s.h + 25 + ZH, need = Math.max(s.rows || 0, ys.length); for (let k = 0; ys.length < need && k < need * 2; k++) { const y = base + k * pitch; if (!ys.some(v => Math.abs(v - y) < hh)) ys.push(y); } ys.sort((a, b) => a - b);
-  const block = mine.filter(i => i.t === 't' || i.t === 'b'), free = [];
+  const ys = [...cnt].filter(([, c]) => c > 1 || ts.length < 3).map(x => x[0]).sort((a, b) => a - b), pitch = hh + ZH + AH, base = s.y + s.h + 25 + ZH, need = s.ry ? 0 : Math.max(s.rows || 0, ys.length); for (let k = 0; ys.length < need && k < need * 2; k++) { const y = base + k * pitch; if (!ys.some(v => Math.abs(v - y) < hh)) ys.push(y); } if (s.ry) s.ry.forEach(q => { const y = s.y + q; if (!ys.some(v => Math.abs(v - y) < hh)) ys.push(y); }); ys.sort((a, b) => a - b);
+  const block = mine.filter(i => i.t === 't' || i.t === 'b' || i.v), free = [];
   for (const y of ys) { const b = block.filter(i => i.y < y + hh - 1 && i.y + i.h > y + 1); let x = s.x; while (x + w <= s.x + s.w + 1) { const c = b.find(i => x < i.x + i.w + gap - 1 && x + w + gap > i.x + 1); if (c) x = c.x + c.w + gap; else { free.push({ x, y }); x += w + gap; } } }
+  if (s.dir === 'l') free.sort((a, b) => a.y - b.y || b.x - a.x);
   return { rows: ys.length, used: ts.length, free, max: ts.length + free.length, w, h: hh };
 }
 // Change trolley size and spacing. An area keeps its real length when it was typed in (or hold is set); otherwise it follows its trolleys.
@@ -2043,7 +2235,7 @@ function reSize(l, w, hh, g1, g2, hold, len) {
   const placed = new Set();
   as.forEach(a => {
     const p = pgOf(a.s), x0 = end[p] === undefined ? a.x : Math.max(end[p] + 140, hold ? a.x : 0), nw = len && len.has(a.s.id) ? len.get(a.s.id) : hold || a.s.fix ? a.w : Math.round((a.w + g1) * k - g2);
-    a.in.forEach(i => { if (placed.has(i.id)) return; placed.add(i.id); i.x = Math.round(x0 + (i.x - a.x) * k); if (i.t === 'z') i.w = Math.round((i.w + g1) * k - g2); else if (i.t === 'a') i.w = nw; else if (i.t === 'b' && !hold) i.w = Math.round((i.w + g1) * k - g2); });
+    a.in.forEach(i => { if (placed.has(i.id)) return; placed.add(i.id); i.x = Math.round(x0 + (i.x - a.x) * k); if (i.t === 'z') i.w = Math.round((i.w + g1) * k - g2); else if (i.t === 'a') { if (!i.v) i.w = i.len ? Math.min(i.len, nw) : nw; } else if (i.t === 'b' && !hold) i.w = Math.round((i.w + g1) * k - g2); });
     a.s.x = x0; a.s.w = nw; const far = Math.max(0, ...a.in.filter(i => i.t === 't' || i.t === 'b').map(i => i.x + i.w)); if (far > x0 + nw + 2) l.spill.push(a.s.text); end[p] = Math.max(x0 + nw, far);
   });
   heads.forEach((i, n) => { const b = boxOf(l.filter(o => o !== i && pgOf(o) === pgOf(i))); i.x = Math.max(0, Math.round((b.x + b.r) / 2 + was[n] - i.w / 2)); });
@@ -2053,13 +2245,13 @@ function reSize(l, w, hh, g1, g2, hold, len) {
 function addTr(l, gap, n, from, zone, col) {
   const nos = freeNos(n, l), out = []; let id = Math.max(0, ...l.map(i => +i.id.slice(1) || 0)), left = n;
   for (const a of areasOf(l)) {
-    if (a.n < from || !left) continue; const f = areaInfo(l, a.s, gap), put1 = f.free.slice(0, left), got = [];
+    if (a.n < from || !left || a.s.hid) continue; const f = areaInfo(l, a.s, gap), put1 = f.free.slice(0, left), got = [];
     for (const q of put1) {
-      const no = nos.shift(), p = pgOf(a.s) === 2 ? { p: 2 } : {}, near = l.find(i => i.t === 't' && pgOf(i) === pgOf(a.s) && i.y === q.y && Math.abs(i.x + i.w + gap - q.x) < 3), lb0 = near && l.find(i => i.id === near.z && i.auto && i.text === zone);
-      let lb = lb0; if (lb) lb.w = q.x + f.w - lb.x; else l.push(lb = Object.assign({ id: 'i' + (++id), t: 'z', text: zone, x: q.x, y: q.y - ZH, w: f.w, h: ZH, auto: 1 }, p));
+      const no = nos.shift(), p = pgOf(a.s) === 2 ? { p: 2 } : {}, near = l.find(i => i.t === 't' && pgOf(i) === pgOf(a.s) && i.y === q.y && (Math.abs(i.x + i.w + gap - q.x) < 3 || Math.abs(q.x + f.w + gap - i.x) < 3) && l.some(o => o.id === i.z && o.auto && o.text === zone)), lb0 = near && l.find(i => i.id === near.z && i.auto && i.text === zone);
+      let lb = lb0; if (lb) { const r = Math.max(lb.x + lb.w, q.x + f.w); lb.x = Math.min(lb.x, q.x); lb.w = r - lb.x; } else l.push(lb = Object.assign({ id: 'i' + (++id), t: 'z', text: zone, x: q.x, y: a.s.ry ? q.y : q.y - ZH, w: f.w, h: a.s.ry ? ZL : ZH, auto: 1 }, p));
       l.push(Object.assign({ id: 'i' + (++id), t: 't', no, z: lb.id, x: q.x, y: q.y, w: f.w, h: f.h }, col && { f: [col, col] }, p)); got.push(no);
     }
-    left -= got.length; if (got.length) out.push({ n: a.n, text: a.s.text, nos: got, pg: pgOf(a.s) });
+    left -= got.length; if (got.length) out.push({ n: a.n, nm: a.s.nm, text: a.s.text, nos: got, pg: pgOf(a.s) });
   }
   return { out, left };
 }
@@ -2068,35 +2260,122 @@ function gapFor(l, gap, need, from) {
   const room = g => { const c = reSize(clone(l), (l.find(i => i.t === 't') || { w: TW }).w, (l.find(i => i.t === 't') || { h: TH }).h, gap, g, true); return areasOf(c).filter(a => a.n >= from).reduce((x, a) => x + areaInfo(c, a.s, g).free.length, 0); };
   for (let g = Math.ceil(gap) - 1; g >= 0; g--) if (room(g) >= need) return { g, ok: true }; return { g: 0, ok: false, room: gap > 0 ? room(0) : 0 };
 }
-const capBar = l => { const g = layGap(); return h`<div class="kpi cps">${areasOf(l).map(a => { const f = areaInfo(l, a.s, g); return h`<div class="${f.free.length ? '' : 'r'}"><b>${L(f.used + ' / ' + f.max)}</b>${L(areaName(a.n, a.s.text))}${pgOf(a.s) === 2 && ' · لسه هيتعمل'}<br>${f.free.length ? h`فاضل ${L(f.free.length)}` : h`<strong>${L('FULL CAPACITY')}</strong>`}</div>`; })}</div>`; };
+const capBar = l => { const g = layGap(); return h`<div class="kpi cps">${areasOf(l).filter(a => !a.s.hid).map(a => { const f = areaInfo(l, a.s, g); return h`<div class="${f.free.length ? '' : 'r'}"><b>${L(f.used + ' / ' + f.max)}</b>${L(areaName(a.n, a.s.text, a.s.nm))}${pgOf(a.s) === 2 && ' · لسه هيتعمل'}<br>${f.free.length ? h`فاضل ${L(f.free.length)}` : h`<strong>${L('FULL CAPACITY')}</strong>`}</div>`; })}</div>`; };
 function addCard(l) {
   const as = areasOf(l), t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, r = V.addR, num1 = (id, t, v) => h`<div><label for="${id}">${t}</label><input id="${id}" class="ltr" inputmode="decimal" autocomplete="off" value="${v}"></div>`;
   return h`<details class="sub" id="adC" ${r || V.adO ? 'open' : ''}><summary>ضيف تروليات جديدة</summary><p class="note">بيتحطوا لوحدهم من فوق لتحت ومن الشمال لليمين. لو المكان اتملى، الباقي بيروح للمكان اللي بعده.</p>
-  <div class="row">${num1('adN', 'عدد التروليات', '')}<div><label for="adA">المكان</label><select id="adA">${as.map(a => h`<option value="${a.n}">${areaName(a.n, a.s.text)}</option>`)}</select></div></div><label for="adZ">اسم المنطقة</label><input id="adZ" autocomplete="off" placeholder="Standby"><button type="button" class="wide pri" style="margin-top:8px" data-act="trAdd">ضيفهم</button>
-  ${r && h`${r.out.length > 0 && h`<div class="good" style="margin-top:8px">${r.out.map(o => h`<p>${L(o.nos.length)} ترولي في ${L(areaName(o.n, o.text))}: ${L(o.nos.length > 1 ? o.nos[0] + ' - ' + o.nos[o.nos.length - 1] : o.nos[0])}</p>`)}</div>`}${r.left > 0 && h`<div class="err" role="alert" style="margin-top:8px"><b>${L('FULL CAPACITY')}</b><p>${L(r.left)} ترولي ملهمش مكان.</p><p>${r.fix.ok ? h`الاقتراح: قلّل المسافة بين التروليات من ${L(r.gap)} لـ ${L(r.fix.g)} سم علشان يدخلوا.` : r.gap > 0 ? h`حتى لو المسافة بقت ${L('0')}، هيدخل ${L(r.fix.room)} بس. محتاج مكان أكبر.` : 'المسافة بين التروليات صفر أصلاً. محتاج مكان أكبر.'}</p>${r.fix.ok && h`<button type="button" class="wide pri" data-act="gapFix">قلّل المسافة وضيفهم</button>`}</div>`}`}</details>
+  <div class="row">${num1('adN', 'عدد التروليات', '')}<div><label for="adA">المكان</label><select id="adA">${as.filter(a => !a.s.hid).map(a => h`<option value="${a.n}">${areaName(a.n, a.s.text, a.s.nm)}</option>`)}</select></div></div><label for="adZ">اسم المنطقة</label><input id="adZ" autocomplete="off" placeholder="Standby"><button type="button" class="wide pri" style="margin-top:8px" data-act="trAdd">ضيفهم</button>
+  ${r && h`${r.out.length > 0 && h`<div class="good" style="margin-top:8px">${r.out.map(o => h`<p>${L(o.nos.length)} ترولي في ${L(areaName(o.n, o.text, o.nm))}: ${L(o.nos.length > 1 ? o.nos[0] + ' - ' + o.nos[o.nos.length - 1] : o.nos[0])}</p>`)}</div>`}${r.left > 0 && h`<div class="err" role="alert" style="margin-top:8px"><b>${L('FULL CAPACITY')}</b><p>${L(r.left)} ترولي ملهمش مكان.</p><p>${r.fix.ok ? h`الاقتراح: قلّل المسافة بين التروليات من ${L(r.gap)} لـ ${L(r.fix.g)} سم علشان يدخلوا.` : r.gap > 0 ? h`حتى لو المسافة بقت ${L('0')}، هيدخل ${L(r.fix.room)} بس. محتاج مكان أكبر.` : 'المسافة بين التروليات صفر أصلاً. محتاج مكان أكبر.'}</p>${r.fix.ok && h`<button type="button" class="wide pri" data-act="gapFix">قلّل المسافة وضيفهم</button>`}</div>`}`}</details>
   <details class="sub" id="szC" ${V.szO ? 'open' : ''}><summary>المسافات ومساحة الأماكن (سم)</summary><p>مقاس الترولي ثابت: ${L(TW + ' × ' + TH)} سم.</p><div class="row">${num1('szG', 'المسافة بين التروليات', layGap())}</div><p class="note">طول المكان وعدد الصفوف افتراضيين لحد ما تكتب الأرقام الحقيقية.</p>
-  ${as.map(a => h`<h2>${L(areaName(a.n, a.s.text))}</h2><div class="row">${num1('szL' + a.n, 'طول المكان', a.s.w)}${num1('szR' + a.n, 'عدد الصفوف', areaInfo(l, a.s, layGap()).rows)}</div>`)}<button type="button" class="wide pri" style="margin-top:8px" data-act="szSave">احفظ المقاسات</button></details>`;
+  ${as.map(a => h`<h2>${L(areaName(a.n, a.s.text, a.s.nm))}</h2><div class="row">${num1('szL' + a.n, 'طول المكان', a.s.w)}${a.s.ry ? '' : num1('szR' + a.n, 'عدد الصفوف', areaInfo(l, a.s, layGap()).rows)}</div>`)}<p class="note">علشان تضيف مكان جديد أو تغيّر الممرات: عدّل اللاي أوت ← الأماكن.</p><button type="button" class="wide pri" style="margin-top:8px" data-act="szSave">احفظ المقاسات</button></details>`;
 }
-const layOf = () => S.meta.lay ? { v: 2, gap: layGap(), items: standby(S.meta.lay.items) } : buildLay(mapSecs());
+const layOf = () => S.meta.lay ? { v: 2, gap: layGap(), items: S.meta.lay.sb ? S.meta.lay.items : standby(S.meta.lay.items) } : buildLay(mapSecs());
 const boxOf = l => l.length ? l.reduce((b, i) => ({ x: Math.min(b.x, i.x), y: Math.min(b.y, i.y), r: Math.max(b.r, i.x + i.w), b: Math.max(b.b, i.y + i.h) }), { x: 1e9, y: 1e9, r: -1e9, b: -1e9 }) : { x: 0, y: 0, r: 1000, b: 600 };
 const secList = l => l.filter(i => i.t === 's').sort((a, b) => a.y - b.y || a.x - b.x);
 // Zoom: a stored number, or a named view that fits the width: everything, or one section.
 const lvNow = l => V.lv || '';
-function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l), pad = l.some(i => i.rows && i.p === 2) ? areaEnd(l) : 0; if (pad > all.b) all.b = pad; if (!s) return all; const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
+function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l), pad = l.some(i => i.dep || i.rows && i.p === 2) ? areaEnd(l) : 0; if (pad > all.b) all.b = pad; if (!s) return all; const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
 const layW = () => { const w = document.documentElement.clientWidth; return V.big ? Math.max(innerWidth, innerHeight) - 16 : w < 900 ? w - 8 : Math.min(w, 2400) - 80; };
-const areaEnd = l => Math.max(...secList(l).map(s => s.y + s.h + 25 + (s.rows || 1) * (TH + ZH + AH)));
+const areaEnd = l => Math.max(...secList(l).map(s => s.y + s.h + 25 + (s.dep || (s.rows || 1) * (TH + ZH + AH))));
 function scaleOf(l) { const b = viewBox(l), own = !pgNow() && !lvNow(l) && l.some(i => i.t === 't' && pgOf(i) === 1), fit = layW() / Math.max(200, own ? boxOf(l.filter(i => pgOf(i) === 1)).r - b.x : b.r - b.x); if (V.route !== 'layedit' && V.big) return Math.min(fit, (Math.min(innerWidth, innerHeight) - 60) / Math.max(200, b.b - b.y)); return V.lz || (innerWidth < 900 && (V.route === 'layedit' || lvNow(l)) ? .46 : fit); }
 const place = (i, b) => `left:${i.x - b.x}px;top:${i.y - b.y}px;width:${i.w}px;height:${i.h}px`;
 // A plain name over the trolleys: the zone's first words, before model numbers. The full name is in the trolley window.
 const shortZ = t => (/^\s*([^\d+(]*[^\d+(\s])/.exec(t || '') || [0, t || ''])[1];
 // Largest type that fits the zone's box, so short names stay readable.
-const fitText = i => { const t = i.t === 'z' ? shortZ(i.text) || ' ' : i.text || ' ', w = Math.max(20, i.w - 26); return Math.floor(Math.max(14, Math.min(46, w / (Math.max(...t.split(/\s+/).map(x => x.length)) * .66), Math.sqrt(w * Math.max(20, i.h - 14) / (t.length * .8))))); };
-const itemIn = i => i.t === 'a' ? h`<i>${(i.d === 'l' ? '❮❮❮ ' : i.d === 'r' ? '❯❯❯ ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.w / 420)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>${i.text && h`<b dir="auto">${i.text}</b>`}` : h`<b dir="auto" ${i.t === 'z' ? new Safe(`style="font-size:${fitText(i)}px"`) : ''}>${i.t === 'z' ? shortZ(i.text) : i.text || ''}</b>`;
+const fitText = i => { const t = i.t === 'z' ? shortZ(i.text) || ' ' : i.text || ' ', w = Math.max(20, i.w - 26); return Math.floor(Math.max(14, Math.min(46, i.h < 60 ? i.h - 14 : 46, w / (Math.max(...t.split(/\s+/).map(x => x.length)) * .66), Math.sqrt(w * Math.max(20, i.h - 14) / (t.length * .8))))); };
+const itemIn = i => i.v ? h`<i class="v">${(i.d === 'u' ? '▲ ' : i.d === 'd' ? '▼ ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.h / 300)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>` : i.t === 'a' ? h`<i>${(i.d === 'l' ? '❮❮❮ ' : i.d === 'r' ? '❯❯❯ ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.w / 420)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>${i.text && h`<b dir="auto">${i.text}</b>`}` : h`<b dir="auto" ${i.t === 'z' ? new Safe(`style="font-size:${fitText(i)}px"`) : ''}>${i.t === 'z' ? shortZ(i.text) : i.text || ''}</b>`;
 function planHtml(l, cell, edit) {
-  const nm = new Map(areasOf(l).map(a => [a.s.id, a.n])), b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit || !lvNow(l) ? l : l.filter(i => i.t !== 'h' && i.x < b.r && i.x + i.w > b.x), slots = edit ? [] : secList(l).filter(s => pgOf(s) === 2 && see.includes(s)).flatMap(s => { const f = areaInfo(l, s, layGap()); return f.free.map(q => ({ x: q.x, y: q.y, w: f.w, h: f.h })); });
-  return h`<div class="plan ${edit ? 'ed' : V.big ? 'full' + (innerHeight > innerWidth ? ' rot' : '') : ''}" id="plan" tabindex="0">${!edit && V.big && h`<button type="button" class="fx" data-act="big" aria-label="قفل">✕</button>`}<div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}${i.f ? `;background:linear-gradient(${i.f[0] || '#fff'} 50%,${i.f[1] || '#fff'} 0)` : ''}" ${i.d ? new Safe(`data-d="${i.d === 'l' ? 'l' : 'r'}"`) : ''}>${i.t === 't' ? i.no : itemIn(i.t === 's' && !edit ? Object.assign({}, i, { text: areaName(nm.get(i.id), i.text) + (pgOf(i) === 2 ? ' · ' + tr('لسه هيتعمل') : '') }) : i)}</div>`)}${slots.map(q => h`<div class="it slot" style="${place(q, b)}"></div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
+  const nm = new Map(areasOf(l).map(a => [a.s.id, a.n])), b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit || !lvNow(l) ? l : l.filter(i => i.t !== 'h' && i.x < b.r && i.x + i.w > b.x), slots = edit ? [] : secList(l).filter(s => (pgOf(s) === 2 || s.dep) && see.includes(s)).flatMap(s => { const f = areaInfo(l, s, layGap()); return f.free.map(q => ({ x: q.x, y: q.y, w: f.w, h: f.h })); });
+  return h`<div class="plan ${edit ? 'ed' : V.big ? 'full' + (innerHeight > innerWidth ? ' rot' : '') : ''}" id="plan" tabindex="0">${!edit && V.big && h`<button type="button" class="fx" data-act="big" aria-label="قفل">✕</button>`}<div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}${i.f ? `;background:linear-gradient(${i.f[0] || '#fff'} 50%,${i.f[1] || '#fff'} 0)` : ''}" ${i.d ? new Safe(`data-d="${i.d === 'l' ? 'l' : 'r'}"`) : ''}>${i.t === 't' ? i.no : itemIn(i.t === 's' && !edit ? Object.assign({}, i, { text: areaName(nm.get(i.id), i.text, i.nm) + (pgOf(i) === 2 ? ' · ' + tr('لسه هيتعمل') : '') }) : i)}</div>`)}${see.filter(i => i.dep).map(s => h`<div class="floor" style="${place({ x: s.x - 12, y: s.y + s.h + 13, w: s.w + 24, h: s.dep + 24 }, b)}"></div>`)}${slots.map(q => h`<div class="it slot" style="${place(q, b)}"></div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
 }
-const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map((i, n) => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L('Lead Store ' + (n + 1))}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
+const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map((i, n) => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.nm || /lead\s*store/i.test(i.text) ? i.text : 'Lead Store ' + (n + 1))}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
+
+/* ----- Areas: add one by its real size, or change one that exists ----- */
+// Real sizes: a row is one trolley long; the zone name sits on the trolleys and takes no floor. ZL its strip, MINW the narrowest walkway.
+const ZL = 36, MINW = 80;
+// Row groups between walkways. m: one row at the wall, then pairs back to back; 2: pairs; 1: every row; n: a number of walkways, split evenly; c: typed, 0 is a walkway at the wall.
+function groupsOf(o, R) {
+  if (o.pat === 'c') return o.pc.split(/[^\d]+/).filter(Boolean).map(Number); if (o.pat === 'n') return Array.from({ length: o.k + 1 }, (_, i) => Math.floor(R / (o.k + 1)) + (i < R % (o.k + 1) ? 1 : 0));
+  const g = []; let n = R; if (o.pat === 'm' && n) { g.push(1); n--; } while (n > 0) { const q = Math.min(n, o.pat === '1' ? 1 : 2); g.push(q); n -= q; } return g;
+}
+function rowPlan(g, aw, bg) { let y = 0; const ry = [], wk = []; g.forEach((n, i) => { for (let j = 0; j < n; j++) { if (j) y += bg; ry.push(y); y += TH; } if (i < g.length - 1) { wk.push(y); y += aw; } }); return { g, ry, wk, end: y }; }
+const topOf = s => s.y + s.h + 25, walks = (l, s, v) => l.filter(i => i.t === 'a' && !!i.v === v && inArea(s, i)).sort((a, b) => v ? a.x - b.x : a.y - b.y);
+function areaNow(l, s) {
+  const f = areaInfo(l, s, ED.gp), a = walks(l, s, false), c = walks(l, s, true), ys = uniq(l.filter(i => i.t === 't' && inArea(s, i)).map(i => i.y)).sort((p, q) => p - q), g = [0]; let k = 0;
+  ys.forEach(y => { while (a[k] && a[k].y < y) { g.push(0); k++; } g[g.length - 1]++; });
+  return { nm: areaName((areasOf(l).find(x => x.s === s) || {}).n, s.text, s.nm), w: s.w, dep: s.dep || f.rows * (TH + ZH) + a.reduce((x, i) => x + i.h, 0) || TH + ZH, pat: s.pat || (ys.length ? 'c' : 'm'), pc: s.pc || (ys.length ? g.join('-') : ''), R: s.R || 0, bg: s.bg || 0, k: a.length, c: c.length, aw: (a[0] && a[0].h) || (c[0] && c[0].w) || TH, al: (a[0] && a[0].len) || 0, dir: s.dir || 'r', p: pgOf(s) };
+}
+const arIn = () => ({ nm: $('#arN').value.replace(/\s+/g, ' ').trim(), w: cm('arW'), dep: cm('arD'), pat: $('#arG').value, pc: $('#arX') ? latin($('#arX').value).trim() : (V.arB || {}).pc || '', R: $('#arO').value.trim() ? cm('arO') : 0, bg: cm('arB'), k: $('#arK') ? cm('arK') : (V.arB || {}).k ?? 1, c: cm('arC2'), aw: cm('arA'), al: $('#arL').value.trim() ? cm('arL') : 0, dir: $('#arR').value, p: +$('#arP').value });
+const nameArea = (s, o) => { if (o.nm !== s.text) { s.nm = o.nm; s.text = o.nm; } s.dir = o.dir === 'l' ? 'l' : 'r'; };
+// Lay an area out from its sizes. Returns an error, or changes l. The trolleys already there keep their row and order.
+function setArea(l, s, o) {
+  const whole = (x, a = 0, b = 60) => Number.isInteger(x) && x >= a && x <= b; if (!o.nm) return h`اكتب اسم المكان.`; if (!(o.w >= TW && o.w <= 1e5 && o.dep >= TH && o.dep <= 1e5)) return h`راجع المساحة: الطول من ${L(TW)} سم، والعرض من ${L(TH)} سم.`;
+  if (!whole(o.c, 0, 20) || (o.pat === 'n' && !whole(o.k, 0, 20))) return h`عدد الممرات من ${L('0')} لـ ${L('20')}.`; if (!(o.aw >= MINW && o.aw <= 2000)) return h`أقل عرض للممر ${L(MINW)} سم.`; if (o.al !== 0 && !(o.al >= MINW)) return h`راجع طول الممر.`; if (!(o.bg >= 0 && o.bg <= 500)) return h`راجع المسافة بين الصفين.`; if (o.R !== 0 && !whole(o.R, 1)) return h`راجع عدد الصفوف.`;
+  let P; if (o.pat === 'c') { const g = groupsOf(o); if (!g.length || !g.some(x => x) || g.reduce((x, y) => x + y, 0) > 60) return h`اكتب الصفوف بين الممرات، زي ${L('1-2-2-1')}.`; P = rowPlan(g, o.aw, o.bg); }
+  else if (o.R) { if (o.pat === 'n' && o.k > o.R - 1) return h`الممرات أكتر من الصفوف. قلّلها أو زوّد الصفوف.`; P = rowPlan(groupsOf(o, o.R), o.aw, o.bg); }
+  else for (let R = o.pat === 'n' ? o.k + 1 : 1; R <= 60; R++) { const q = rowPlan(groupsOf(o, R), o.aw, o.bg); if (q.end > o.dep) { if (!P) return h`العرض ده صغير على الممرات والصفوف. محتاج ${L(q.end)} سم على الأقل.`; break; } P = q; }
+  if (P.end > o.dep) return h`الصفوف والممرات دي محتاجة عرض ${L(P.end)} سم، والمكان ${L(o.dep)} سم.`;
+  const R = P.ry.length, mine = l.filter(i => inArea(s, i)), top = topOf(s), rowOf = i => i.t === 'z' && i.h > ZL || i.t === 'b' && i.h > TH + 10 ? i.y + ZH : i.y, use = uniq(mine.filter(i => i.t === 't' || i.t === 'b').map(rowOf)).sort((a, b) => a - b).filter((y, k, q) => !k || y - q[k - 1] >= TH / 2);
+  if (use.length > R) return h`المكان فيه ${L(use.length)} صف تروليات، والمقاس ده بياخد ${L(R)} بس. زوّد العرض أو انقل تروليات الأول.`;
+  const old = walks(l, s, false), oldV = walks(l, s, true), g = ED.gp, near = y => use.reduce((b, u, k) => Math.abs(u - y) < Math.abs(use[b] - y) ? k : b, 0), body = mine.filter(i => 'tzb'.includes(i.t));
+  if (use.length) body.map(i => [i, near(rowOf(i))]).forEach(([i, k]) => { i.y = top + P.ry[k]; if (i.t === 'z') i.h = ZL; if (i.t === 'b') i.h = TH; });
+  // Crosswise walkways: close the old gaps, then open the new ones between whole columns.
+  const vx = []; if (o.c || oldV.length) {
+    const solid = body.filter(i => i.t !== 'z'), same = o.c === oldV.length && o.w === s.w && oldV.every(v => v.w === o.aw); if (same) oldV.forEach(v => vx.push(v.x)); else {
+      [...oldV].reverse().forEach(v => solid.forEach(i => { if (i.x >= v.x) i.x -= v.w + g; else if (i.x + i.w > v.x) i.w -= v.w + g; }));
+      const n = Math.floor((o.w + g - o.c * (o.aw + g)) / (TW + g)); if (n < o.c + 1) return h`الطول ده مش كفاية لعدد الممرات بالعرض.`;
+      for (let k = 1; k <= o.c; k++) { const x = s.x + Math.round(n * k / (o.c + 1)) * (TW + g) + (k - 1) * (o.aw + g); vx.push(x); solid.forEach(i => { if (i.x >= x - TW / 2) i.x += o.aw + g; else if (i.x + i.w > x) i.w += o.aw + g; }); }
+      body.filter(i => i.t === 'z').forEach(z => { const m = l.filter(i => i.z === z.id); if (m.length) { const b = boxOf(m); z.x = b.x; z.w = b.r - b.x; } });
+    }
+  }
+  const far = Math.max(0, ...body.map(i => i.x + i.w)); if (far > s.x + o.w + 2) return h`التروليات اللي في المكان محتاجة طول ${L(Math.ceil(far - s.x))} سم على الأقل.`;
+  const drop = new Set([...old, ...oldV]); for (let i = l.length - 1; i >= 0; i--) if (drop.has(l[i])) l.splice(i, 1);
+  let id = Math.max(0, ED.n || 0, ...l.map(i => +i.id.slice(1) || 0)); const p = pgOf(s) === 2 ? { p: 2 } : {}, d0 = o.dir === 'l' ? 'l' : 'r', d1 = d0 === 'l' ? 'r' : 'l';
+  P.wk.forEach((y, k) => l.push(Object.assign({ id: 'i' + (++id), t: 'a', d: old[k] ? old[k].d : k % 2 ? d1 : d0, text: old[k] ? old[k].text : '', x: s.x, y: top + y, w: o.al ? Math.min(o.al, o.w) : o.w, h: o.aw }, o.al && { len: o.al }, p)));
+  vx.forEach((x, k) => l.push(Object.assign({ id: 'i' + (++id), t: 'a', v: 1, d: oldV[k] ? oldV[k].d : k % 2 ? 'u' : 'd', text: '', x, y: top, w: o.aw, h: o.dep }, p))); ED.n = id;
+  nameArea(s, o); Object.assign(s, { dep: o.dep, ry: P.ry.map(y => top + y - s.y), rows: R, fix: 1, pat: o.pat, pc: P.g.join('-'), bg: o.bg, R: o.R });
+  if (s.w !== o.w) reSize(l, TW, TH, g, g, false, new Map([[s.id, o.w]])); return null;
+}
+// A new area goes to the right of the last one on its site. Moving one between sites takes everything in it along.
+function sitArea(l, s, p, neu) { const it = neu ? [] : l.filter(i => inArea(s, i)), rest = l.filter(i => pgOf(i) === p && i.t !== 'h' && i !== s && !it.includes(i)), t = rest.find(i => i.t === 's'), dx = (rest.length ? boxOf(rest).r + 140 : 0) - s.x, dy = (t ? t.y : TOP - BAR - 25) - s.y; [s, ...it].forEach(i => { i.x += dx; i.y += dy; if (p === 2) i.p = 2; else delete i.p; }); }
+function tryArea(o, id) {
+  const l = clone(ED.items); let s = id && l.find(i => i.id === id); if (!s) { s = { id: newId(), t: 's', text: '', x: 0, y: TOP - BAR - 25, w: o.w || TW, h: BAR }; l.push(s); sitArea(l, s, o.p, true); }
+  const w = id && areaNow(l, s), only = w && ['w', 'dep', 'pat', 'pc', 'k', 'c', 'aw', 'bg'].every(k => w[k] === o[k]) && (w.R || 0) === o.R && (w.al || 0) === o.al; if (only && o.nm) nameArea(s, o); const e = only && o.nm ? null : setArea(l, s, o); if (!e && pgOf(s) !== o.p) sitArea(l, s, o.p); return { l, s, e };
+}
+const arText = (o, id) => { const n = ED.n, r = tryArea(o, id); ED.n = n; if (r.e) return h`<div class="warn">${r.e}</div>`; const f = areaInfo(r.l, r.s, ED.gp), g = (r.s.pc || '').split('-').map(Number), sp = r.s.ry ? r.s.dep - (r.s.ry[r.s.ry.length - 1] + r.s.y + TH - topOf(r.s)) : 0; return h`<div class="good">${L(f.rows)} صف · ${L(walks(r.l, r.s, false).length + walks(r.l, r.s, true).length)} ممر · سعة ${L(f.max)} ترولي · فاضل ${L(f.free.length)}${sp > 0 && g[g.length - 1] > 0 && h`<p>متبقي من العرض ${L(Math.round(sp))} سم.</p>`}</div>${r.s.ry && g.some(x => x > 2) && h`<div class="warn">فيه صف في النص مش على ممر. الأحسن صفين بالكتير بين كل ممرين.</div>`}`; };
+function areaCard() {
+  const as = areasOf(ED.items), here = as.filter(a => pgOf(a.s) === pgNow()), cur = V.arS && ED.items.find(i => i.id === V.arS), neu = V.arS === 'new'; if (!neu && !cur) V.arS = '';
+  const last = here[here.length - 1] || as[as.length - 1], o = V.arF || (cur ? areaNow(ED.items, cur) : Object.assign(last && last.s.ry ? areaNow(ED.items, last.s) : last ? { w: last.s.w, dep: 1080, k: 3, c: 0, aw: TH, al: 0, dir: 'r', bg: 0 } : { w: 3000, dep: 1080, k: 3, c: 0, aw: TH, al: 0, dir: 'r', bg: 0 }, { pat: 'm', pc: '1-2-2-1', R: 0, nm: 'Lead Store ' + (as.length + 1), p: pgNow() }));
+  V.arB = o; const f = (id, t, v, x) => h`<div><label for="${id}">${t}</label><input id="${id}" class="ltr" inputmode="decimal" autocomplete="off" value="${v}" ${x ? new Safe(`placeholder="${tr(x)}"`) : ''}></div>`, sel = (id, t, v, l) => h`<div><label for="${id}">${t}</label><select id="${id}">${l.map(([k, x]) => h`<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${x}</option>`)}</select></div>`;
+  return h`<details class="sub" id="arC" ${V.arS || V.arO ? 'open' : ''}><summary>الأماكن (${L(as.length)})</summary><button type="button" class="wide pri" data-act="arNew">+ مكان جديد</button><div class="chips" style="margin-top:8px">${here.map(a => h`<button type="button" data-act="arSel" data-id="${a.s.id}" aria-pressed="${String(V.arS === a.s.id)}">${L(areaName(a.n, a.s.text, a.s.nm))}${a.s.hid && ' · مخفي'}</button>`)}</div>
+  ${(neu || cur) && h`<div id="arF"><h2>${neu ? 'مكان جديد' : 'عدّل المكان'}</h2><label for="arN">الاسم</label><input id="arN" autocomplete="off" value="${o.nm}"><div class="row">${f('arW', 'الطول (سم)', o.w)}${f('arD', 'العرض (سم)', o.dep)}</div>${sel('arG', 'الصفوف والممرات', o.pat, [['m', 'صف، ممر، صفين، ممر، صف'], ['2', 'ممر بين كل صفين وصفين'], ['1', 'ممر بين كل صف وصف'], ['n', 'عدد ممرات أحدده'], ['c', 'ترتيب أكتبه بنفسي']])}${o.pat === 'n' && f('arK', 'ممرات بالطول', o.k)}${o.pat === 'c' && h`${f('arX', 'الصفوف بين الممرات', o.pc, '1-2-2-1')}<p class="note">كل رقم عدد صفوف، وكل شرطة ممر. ${L('1-2-1')} يعني صف، ممر، صفين، ممر، صف. اكتب ${L('0')} في الأول أو الآخر لممر على الحيطة.</p>`}
+  <div class="row">${o.pat !== 'c' ? f('arO', 'عدد الصفوف', o.R || '', 'على قد العرض') : h`<input id="arO" type="hidden" value="">`}${f('arB', 'بين الصفين اللي ضهرهم لبعض (سم)', o.bg)}</div><div class="row">${f('arC2', 'ممرات بالعرض', o.c)}${f('arA', 'عرض الممر (سم)', o.aw)}</div><div class="row">${f('arL', 'طول الممر (سم)', o.al || '', 'طول المكان كله')}</div>
+  <div class="row">${sel('arR', 'اتجاه الترتيب', o.dir, [['r', 'من الشمال لليمين'], ['l', 'من اليمين للشمال']])}${sel('arP', 'الموقع', o.p, [[1, 'الموقع الحالي'], [2, 'الموقع الجديد']])}</div><p class="note">الاتجاه بيتطبق على التروليات الجديدة وعلى زرار الترتيب، والتروليات الموجودة بتفضل مكانها.</p>${neu && f('arT', 'عدد التروليات اللي تتحط دلوقتي', 0)}<div id="arP2" style="margin-top:8px">${arText(o, neu ? '' : cur.id)}</div>
+  <button type="button" class="wide pri" style="margin-top:8px" data-act="arSave">${neu ? 'ضيف المكان' : 'طبّق'}</button>${cur && h`<div class="row" style="margin-top:8px"><button type="button" data-act="arHide">${cur.hid ? 'أظهره تاني' : 'اخفيه'}</button><button type="button" class="dan" data-act="arDel" data-id="${cur.id}">امسحه</button></div>`}</div>`}</details>`;
+}
+main.addEventListener('input', e => { if (!ED || !e.target.closest('#arF')) return; V.arF = arIn(); if (e.target.id === 'arG') return edDraw(); put($('#arP2'), arText(V.arF, V.arS === 'new' ? '' : V.arS)); });
+main.addEventListener('toggle', e => { if (e.target.id === 'arC') V.arO = e.target.open; }, true);
+const busyIn = s => ED.items.find(i => i.t === 't' && inArea(s, i) && busyTr(i.no));
+// Pick a whole row, zone or area from one trolley, so it moves as one.
+const rowIds = q => { const a = areasOf(ED.items).find(o => inArea(o.s, q)), m = pgItems(ED.items).filter(i => (i.t === 't' || i.t === 'b') && (!a || inArea(a.s, i)) && i.y < q.y + q.h - 1 && i.y + i.h > q.y + 1), z = new Set(m.map(i => i.z)); return [...m, ...ED.items.filter(i => i.t === 'z' && z.has(i.id) && ED.items.every(t => t.z !== i.id || m.includes(t)))]; };
+Object.assign(ACT, {
+  edPick(k) {
+    const s = edSel(), add = i => ED.sel.add(i.id); if (k === 'all') pgItems(ED.items).forEach(add); else if (k === 'row') s.filter(i => i.t === 't' || i.t === 'b').forEach(q => rowIds(q).forEach(add));
+    else if (k === 'zone') s.forEach(q => { const z = q.t === 'z' ? q.id : q.z; if (z) ED.items.forEach(i => { if (i.id === z || i.z === z) add(i); }); }); else areasOf(ED.items).filter(a => s.some(q => q === a.s || inArea(a.s, q))).forEach(a => { add(a.s); ED.items.forEach(i => { if (inArea(a.s, i)) add(i); }); });
+    edDraw();
+  },
+  arNew() { V.arS = 'new'; V.arF = null; V.arO = true; edDraw(); }, arSel(id) { V.arS = V.arS === id ? '' : id; V.arF = null; edDraw(); },
+  arSave() {
+    const o = arIn(), neu = V.arS === 'new', n = neu ? cm('arT') || 0 : 0, r = tryArea(o, neu ? '' : V.arS); if (r.e) { toast(r.e, 7000); return; } if (!(Number.isInteger(n) && n >= 0 && n <= 500)) { toast(h`اكتب عدد التروليات.`); return; }
+    mark(); ED.items = r.l; let left = 0; if (n) { const a = areasOf(ED.items).find(x => x.s.id === r.s.id), fit = Math.min(n, areaInfo(ED.items, a.s, ED.gp).free.length); left = n - fit; if (fit) addTr(ED.items, ED.gp, fit, a.n, o.nm); ED.n = 0; }
+    V.pg = pgOf(r.s); V.arS = r.s.id; V.arF = null; ED.sel = new Set(); edDraw(); const q = $('#plan'), k = scaleOf(pgItems(ED.items)); q.scrollLeft = r.s.x * k - 20; q.scrollTop = 0; toast(left ? h`المكان اتضاف، بس ${L(left)} ترولي ملهمش مكان فيه.` : neu ? h`المكان اتضاف. دوس «احفظ» علشان يتسجل.` : h`المكان اتعدّل. دوس «احفظ» علشان يتسجل.`, 7000);
+  },
+  arHide() { const s = edIt(V.arS), w = !s.hid && busyIn(s); if (w) { toast(h`ترولي ${L(w.no)} عليه شغل، فمش هينفع المكان يتخفي.`, 7000); return; } if (!s.hid && !ED.items.some(i => i.t === 's' && i !== s && !i.hid)) { toast(h`لازم مكان واحد يفضل ظاهر.`); return; } mark(); if (s.hid) delete s.hid; else s.hid = 1; edDraw(); toast(s.hid ? h`المكان اتخفى، وكل اللي فيه محفوظ.` : h`المكان ظهر تاني.`); },
+  async arDel(id) {
+    const s = edIt(id), w = busyIn(s), it = ED.items.filter(i => inArea(s, i)); if (w) { toast(h`ترولي ${L(w.no)} عليه شغل، فمش هينفع المكان يتمسح.`, 7000); return; }
+    if (!await ask(h`<h2>تمسح ${L(s.text)}؟</h2><p>هيتمسح المكان ومعاه ${L(it.filter(i => i.t === 't').length)} ترولي. لو ممكن تحتاجه تاني، ارجع ودوس «اخفيه» بدل المسح.</p>`, 'امسح', 'رجوع', true)) return; mark(); const d = new Set([s, ...it]); ED.items = ED.items.filter(i => !d.has(i)); V.arS = ''; V.arF = null; ED.sel = new Set(); edDraw();
+  }
+});
 
 /* ----- Editor. One working copy, with undo; nothing is stored until Save. ----- */
 let ED = null;
@@ -2112,7 +2391,7 @@ const keep = l => { const b = boxOf(l), dx = b.x < 0 ? -b.x : 0, dy = b.y < 0 ? 
 function shift(dx, dy) { const s = edSel(); if (!s.length) return; const b = boxOf(s); dx = Math.max(dx, -b.x); dy = Math.max(dy, -b.y); mark(); s.forEach(i => { i.x += dx; i.y += dy; }); edDraw(); }
 function dup(src) {
   if (!src.length) return; mark(); const b = boxOf(src), nos = freeNos(src.filter(i => i.t === 't').length), ids = new Map(src.map(i => [i.id, 0])); let n = 0; ED.sel = new Set();
-  const c = src.map(i => { const o = Object.assign({}, i, { id: 'i' + (Math.max(0, ED.n || 0, ...ED.items.map(q => +q.id.slice(1) || 0)) + ++n), y: i.y + (b.b - b.y) + 30 }); ids.set(i.id, o.id); if (o.t === 't') o.no = nos.shift(); ED.sel.add(o.id); return o; });
+  const c = src.map(i => { const o = Object.assign({}, i, { id: 'i' + (Math.max(0, ED.n || 0, ...ED.items.map(q => +q.id.slice(1) || 0)) + ++n), y: i.y + (b.b - b.y) + 30 }); ids.set(i.id, o.id); if (pgNow() === 2) o.p = 2; else delete o.p; if (o.t === 't') o.no = nos.shift(); ED.sel.add(o.id); return o; });
   c.forEach(o => { if (o.t === 't' && ids.get(o.z)) o.z = ids.get(o.z); }); ED.items.push(...c); edDraw();
 }
 const EDT0 = { h: 'العنوان' }, EDT = { t: 'ترولي', z: 'اسم منطقة', s: 'عنوان', a: 'ممر', b: 'مكان' };
@@ -2120,31 +2399,39 @@ VIEWS.layedit = () => {
   if (!ED) ED = { items: clone(layOf().items), gp: layGap(), sel: new Set(), undo: [], redo: [], step: SNAP, gap: layGap(), snap: true, multi: false, dirty: false };
   const s = edSel(), one = s.length === 1 && s[0], tr = s.filter(i => i.t === 't'), b = s.length && boxOf(s), t0 = ED.items.find(i => i.t === 't') || { w: TW, h: TH }, zs = ED.items.filter(i => i.t === 'z'), nIn = (id, l, v) => h`<div><label for="${id}">${l}</label><input id="${id}" class="ltr" inputmode="numeric" autocomplete="off" value="${v}"></div>`;
   return h`<h1>تعديل اللاي أوت</h1><p class="note">دوس على أي حاجة واسحبها. اسم المنطقة بيتحرك بتروليّاته. ${ED.dirty && h`<b style="color:var(--red)">فيه تعديلات لسه ما اتحفظتش.</b>`}</p>
-  <div class="edb"><button type="button" class="pri" data-act="edSave">احفظ</button><button type="button" data-act="edQuit">إلغاء</button><button type="button" data-act="edUndo" ${ED.undo.length ? '' : 'disabled'}>تراجع</button><button type="button" data-act="edRedo" ${ED.redo.length ? '' : 'disabled'}>إعادة</button>${[1, 2].map(p => h`<button type="button" data-act="lpg" data-id="${p}" aria-pressed="${String(pgNow() === p)}">${L(p === 1 ? 'Lead Store 1 + 2' : 'Lead Store 3 + 4')}</button>`)}<button type="button" data-act="edMulti" aria-pressed="${String(ED.multi)}">اختيار كذا واحد</button><button type="button" data-act="edSnap" aria-pressed="${String(ED.snap)}">محاذاة للشبكة</button><button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>
+  <div class="edb"><button type="button" class="pri" data-act="edSave">احفظ</button><button type="button" data-act="edQuit">إلغاء</button><button type="button" data-act="edUndo" ${ED.undo.length ? '' : 'disabled'}>تراجع</button><button type="button" data-act="edRedo" ${ED.redo.length ? '' : 'disabled'}>إعادة</button>${[1, 2].map(p => h`<button type="button" data-act="lpg" data-id="${p}" aria-pressed="${String(pgNow() === p)}">${p === 1 ? 'الموقع الحالي' : 'الموقع الجديد'}</button>`)}<button type="button" data-act="edMulti" aria-pressed="${String(ED.multi)}">اختيار كذا واحد</button><button type="button" data-act="edSnap" aria-pressed="${String(ED.snap)}">محاذاة للشبكة</button><button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button></div>
   <div class="edg"><div>${planHtml(pgItems(ED.items), null, true)}</div><div class="card edp">
-  <details ${s.length ? '' : 'open'}><summary>ضيف</summary><div class="row">${Object.keys(EDT).map(k => h`<button type="button" data-act="edAdd" data-id="${k}">+ ${EDT[k]}</button>`)}</div></details>
+  ${areaCard()}<details ${s.length ? '' : 'open'}><summary>ضيف</summary><div class="row">${Object.keys(EDT).map(k => h`<button type="button" data-act="edAdd" data-id="${k}">+ ${EDT[k]}</button>`)}<button type="button" data-act="edPaste" ${ED.clip && ED.clip.length ? '' : 'disabled'}>لصق</button></div></details>
   <h2 style="margin-top:10px">المسافة بين التروليات</h2>${nIn('eG', 'المسافة بينهم (سم)', ED.gap)}<div class="row" style="margin-top:8px"><button type="button" class="pri" data-act="edGapAll">للكل</button><button type="button" data-act="edGapSel" ${tr.length ? '' : 'disabled'}>للمختار بس${tr.length > 0 && h` (${L(tr.length)})`}</button></div><p class="note">مقاس الترولي ثابت: ${L(TW + ' × ' + TH)} سم.</p>
+  <h2 style="margin-top:10px">اختار مرة واحدة</h2><div class="row">${[['row', 'الصف كله', tr.length], ['zone', 'المنطقة كلها', s.length], ['area', 'المكان كله', s.length], ['all', 'الكل', 1]].map(([k, x, on]) => h`<button type="button" data-act="edPick" data-id="${k}" ${on ? '' : 'disabled'}>${x}</button>`)}</div>
   ${!s.length ? h`<p style="margin-top:10px">مفيش حاجة مختارة. دوس على ترولي أو اسم منطقة.</p>`
     : h`<h2 style="margin-top:10px">${one ? EDT[one.t] || EDT0[one.t] : h`${L(s.length)} مختارين`} ${one && one.t === 't' && L(one.no)}</h2>
   ${one && one.t === 't' && h`<div class="row">${nIn('eNo', 'رقم الترولي', one.no)}</div>`}${tr.length > 0 && tr.length === s.length && h`<label for="eZ">المنطقة</label><select id="eZ">${!zs.some(z => z.id === tr[0].z) && h`<option value="">غير محدد</option>`}${zs.map(z => h`<option value="${z.id}" ${z.id === tr[0].z ? 'selected' : ''}>${z.text}</option>`)}</select>`}
   ${one && one.t !== 't' && h`<label for="eTx">الاسم</label><input id="eTx" autocomplete="off" value="${one.text || ''}">`}${one && one.t === 'a' && h`<label for="eD">الاتجاه</label><select id="eD">${[['l', '←'], ['r', '→'], ['', 'من غير']].map(([v, x]) => h`<option value="${v}" ${one.d === v ? 'selected' : ''}>${x}</option>`)}</select>`}
   <div class="row">${nIn('eX', 'من الشمال (سم)', b.x)}${nIn('eY', 'من فوق (سم)', b.y)}${one && one.t !== 't' && [nIn('eW', 'العرض (سم)', one.w), nIn('eH', 'الارتفاع (سم)', one.h)]}</div><button type="button" class="wide pri" style="margin-top:8px" data-act="edProp">طبّق</button>
   <h2 style="margin-top:14px">حرّك</h2><div class="pad" dir="ltr"><span>${nIn('eS', 'المسافة (سم)', ED.step)}</span><button type="button" data-act="edMv" data-id="u" aria-label="فوق">↑</button><button type="button" data-act="edMv" data-id="l" aria-label="شمال">←</button><button type="button" data-act="edMv" data-id="d" aria-label="تحت">↓</button><button type="button" data-act="edMv" data-id="r" aria-label="يمين">→</button></div>
-  <div class="row" style="margin-top:10px"><button type="button" data-act="edDup">انسخ</button><button type="button" class="dan" data-act="edDel">امسح</button></div>
-  ${s.length > 1 && h`<h2 style="margin-top:14px">رصّهم</h2><div class="row" style="margin-top:8px"><button type="button" data-act="edRow" data-id="x">صف بالعرض</button><button type="button" data-act="edRow" data-id="y">صف بالطول</button></div><div class="row" style="margin-top:8px"><button type="button" data-act="edAl" data-id="x">ساويهم من الشمال</button><button type="button" data-act="edAl" data-id="y">ساويهم من فوق</button></div>${tr.length > 1 && h`<button type="button" class="wide" style="margin-top:8px" data-act="edSort">رتّبهم بالرقم: من فوق لتحت، شمال ليمين</button>`}`}`}
-  <p class="note" style="margin-top:12px">على الكمبيوتر: ${L('Ctrl+Z')} تراجع، ${L('Ctrl+C / Ctrl+V')} نسخ ولصق، ${L('Delete')} مسح، والأسهم تحريك.</p></div></div>`;
+  <div class="row" style="margin-top:10px"><button type="button" data-act="edCopy">نسخ</button><button type="button" data-act="edCut">قص</button><button type="button" data-act="edDup">كرّر</button><button type="button" class="dan" data-act="edDel">امسح</button></div>
+  ${s.length > 1 && h`<h2 style="margin-top:14px">رصّهم</h2><div class="row" style="margin-top:8px"><button type="button" data-act="edRow" data-id="x">صف بالعرض</button><button type="button" data-act="edRow" data-id="y">صف بالطول</button></div><div class="row" style="margin-top:8px"><button type="button" data-act="edAl" data-id="x">ساويهم من الشمال</button><button type="button" data-act="edAl" data-id="y">ساويهم من فوق</button></div>${tr.length > 1 && h`<button type="button" class="wide" style="margin-top:8px" data-act="edSort">رتّبهم بالرقم حسب اتجاه المكان</button>`}`}`}
+  <p class="note" style="margin-top:12px">على الكمبيوتر: ${L('Ctrl+Z')} تراجع، ${L('Ctrl+C / Ctrl+X / Ctrl+V')} نسخ وقص ولصق، ${L('Ctrl+S')} حفظ، ${L('Delete')} مسح، والأسهم تحريك.</p></div></div>`;
 };
 // Pairs of trolleys that stand on each other.
 const overAt = l => { const t = l.filter(i => i.t === 't').sort((a, b) => pgOf(a) - pgOf(b) || a.x - b.x), o = []; t.forEach((a, k) => { for (let j = k + 1; j < t.length && pgOf(t[j]) === pgOf(a) && t[j].x < a.x + a.w - 1; j++) if (t[j].y < a.y + a.h - 1 && t[j].y + t[j].h > a.y + 1) o.push([a.no, t[j].no]); }); return o; };
 const okSize = (w, hh, g) => { const ok = w >= 20 && w <= 1000 && hh >= 20 && hh <= 1000 && g !== null && g >= 0 && g <= 500; if (!ok) toast(h`اكتب مسافة من ${L('0')} لـ ${L('500')} سم.`); return ok; };
-async function putLay(items, gap) {
-  const t = items.filter(i => i.t === 't'), z = new Map(items.filter(i => i.t === 'z').map(i => [i.id, i.text])), list = t.map(i => ({ no: i.no, zone: z.get(i.z) || tr('غير محدد'), cap: (S.layout.get(i.no) || {}).cap || null })), lay = { v: 2, gap, items }, sum = Object.assign({}, S.meta.layoutSum, { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false });
-  await tx(['layout', 'meta'], x => { const s = x.objectStore('layout'), m = x.objectStore('meta'); s.clear(); list.forEach(i => s.put(i)); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'lay', v: lay }); }); S.layout = new Map(list.map(i => [i.no, i])); S.meta.lay = lay; S.meta.layoutSum = sum; tell();
+// Every save keeps the plan it replaced, so an old layout can be switched back on. The last ten stay.
+const layVers = () => Object.keys(S.meta).filter(k => /^lv_\d+$/.test(k)).sort().reverse();
+function keepVer(m) {
+  if (!S.meta.lay && !S.meta.map) return; const o = layOf(), k = 'lv_' + Math.max(Date.now(), ...layVers().map(x => +x.slice(3) + 1)), v = { ts: Date.now(), u: (me() || {}).u || '', gap: o.gap, items: clone(o.items) };
+  m.put({ k, v }); S.meta[k] = v; layVers().slice(10).forEach(x => { m.delete(x); delete S.meta[x]; });
+}
+const verCard = () => { const l = layVers(); return l.length > 0 && h`<details class="sub"><summary>نسخ اللاي أوت القديمة (${L(l.length)})</summary><p class="note">كل حفظ بيسيب النسخة اللي قبله هنا. لما ترجّع نسخة، اللي شغالة دلوقتي بتتحفظ هي كمان.</p><div class="list">${l.map(k => { const v = S.meta[k]; return h`<div class="rg dv"><b>${L(fmt(v.ts).slice(0, 16))}</b><span>${L(v.items.filter(i => i.t === 't').length)} ترولي${v.u && h` · ${L(v.u)}`}</span><button type="button" data-act="layBack" data-id="${k}">رجّعها</button></div>`; })}</div></details>`; };
+async function putLay(items, gap, sb = !!(S.meta.lay || {}).sb, quiet) {
+  const t = items.filter(i => i.t === 't'), z = new Map(items.filter(i => i.t === 'z').map(i => [i.id, i.text])), list = t.map(i => ({ no: i.no, zone: z.get(i.z) || tr('غير محدد'), cap: (S.layout.get(i.no) || {}).cap || null })), lay = Object.assign({ v: 2, gap, items }, sb && { sb: 1 }), sum = Object.assign({}, S.meta.layoutSum, { ts: Date.now(), n: list.length, bad: [], badN: 0, isDefault: false });
+  await tx(['layout', 'meta'], x => { const s = x.objectStore('layout'), m = x.objectStore('meta'); s.clear(); list.forEach(i => s.put(i)); if (!quiet) keepVer(m); m.put({ k: 'layoutSum', v: sum }); m.put({ k: 'lay', v: lay }); }); S.layout = new Map(list.map(i => [i.no, i])); S.meta.lay = lay; S.meta.layoutSum = sum; tell();
 }
 const cm = id => { const x = $('#' + id), v = x && num(x.value); return v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v * 10) / 10; };
 Object.assign(ACT, {
   lpg(p) { V.pg = +p; V.lv = ''; V.lz = 0; if (V.route === 'layedit') { ED.sel.clear(); edDraw(); } else redraw(); }, lvw(k) { V.lv = k; V.lz = 0; redraw(); }, lzm(d) { const l = pgItems(V.route === 'layedit' ? ED.items : layOf().items); V.lz = Math.max(.03, Math.min(1.6, scaleOf(l) * (d === '+' ? scaleOf(l) < .3 ? 1.8 : 1.25 : .8))); V.route === 'layedit' ? edDraw() : redraw(); },
-  layEdit() { V.lz = V.lz || Math.max(.4, Math.min(.7, scaleOf(pgItems(layOf().items)))); go('layedit'); },
+  layEdit() { V.arS = ''; V.arF = null; V.lz = V.lz || Math.max(.4, Math.min(.7, scaleOf(pgItems(layOf().items)))); go('layedit'); },
   edUndo() { if (!ED.undo.length) return; ED.redo.push(edSt()); edGo(ED.undo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
   edRedo() { if (!ED.redo.length) return; ED.undo.push(edSt()); edGo(ED.redo.pop()); ED.sel = new Set([...ED.sel].filter(edIt)); edDraw(); },
   edMulti() { ED.multi = !ED.multi; edDraw(); }, edSnap() { ED.snap = !ED.snap; edDraw(); }, edDup() { dup(edSel()); },
@@ -2153,7 +2440,10 @@ Object.assign(ACT, {
     mark(); const p = $('#plan'), s = scaleOf(pgItems(ED.items)), t0 = ED.items.find(i => i.t === 't') || { w: TW, h: TH }, near = edSel()[0], o = { id: newId(), t: k, x: snap((p.scrollLeft + 60) / s), y: snap((p.scrollTop + 60) / s), w: k === 't' ? t0.w : 430, h: k === 't' ? t0.h : k === 'z' ? ZH : k === 'b' ? t0.h + ZH : k === 'a' ? AH : BAR };
     if (near) { const b = boxOf(edSel()); o.x = b.r + ED.gap; o.y = b.y; } else o.y = snap(boxOf(pgItems(ED.items)).b + 40); if (pgNow() === 2) o.p = 2; if (k === 't') { o.no = freeNos(1)[0]; o.z = near && (near.t === 't' ? near.z : near.t === 'z' ? near.id : '') || ''; } else o.text = tr(EDT[k]); if (k === 'a') { o.text = ''; o.d = 'r'; } ED.items.push(o); ED.sel = new Set([o.id]); edDraw(); const q = $('#plan'); if (o.y * s > q.scrollTop + q.clientHeight - 80) q.scrollTop = o.y * s - q.clientHeight / 2;
   },
-  edDel() { const s = edSel(), w = s.find(i => i.t === 't' && busyTr(i.no)); if (!s.length) return; if (w) { toast(h`ترولي ${L(w.no)} عليه شغل، فمش هينفع يتمسح من اللاي أوت.`, 7000); return; } mark(); ED.items = ED.items.filter(i => !ED.sel.has(i.id)); ED.sel = new Set(); edDraw(); },
+  async layBack(k) { const v = S.meta[k]; if (!v || !await ask(h`<h2>ترجّع لاي أوت ${L(fmt(v.ts).slice(0, 16))}؟</h2><p>اللاي أوت الشغالة دلوقتي هتتحفظ في النسخ القديمة، ومش هتضيع.</p>`, 'رجّعها', 'رجوع')) return; await putLay(clone(v.items), v.gap, true); V.lv = ''; V.lz = 0; V.addR = null; redraw(); toast(h`اللاي أوت رجعت.`); },
+  edCopy() { ED.clip = clone(edSel()); edDraw(); toast(h`اتنسخ.`); }, edPaste() { dup(ED.clip || []); },
+  async edCut() { const c = clone(edSel()); if (await ACT.edDel(true)) { ED.clip = c; edDraw(); } },
+  async edDel(cut) { const only = edSel(); if (cut !== true && only.some(i => i.t === 's')) { if (only.filter(i => i.t === 's').length === 1) return ACT.arDel(only.find(i => i.t === 's').id); } if (cut !== true && only.length && !await ask(h`<h2>تمسح المختار؟</h2><p>هيتمسح: ${L(only.length)}. لو مش عايز تمسحه، حرّكه أو غيّر رقمه. تقدر ترجّعه بزرار «تراجع» قبل ما تحفظ.</p>`, 'امسح', 'رجوع', true)) return; const s = edSel(), w = s.find(i => i.t === 't' && busyTr(i.no)); if (!s.length) return; if (w) { toast(h`ترولي ${L(w.no)} عليه شغل، فمش هينفع يتمسح من اللاي أوت.`, 7000); return; } mark(); ED.items = ED.items.filter(i => !ED.sel.has(i.id)); ED.sel = new Set(); edDraw(); return true; },
   edProp() {
     const s = edSel(), one = s.length === 1 && s[0], b = boxOf(s), x = cm('eX'), y = cm('eY'), no = $('#eNo') && trKey($('#eNo').value);
     if (no !== null && no !== false && $('#eNo') && no !== one.no) { if (!/\d/.test(no)) { toast(h`رقم الترولي مش مظبوط.`); return; } if (ED.items.some(i => i.t === 't' && i.no === no)) { toast(h`ترولي ${L(no)} موجود في اللاي أوت.`); return; } if (busyTr(one.no)) { toast(h`ترولي ${L(one.no)} عليه شغل، فمش هينفع رقمه يتغيّر.`, 7000); return; } }
@@ -2176,14 +2466,14 @@ Object.assign(ACT, {
     edDraw(); toast(out ? h`المسافة اتغيّرت، بس الصف بقى أطول من المكان.` : h`المسافة بقت ${L(g)} سم للمختار بس.`);
   },
   // Same places, numbers in order: top to bottom, left to right.
-  edSort() { const s = edSel().filter(i => i.t === 't'); if (s.length < 2) return; const w = s.find(i => busyTr(i.no)); mark(); const at = s.map(i => ({ x: i.x, y: i.y, z: i.z, p: i.p })).sort((a, b) => a.y - b.y || a.x - b.x); s.sort((a, b) => a.no.localeCompare(b.no, 'en', { numeric: true })).forEach((i, k) => { Object.assign(i, at[k]); if (!at[k].p) delete i.p; }); edDraw(); if (w) toast(h`الترولي بيتنقل بشغله.`); },
+  edSort() { const s = edSel().filter(i => i.t === 't'); if (s.length < 2) return; const w = s.find(i => busyTr(i.no)); mark(); const ar = areasOf(ED.items).find(a => inArea(a.s, s[0])), rl = ar && ar.s.dir === 'l' ? -1 : 1, at = s.map(i => ({ x: i.x, y: i.y, z: i.z, p: i.p })).sort((a, b) => a.y - b.y || (a.x - b.x) * rl); s.sort((a, b) => a.no.localeCompare(b.no, 'en', { numeric: true })).forEach((i, k) => { Object.assign(i, at[k]); if (!at[k].p) delete i.p; }); edDraw(); if (w) toast(h`الترولي بيتنقل بشغله.`); },
   edRow(a) { const g = cm('eG'), s = edSel(), n = a === 'x' ? 'w' : 'h'; if (g === null) return; ED.gap = g; mark(); s.sort((p, q) => p[a] - q[a] || p.x - q.x); let at = s[0][a]; const o = a === 'x' ? 'y' : 'x', b = Math.min(...s.map(i => i[o])); s.forEach(i => { i[a] = at; i[o] = b; at += i[n] + g; }); edDraw(); },
   edAl(a) { const s = edSel(); mark(); const b = Math.min(...s.map(i => i[a])); s.forEach(i => { i[a] = b; }); edDraw(); },
   async edQuit() { if (ED.dirty && !await ask(h`<h2>تلغي التعديلات؟</h2><p>كل اللي عدّلته من آخر حفظ هيضيع.</p>`, 'الغيها', 'رجوع', true)) return; ED = null; V.lz = 0; go('map'); },
   async edSave() {
     [1, 2].forEach(p => keep(ED.items.filter(i => pgOf(i) === p))); if (!ED.items.some(i => i.t === 't' && pgOf(i) === 1)) { toast(h`اللاي أوت لازم يكون فيها ترولي واحد على الأقل.`); return; }
     const hit = overAt(ED.items); if (hit.length && !await ask(h`<h2>فيه تروليات فوق بعض</h2><p>${L(hit.slice(0, 8).map(x => x.join(' / ')).join(', '))}</p>`, 'احفظ برضه', 'رجوع', true)) return;
-    await putLay(ED.items, ED.gp); ED = null; V.lz = 0; go('map'); toast(h`اللاي أوت اتحفظت.`);
+    await putLay(ED.items, ED.gp, true); ED = null; V.lz = 0; go('map'); toast(h`اللاي أوت اتحفظت.`);
   },
   async trAdd() {
     const n = cm('adN'), from = +$('#adA').value, zone = $('#adZ').value.replace(/\s+/g, ' ').trim() || 'Standby', l = clone(layOf().items), gap = layGap(); if (!(n > 0 && n <= 500)) { toast(h`اكتب عدد التروليات.`); return; }
@@ -2193,7 +2483,7 @@ Object.assign(ACT, {
     const o = V.addR; if (!o || !o.fix || !o.fix.ok) return; const l = clone(layOf().items), t0 = l.find(i => i.t === 't') || { w: TW, h: TH }, g = o.fix.g; reSize(l, t0.w, t0.h, layGap(), g, true); const r = addTr(l, g, o.left, o.from, o.zone); V.addR = Object.assign(r, { gap: g, from: o.from, zone: o.zone, fix: r.left ? gapFor(l, g, r.left, o.from) : null }); await putLay(l, g); redraw();
   },
   async szSave() {
-    const w = TW, hh = TH, g = cm('szG'); if (!okSize(w, hh, g)) return; const l = clone(layOf().items), as = areasOf(l), typed = as.map(a => [cm('szL' + a.n), cm('szR' + a.n), a.s.w]); if (typed.some(x => !(x[0] >= w && x[0] <= 100000 && x[1] >= 1 && x[1] <= 30))) { toast(h`راجع طول المكان وعدد الصفوف.`); return; }
+    const w = TW, hh = TH, g = cm('szG'); if (!okSize(w, hh, g)) return; const l = clone(layOf().items), as = areasOf(l), typed = as.map(a => [cm('szL' + a.n), a.s.ry ? a.s.ry.length : cm('szR' + a.n), a.s.w]); if (typed.some(x => !(x[0] >= w && x[0] <= 100000 && x[1] >= 1 && x[1] <= 30))) { toast(h`راجع طول المكان وعدد الصفوف.`); return; }
     const len = new Map(); as.forEach((a, k) => { a.s.rows = typed[k][1]; if (typed[k][0] !== typed[k][2]) a.s.fix = 1; if (a.s.fix) len.set(a.s.id, typed[k][0]); }); reSize(l, w, hh, layGap(), g, false, len);
     if (l.spill.length && !await ask(h`<h2>${L('FULL CAPACITY')}</h2><p>التروليات اللي في ${L(l.spill.join(', '))} أطول من المكان بالمقاسات دي. الاقتراح: قلّل المسافة بين التروليات.</p>`, 'احفظ برضه', 'رجوع', true)) return;
     V.addR = null; await putLay(l, g); V.lv = ''; V.lz = 0; redraw(); toast(h`المقاسات اتحفظت.`);
@@ -2204,7 +2494,7 @@ main.addEventListener('pointerdown', e => {
   const pl = e.target.closest('#plan.ed #pl'); if (!pl || !ED || e.button) return; const k = scaleOf(pgItems(ED.items)), el = e.target.closest('[data-i]'), add = ED.multi || e.shiftKey || e.ctrlKey, x0 = e.clientX, y0 = e.clientY;
   if (!el && e.pointerType !== 'mouse' && !ED.multi) { ED.tap = true; return; } e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const r = pl.getBoundingClientRect(), id = el && el.dataset.i, had = id && ED.sel.has(id); let moved = false, dx = 0, dy = 0;
-  if (id && !had) { if (!add) ED.sel.clear(); ED.sel.add(id); if (edIt(id).t === 'z') ED.items.forEach(i => { if (i.t === 't' && i.z === id) ED.sel.add(i.id); }); pl.querySelectorAll('[data-i]').forEach(x => x.classList.toggle('on', ED.sel.has(x.dataset.i))); }
+  if (id && !had) { if (!add) ED.sel.clear(); ED.sel.add(id); if (edIt(id).t === 'z') ED.items.forEach(i => { if (i.t === 't' && i.z === id) ED.sel.add(i.id); }); else if (edIt(id).t === 's') ED.items.forEach(i => { if (inArea(edIt(id), i)) ED.sel.add(i.id); }); pl.querySelectorAll('[data-i]').forEach(x => x.classList.toggle('on', ED.sel.has(x.dataset.i))); }
   const s = edSel(), b = boxOf(s), els = new Map(s.map(i => [i, pl.querySelector(`[data-i="${i.id}"]`)])), q = $('#mq');
   const mv = v => {
     if (v.pointerId !== e.pointerId) return; const mx = v.clientX - x0, my = v.clientY - y0; if (!moved && Math.hypot(mx, my) < 5) return; moved = true;
@@ -2223,7 +2513,7 @@ main.addEventListener('pointerdown', e => {
 main.addEventListener('click', e => { if (ED && ED.tap && e.target.closest('#plan.ed') && !e.target.closest('[data-i]')) { ED.sel.clear(); edDraw(); } if (ED) ED.tap = false; });
 addEventListener('keydown', e => {
   if (V.route !== 'layedit' || !ED || dlg.open || !allowed('layedit') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), a = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
-  const f = c && k === 'z' ? () => e.shiftKey ? ACT.edRedo() : ACT.edUndo() : c && k === 'y' ? ACT.edRedo : c && k === 'c' ? () => { ED.clip = clone(edSel()); } : c && k === 'v' ? () => dup(ED.clip || []) : c && k === 'd' ? ACT.edDup : c && k === 'a' ? () => { ED.sel = new Set(pgItems(ED.items).map(i => i.id)); edDraw(); } : k === 'delete' || k === 'backspace' ? () => ACT.edDel() : a && ED.sel.size ? () => shift(a[0] * ED.step, a[1] * ED.step) : null;
+  const f = c && k === 'z' ? () => e.shiftKey ? ACT.edRedo() : ACT.edUndo() : c && k === 'y' ? ACT.edRedo : c && k === 'c' ? ACT.edCopy : c && k === 'x' ? ACT.edCut : c && k === 's' ? ACT.edSave : k === 'escape' && ED.sel.size ? () => { ED.sel = new Set(); edDraw(); } : c && k === 'v' ? () => dup(ED.clip || []) : c && k === 'd' ? ACT.edDup : c && k === 'a' ? () => { ED.sel = new Set(pgItems(ED.items).map(i => i.id)); edDraw(); } : k === 'delete' || k === 'backspace' ? () => ACT.edDel() : a && ED.sel.size ? () => shift(a[0] * ED.step, a[1] * ED.step) : null;
   if (f) { e.preventDefault(); f(); }
 });
 addEventListener('beforeunload', e => { if (ED && ED.dirty) e.preventDefault(); });
@@ -2276,7 +2566,7 @@ Object.assign(ACT, { big() { V.big = !V.big; V.lv = ''; V.lz = 0; redraw(); }, m
 /* ===== 11. Shared data: an online database, or a folder. Every device linked to the same one works on the same data ===== */
 // Each device appends its own changes to its own files, so two computers never write the same file.
 // The newest change to a record wins; a change is {t: stamp, s: store, o: p(ut) d(elete) c(lear), k: key, v: record}.
-const LOCAL = new Set(['cur', 'dir', 'net', 'dev', 'regDef', 'joined']), LITE = { trolleys: 'trolleys', reg: 'reg', deliv: 'deliv', users: 'users', maps: 'maps', formats: 'formats', plans: 'plans' };
+const LOCAL = new Set(['cur', 'dir', 'net', 'dev', 'regDef', 'joined']), LITE = { trolleys: 'trolleys', reg: 'reg', deliv: 'deliv', users: 'users', maps: 'maps', formats: 'formats', plans: 'plans', moves: 'mv' };
 // The online database only answers to its private link code. The key below is public by design and opens nothing alone.
 const NET = { url: 'https://nepirnugkuwgtswptywv.supabase.co/rest/v1/rpc/', key: 'sb_publishable_I-NiiOOYtVIMt_F2_Ad-FA_lHnWKuwi' };
 const isNet = () => !!S.meta.net, linked = () => !!(S.meta.net || S.meta.dir);
@@ -2359,7 +2649,7 @@ async function syApply(got) {
   if (!win.length) return; const clears = win.filter(l => l.o === 'c'); if (clears.length) { SY.name = newFile(); SY.text = ''; return syStart(); }
   await raw(names, t => { win.forEach(l => { const s = t.objectStore(l.s); l.o === 'p' ? s.put(l.v) : s.delete(l.k); }); });
   if (names.every(n => LITE[n] || n === 'scans')) {
-    win.forEach(l => { if (l.s === 'scans') { const i = S.scans.findIndex(x => x.id === l.k); if (i >= 0) l.o === 'p' ? S.scans[i] = l.v : S.scans.splice(i, 1); else if (l.o === 'p') S.scans.push(l.v); } else l.o === 'p' ? S[l.s].set(l.k, l.v) : S[l.s].delete(l.k); });
+    win.forEach(l => { if (l.s === 'scans') { const i = S.scans.findIndex(x => x.id === l.k); if (i >= 0) l.o === 'p' ? S.scans[i] = l.v : S.scans.splice(i, 1); else if (l.o === 'p') S.scans.push(l.v); } else l.o === 'p' ? S[LITE[l.s]].set(l.k, l.v) : S[LITE[l.s]].delete(l.k); });
     if (names.includes('scans')) { S.scans.sort((a, b) => a.id - b.id); recount(); }
   } else { const d = S.meta.dir, n = S.meta.net; await loadAll(); if (d) S.meta.dir = d; if (n) S.meta.net = n; }
   SY.dirty = true;
@@ -3546,14 +3836,282 @@ const EN = {
 "وصّل":"Connect",
 "وصّل الداتابيز":"Connect the database",
 "٦. الداتابيز الأونلاين":"6. Online database",
-"٧. الفولدر المشترك":"7. Shared folder"
+"٧. الفولدر المشترك":"7. Shared folder",
+"+ مكان جديد":"+ New area",
+". لو مش عايز تمسحه، حرّكه أو غيّر رقمه. تقدر ترجّعه بزرار «تراجع» قبل ما تحفظ.":". If you do not want to delete it, move it or change its number. Undo brings it back before you save.",
+"· مخفي":"· hidden",
+"أظهره تاني":"Show again",
+"أقل عرض للممر":"The narrowest walkway is",
+"اتجاه الترتيب":"Order direction",
+"اختار مرة واحدة":"Select together",
+"اخفيه":"Hide",
+"اكتب اسم المكان.":"Type the area name.",
+"اكتب الصفوف بين الممرات، زي":"Type the rows between walkways, like",
+"الأماكن (":"Areas (",
+"الاتجاه بيتطبق على التروليات الجديدة وعلى زرار الترتيب، والتروليات الموجودة بتفضل مكانها.":"The direction applies to new trolleys and to the sort button. Trolleys already there stay in place.",
+"التروليات اللي في المكان محتاجة طول":"The trolleys in this area need a length of",
+"الصف كله":"Whole row",
+"الصفوف بين الممرات":"Rows between walkways",
+"الصفوف والممرات":"Rows and walkways",
+"الصفوف والممرات دي محتاجة عرض":"These rows and walkways need a width of",
+"الطول (سم)":"Length (cm)",
+"الطول ده مش كفاية لعدد الممرات بالعرض.":"This length is not enough for that many crosswise walkways.",
+"العرض ده صغير على الممرات والصفوف. محتاج":"This width is too small for the walkways and rows. It needs",
+"اللاي أوت الشغالة دلوقتي هتتحفظ في النسخ القديمة، ومش هتضيع.":"The current layout is kept in the old versions. Nothing is lost.",
+"اللاي أوت رجعت.":"Layout restored.",
+"المكان اتخفى، وكل اللي فيه محفوظ.":"Area hidden. Everything in it is kept.",
+"المكان اتضاف. دوس «احفظ» علشان يتسجل.":"Area added. Press Save to keep it.",
+"المكان اتضاف، بس":"Area added, but",
+"المكان اتعدّل. دوس «احفظ» علشان يتسجل.":"Area changed. Press Save to keep it.",
+"المكان ظهر تاني.":"Area shown again.",
+"المكان فيه":"The area has",
+"المكان كله":"Whole area",
+"الممرات أكتر من الصفوف. قلّلها أو زوّد الصفوف.":"More walkways than rows. Use fewer, or add rows.",
+"المنطقة كلها":"Whole zone",
+"الموقع":"Site",
+"الموقع الجديد":"New site",
+"الموقع الحالي":"Current site",
+"امسحه":"Delete",
+"بس. زوّد العرض أو انقل تروليات الأول.":"only. Make it wider or move trolleys first.",
+"بين الصفين اللي ضهرهم لبعض (سم)":"Between back-to-back rows (cm)",
+"ترتيب أكتبه بنفسي":"Pattern I type",
+"ترجّع لاي أوت":"Restore the layout of",
+"ترولي · فاضل":"trolleys · free",
+"ترولي ملهمش مكان فيه.":"trolleys do not fit in it.",
+"ترولي. لو ممكن تحتاجه تاني، ارجع ودوس «اخفيه» بدل المسح.":"trolleys. If you may need it again, go back and press Hide instead.",
+"تمسح":"Delete",
+"تمسح المختار؟":"Delete the selection?",
+"حفظ،":"save,",
+"راجع المساحة: الطول من":"Check the size: length from",
+"راجع المسافة بين الصفين.":"Check the space between the rows.",
+"راجع طول الممر.":"Check the walkway length.",
+"راجع عدد الصفوف.":"Check the number of rows.",
+"رتّبهم بالرقم حسب اتجاه المكان":"Sort by number in the area's direction",
+"رجّعها":"Restore",
+"سم على الأقل.":"cm at least.",
+"سم، والعرض من":"cm, width from",
+"سم، والمكان":"cm, and the area has",
+"صف ·":"rows ·",
+"صف تروليات، والمقاس ده بياخد":"trolley rows, and this size takes",
+"صف، ممر، صفين، ممر، صف":"Row, walkway, 2 rows, walkway, row",
+"ضيف المكان":"Add area",
+"طول المكان كله":"Full length",
+"طول الممر (سم)":"Walkway length (cm)",
+"عدد التروليات اللي تتحط دلوقتي":"Trolleys to place now",
+"عدد الممرات من":"Number of walkways: from",
+"عدد ممرات أحدده":"Number of walkways I set",
+"عدّل المكان":"Edit area",
+"عرض الممر (سم)":"Walkway width (cm)",
+"علشان تضيف مكان جديد أو تغيّر الممرات: عدّل اللاي أوت ← الأماكن.":"To add an area or change walkways: Edit layout → Areas.",
+"على قد العرض":"As many as fit",
+"عليه شغل، فمش هينفع المكان يتخفي.":"has work on it, so the area cannot be hidden.",
+"عليه شغل، فمش هينفع المكان يتمسح.":"has work on it, so the area cannot be deleted.",
+"في الأول أو الآخر لممر على الحيطة.":"at the start or end for a walkway at the wall.",
+"فيه صف في النص مش على ممر. الأحسن صفين بالكتير بين كل ممرين.":"A middle row has no walkway. Two rows at most between walkways is better.",
+"قص":"Cut",
+"كرّر":"Duplicate",
+"كل حفظ بيسيب النسخة اللي قبله هنا. لما ترجّع نسخة، اللي شغالة دلوقتي بتتحفظ هي كمان.":"Every save keeps the version before it here. Restoring one keeps the current one too.",
+"كل رقم عدد صفوف، وكل شرطة ممر.":"Each number is a count of rows, each dash a walkway.",
+"لازم مكان واحد يفضل ظاهر.":"One area must stay visible.",
+"لصق":"Paste",
+"متبقي من العرض":"Width left over:",
+"مكان جديد":"New area",
+"ممر · سعة":"walkways · capacity",
+"ممر بين كل صف وصف":"Walkway between every row",
+"ممر بين كل صفين وصفين":"Walkway between pairs of rows",
+"ممرات بالطول":"Lengthwise walkways",
+"ممرات بالعرض":"Crosswise walkways",
+"من الشمال لليمين":"Left to right",
+"من اليمين للشمال":"Right to left",
+"نسخ":"Copy",
+"نسخ اللاي أوت القديمة (":"Old layout versions (",
+"نسخ وقص ولصق،":"copy, cut and paste,",
+"هيتمسح المكان ومعاه":"This deletes the area and",
+"يعني صف، ممر، صفين، ممر، صف. اكتب":"means row, walkway, 2 rows, walkway, row. Type",
+". ابدأ التحسين من هنا.":". Start improving here.",
+". سيبه فاضي لو لسه ما اتقاسش. لو البيانات بتحسب الوقت لوحدها، المحسوب هو اللي بيظهر.":". Leave it empty if not measured yet. When the data can work out a time, that one is shown.",
+"· اتصرف":"· issued",
+"· الكمية مش معروفة":"· quantity unknown",
+"· بالسرعة دي يخلص":"· at this pace done by",
+"· خط":"· line",
+"· خلص منها":"· finished",
+"· شيفت":"· shift",
+"· كود":"· code",
+"· مفيش سيريال وترتيب، فالتكرار ما اتراجعش":"· no serial and sequence, so repeats were not checked",
+"· من ترولي":"· from trolley",
+"، فمحسوب إنه دخل.":", so it already counts as received.",
+"، مش":", not",
+"أبطأ خطوة «":"Slowest step «",
+"أخّرها خطوة":"Move later",
+"أسباب مشاكل المسح (باريتو)":"Reasons for scan problems (Pareto)",
+"أطول انتظار قبل «":"Longest wait is before «",
+"أظهر «":"Show «",
+"أكواد كاملة":"Codes complete",
+"أمر خارج نطاق CST.":"jobs are outside CST scope.",
+"أمر من غير كمية أو ربطة واضحة، فمش محسوبين.":"jobs have no clear quantity or bundle, so they are not counted.",
+"أو يوم وساعة":"Or a date and time",
+"إلغاء آخر حركة":"Cancel last movement",
+"ابدأ بإيه دلوقتي":"What to do first",
+"اتحمل":"Loaded",
+"اتحمل على ترولي":"is loaded on trolley",
+"اتستلم":"Received",
+"اتصرف":"Issued",
+"اجمع كل":"Group by",
+"احفظ الميعاد":"Save time",
+"اختار الخط":"Choose the line",
+"اختار اليوم":"Choose the day",
+"اختار اليوم والساعة.":"Choose a date and time.",
+"اخفيها":"Hide it",
+"استلام":"Received",
+"استلام الستور":"Store receiving",
+"استلام وتحميل وصرف: إمتى ومين":"In, loaded and out: when and who",
+"استلام: داخل الستور":"Receive: into the store",
+"استورد تقرير MLS علشان العدد المطلوب يظهر.":"Import the MLS report to see how many are needed.",
+"اكتب الترولي طالع لأنهي خط.":"Type the line the trolley is going to.",
+"اكتب التيكت طالع لأنهي خط، وامسحه تاني.":"Type the line the ticket is going to, then scan it again.",
+"الأرقام بتتحدّث لوحدها من البيانات. دوس على أي خطوة علشان تكتب اللي قستوه، ترتّبها أو تخفيها. الأصفر لسه محتاج قياس.":"Numbers update from the data. Tap a step to type what you measured, reorder it or hide it. Yellow still needs measuring.",
+"الأكواد:":"Codes:",
+"الاستلام والصرف":"Receive and issue",
+"الترند بيظهر بعد أول تيكت يتمسح على ترولي ليه ويك وباتش.":"The trend appears after the first ticket is scanned onto a trolley that has a week and batch.",
+"الترند: اتملى كام كل يوم":"Trend: filled by the end of each day",
+"الترولي فاضي.":"The trolley is empty.",
+"الترولي مش كامل.":"The trolley is not complete.",
+"التيكت مش كامل":"Ticket incomplete",
+"التيكت مش مقروء":"Ticket not readable",
+"التيكتات المطلوب استلامها":"Tickets to receive",
+"الحركة":"Movement",
+"الحقه ·":"Hurry ·",
+"الداشبورد: ويك وباتش":"Dashboard: week and batch",
+"الرقم بين القوسين عدد التيكتات.":"The number in brackets is tickets.",
+"السرعة":"Speed",
+"السيريال":"Serial",
+"الصرف للخط":"Issue to line",
+"المقارنة":"Compare",
+"الميعاد اتحط على":"Time set on",
+"الناقص:":"Missing:",
+"الوقت الكلي":"Total lead time",
+"الوقت الكلي (اللي اتقاس بس)":"Lead time (measured parts only)",
+"اليوم والساعة":"Date and time",
+"امسح الترولي أو التيكت":"Scan the trolley or ticket",
+"امسح الترولي الأول، وبعده التيكت اللي طالع. التيكت اللي لسه ما اتحملش على ترولي امسحه على طول.":"Scan the trolley first, then the ticket going out. A ticket not on a trolley yet can be scanned directly.",
+"امسح التيكت، أو طلّع الترولي كله.":"Scan a ticket, or issue the whole trolley.",
+"امسح تيكت داخل":"Scan a ticket coming in",
+"امسح تيكت علشان يطلع لوحده، أو طلّع الترولي كله.":"Scan one ticket to issue it alone, or issue the whole trolley.",
+"باتش":"Batch",
+"بواسطة":"by",
+"بيتحط على الأكواد اللي لسه مالهاش ميعاد. وأي كود تقدر تغيّر ميعاده لوحده.":"Set on codes that have no time yet. Any code can still have its own time.",
+"بين":"between",
+"تاكت ربطة":"Takt, bundle of",
+"تحميل على ترولي":"Loaded on trolley",
+"ترجّع الحركة دي؟":"Restore this movement?",
+"ترولي اتفضّى":"Trolley emptied",
+"ترولي تاني":"Another trolley",
+"ترولي، كود، سيريال، خط، أو اسم":"Trolley, code, serial, line or name",
+"تروليات بتتملى":"Trolleys filling",
+"تروليات طلعت":"Trolleys out",
+"تطلّع ترولي":"Issue trolley",
+"تلغي آخر حركة؟":"Cancel the last movement?",
+"تلغي الحركة دي؟":"Cancel this movement?",
+"تيكت":"tickets",
+"تيكت · فاضل":"tickets · left",
+"تيكت دخل":"tickets in",
+"تيكت طلع":"tickets out",
+"تيكت في الستور من أكتر من يوم. الأقدم يتحمل الأول (":"tickets have been in the store over a day. Load the oldest first (",
+"تيكت لسه ما وصلش":"tickets not here yet",
+"تيكت من الأمر ده":"tickets of this job",
+"تيكتات":"Tickets",
+"تيكتات اتستلمت":"Tickets received",
+"تيكتات دخلت":"Tickets in",
+"حرّك المؤشر علشان تشوف كانت كام في أي يوم. محسوب من التيكتات الممسوحة، من غير النسب اللي بالإيد.":"Move the slider to see any day. Worked out from scanned tickets, without percentages typed by hand.",
+"خط عنده زيادة.":"lines have spare.",
+"خط ناقصه تروليات، و":"lines are short of trolleys, and",
+"دخل":"In",
+"دخل قبل كده":"came in before,",
+"دخل كام واتحمل كام وطلع كام (سلك)":"In, loaded and out (wires)",
+"ده ترولي":"This is a trolley",
+"دور في السجل":"Search the log",
+"رجوع من الصرف":"Issue undone",
+"ساعة من غير راحات. الأوقات هي الوسيط، مش المتوسط.":"hours without breaks. Times are medians, not averages.",
+"ساعة. التاكت محسوب على":"hours. Takt uses",
+"سجل الحركة":"Movement log",
+"سجل الحركة كله":"Full movement log",
+"سلك":"Wires",
+"سلكة":"wires",
+"سلكة/ساعة":"wires/h",
+"سلكة/ساعة، والمطلوب":"wires/h, needed",
+"شاشة الاستلام للتيكتات بس.":"The receive screen takes tickets only.",
+"شيفت":"Shift",
+"صدّر":"Export",
+"صدّر السجل":"Export log",
+"صرف":"Issued",
+"صرف ترولي":"Trolley issued",
+"صرف تيكت":"Ticket issued",
+"صرف: طالع للخط":"Issue: out to a line",
+"طالع لأنهي خط؟":"Which line is it going to?",
+"طالع لخط":"To line",
+"طبّقه على الأكواد":"Apply to codes",
+"طلع":"Out",
+"طلع قبل كده":"Already issued",
+"طلع مع ترولي":"left with trolley",
+"طلّع الترولي كله":"Issue whole trolley",
+"طلّعه":"Issue it",
+"طلّعه ناقص":"Issue it incomplete",
+"عدد التيكتات":"Tickets",
+"على التروليات":"On trolleys",
+"فوق: الانتظار. تحت: الشغل. الإطار الأحمر: أطول انتظار. السرعة من آخر":"Top: waiting. Bottom: work. Red frame: longest wait. Speed is from the last",
+"في الستور":"in the store",
+"في الستور لسه ما اتحملش":"in store, not loaded yet",
+"في الستور ولسه ما اتحملش على ترولي.":"is in the store and not on a trolley yet.",
+"قدّمها خطوة":"Move earlier",
+"كاملة مستنية":"Full and waiting",
+"كفاءة الوقت (":"Time efficiency (",
+"كل الأكواد كاملة.":"All codes are complete.",
+"كل الأكواد ليها ميعاد. غيّر الكود اللي عايزه لوحده.":"Every code already has a time. Change the one you want on its own.",
+"كل الباتشات":"All batches",
+"كل تيكت دخل، واتحمل على أنهي ترولي، وطلع لأنهي خط: إمتى ومين. بيتحدّث لوحده.":"Every ticket in, which trolley it was loaded on and which line it went to: when and by whom. Updates by itself.",
+"كمية أمر الشغل ÷ حجم الربطة، والاتنين من تقرير MLS.":"job quantity ÷ bundle size, both from the MLS report.",
+"كود اتحط على ترولي":"Code put on trolley",
+"كود متأخر أو مش هيلحق ميعاده.":"codes are late or will miss their time.",
+"كود.":"codes.",
+"لازم خطوة واحدة تفضل ظاهرة.":"One step must stay visible.",
+"لازم سيريال وترتيب علشان نعرف أنهي ربطة طلعت.":"A serial and sequence are needed to know which bundle left.",
+"لحد":"To",
+"لخط":"to line",
+"لسه ما وصلوش":"not here yet",
+"ما دخلش الستور":"Not in the store",
+"مالوش استلام ولا تحميل. استلمه الأول.":"was never received or loaded. Receive it first.",
+"متحمل على ترولي":"is on trolley",
+"مسح صح من أول مرة":"Scans right first time",
+"مش على الترولي ده":"Not on this trolley",
+"مش هيلحق ·":"Will miss it ·",
+"مفيش حركة بالفلتر ده.":"No movements match this filter.",
+"مفيش سيريال ولا كود. جرّبه على شاشة الاختبار.":"No serial or code. Try it on the Test screen.",
+"مفيش عليه شغل متسجل.":"No work is recorded on it.",
+"ملغية":"cancelled",
+"من المسحات فيها مشكلة. أكبر سبب:":"of scans had a problem. Main reason:",
+"من غير ويك":"No week",
+"ميعاد تسليم":"Delivery time for",
+"مين":"Who",
+"نبّهني قبل الميعاد بكام ساعة":"Warn me this many hours before",
+"نسبة بالإيد":"Percent by hand",
+"هتفضل متسجلة في السجل ومكتوب عليها «ملغية».":"It stays in the log, marked as cancelled.",
+"و":"and",
+"وقت الشغل الفعلي":"Actual work time",
+"ويك":"Week",
+"من وقت":"From",
+"لحد وقت":"To",
+"كل ساعة":"Hour",
+"كل شيفت":"Shift",
+"كل يوم":"Day",
+"اجمع الأرقام":"Group by",
+"لسه ما وصلش":"Not here yet"
 };
 /* ===== 10. Start ===== */
 (async () => {
   try { await loadAll(); } catch (e) {
     console.error(e); put(main, h`<div class="err"><h2>التطبيق مش قادر يفتح التخزين</h2><p>المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.</p><p>${L(e.message || e.name)}</p></div>`); return;
   }
-  await fixInvite().catch(console.error); { const u = S.meta.lay && upLay(S.meta.lay); if (u) await putLay(u.items, u.gap).catch(console.error); } setLang(lang); joinHash(); readRoute(); render(); syBoot();
+  await fixInvite().catch(console.error); { const u = S.meta.lay && upLay(S.meta.lay); if (u) await putLay(u.items, u.gap, undefined, true).catch(console.error); } setLang(lang); joinHash(); readRoute(); render(); syBoot();
 })();
 </script>
 </body>
