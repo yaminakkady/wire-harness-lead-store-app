@@ -89,6 +89,8 @@ label{display:block;font-weight:600;margin:8px 0 4px}
 .tr.idle{background:#f6f8f7;color:var(--mute);contain-intrinsic-size:auto 80px}
 .tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:14px;font-weight:600;background:var(--slate2)}.tag.r{background:var(--red2);color:var(--red)}.tag.g{background:var(--teal2);color:var(--teal)}.tag.a{background:var(--amb2);color:#5e3a00}
 table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute)}
+.rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;min-height:54px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;text-align:start;justify-items:start;font-weight:400}.rg:last-child{border-bottom:0}.rg.hd{min-height:0;color:var(--mute);font-size:14px;font-weight:600;align-items:center}.rg[aria-pressed=true]{background:var(--teal2)}.rg.dv{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.rg.dv span:nth-child(2){grid-column:1;font-size:14.5px;color:var(--mute)}.rg.dv span:nth-child(3){grid-column:2;grid-row:1/3;font-size:14px;align-self:center}
+td.yes{color:var(--teal);font-weight:800;text-align:center}td.no{color:var(--mute);text-align:center}
 .dbt{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}.dbt th,.dbt td{white-space:nowrap;padding:9px 12px}
 pre.raw{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#12302d;color:#fff;padding:12px;border-radius:8px;font:18px/1.5 ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;margin:0 0 10px}
 .teach{display:grid;grid-template-columns:1fr 62px 62px;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.teach .s{grid-column:1/-1}.teach input{padding:4px;text-align:center}
@@ -143,12 +145,12 @@ const codeKey = v => { const s = latin(v).trim().toUpperCase().replace(/\s+/g, '
 const trKey = v => { const k = keyOf(v); return /^\d+$/.test(k) ? String(Number(k)) : k; };
 
 /* ===== 2. IndexedDB ===== */
-const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' } };
+const STORES = { kit: { keyPath: 'p' }, jobs: { keyPath: 's' }, layout: { keyPath: 'no' }, trolleys: { keyPath: 'no' }, scans: { keyPath: 'id', autoIncrement: true }, maps: { keyPath: 'k' }, formats: { keyPath: 'k' }, meta: { keyPath: 'k' }, reg: { keyPath: 'no' } };
 let db = null;
 function openDb() {
   return new Promise((ok, no) => {
     if (!window.indexedDB) return no(new Error('no indexedDB'));
-    const q = indexedDB.open('lead-store', 1);
+    const q = indexedDB.open('lead-store', 2);
     q.onupgradeneeded = () => { for (const s in STORES) if (!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s, STORES[s]); };
     q.onsuccess = () => { db = q.result; db.onclose = () => { db = null; }; db.onversionchange = () => { db.close(); db = null; }; ok(db); };
     q.onerror = () => no(q.error);
@@ -181,7 +183,7 @@ const chan = 'BroadcastChannel' in window ? new BroadcastChannel('lead-store') :
 const tell = () => { if (chan) chan.postMessage(1); };
 
 /* ===== 3. State and indexes (all in memory, so a scan never waits on a query) ===== */
-const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {},
+const S = { kit: new Map(), jobs: new Map(), layout: new Map(), trolleys: new Map(), scans: [], maps: new Map(), formats: new Map(), meta: {}, reg: new Map(),
   rowById: new Map(), prodLoose: new Map(), commons: new Map(), wires: new Map(), terms: new Set(), ends: new Set(), seals: new Set(), tws: new Map(), view: new Map(), twists: new Map(), prodMasks: new Set(), serMasks: new Set(), jobProducts: new Map(), loads: new Map(), dup: new Map() };
 const DEF_SCOPE = { usual: '50, 25', out: '60', words: 'KOMAX, SCREEN, KAPA, سكرين, كابا' };   // only defaults: editable on Setup
 const scope = () => S.meta.scope || DEF_SCOPE;
@@ -191,10 +193,10 @@ const mask = s => s.replace(/\d/g, '9').replace(/[A-Z]/g, 'A');
 const push = (m, k, v) => { const a = m.get(k); if (a) { if (!a.includes(v)) a.push(v); } else m.set(k, [v]); };
 
 async function loadAll() {
-  const [kit, jobs, layout, trolleys, scans, maps, formats, meta] = await Promise.all(Object.keys(STORES).map(all));
+  const [kit, jobs, layout, trolleys, scans, maps, formats, meta, reg] = await Promise.all(Object.keys(STORES).map(all));
   const M = (a, k) => new Map(a.map(x => [x[k], x]));
   S.kit = M(kit, 'p'); S.jobs = M(jobs, 's'); S.layout = M(layout, 'no'); S.trolleys = M(trolleys, 'no');
-  S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
+  S.reg = M(reg, 'no'); S.scans = scans; S.maps = M(maps, 'k'); S.formats = M(formats, 'k'); S.meta = Object.fromEntries(meta.map(x => [x.k, x.v]));
   if (!S.layout.size) S.layout = M(parseLayout(DEFAULT_LAYOUT).list, 'no');
   reindex(); recount();
 }
@@ -866,7 +868,7 @@ main.addEventListener('input', e => {
 main.addEventListener('keydown', e => {
   const el = e.target; if (e.key !== 'Enter' || !el.dataset || el.dataset.live === undefined) return; e.preventDefault();
   const typed = el.value.startsWith(fburst.base) ? el.value.slice(fburst.base.length) : el.value;
-  if (isBurst({ s: typed, at: fburst.at, t0: fburst.t0 })) { clearTimeout(el._t); el.value = fburst.base; if (V.route === 'scan') onScan(typed); else toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
+  if (isBurst({ s: typed, at: fburst.at, t0: fburst.t0 })) { clearTimeout(el._t); el.value = fburst.base; if (V.route === 'scan' || V.route === 'trdb') onScan(typed); else toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
   else el.blur();
 });
 function submitScan(i) { const raw = i.value; i.value = ''; if (raw.trim()) onScan(raw); }
@@ -878,6 +880,7 @@ async function routeScan(raw) {
   if (V.route === 'scan') return doScan(raw);
   if (V.route === 'trolley') return openByPayload(raw);
   if (V.route === 'add') return findCode(raw);
+  if (V.route === 'trdb') return regScan(raw);
   if (V.route === 'test') { V.tRaw = raw; V.teach = null; V.tHist = [raw, ...V.tHist.filter(x => x !== raw)].slice(0, 8); return render(); }
 }
 // Camera: one ticket per tap, so the barcode and the QR of the same ticket are not counted twice.
@@ -909,7 +912,7 @@ function readRoute() {
 function render() {
   const t = cur(); put(main, VIEWS[V.route]());
   put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
-  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${n}${x > 0 && h`<em>${x}</em>`}</button>`;
+  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${n}${x > 0 && h`<em>${x}</em>`}</button>`;
   put($('#nav'), h`${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد')}`);
   if (V.route === 'setup') storageBox();
   keepFocus();
@@ -962,14 +965,18 @@ function trolleyFrom(raw, strict) {
   if (S.layout.has(trKey(s)) || S.trolleys.has(trKey(s))) return trKey(s);
   if (strict) return null; const d = /^[A-Za-z]{0,3}[\s\-_:#]*(\d{1,5})$/.exec(s); return d ? trKey(d[1]) : null;
 }
-async function openByPayload(raw) {
-  V.msg = {}; let no = trolleyFrom(raw);
+async function resolveTr(raw, yesNew = 'احفظ وافتح', yes = 'افتحه') {
+  let no = trolleyFrom(raw);
   if (!no) {
-    const a = await ask(h`<h2>الرمز ده مش معروف</h2><pre class="raw">${raw}</pre><label for="aq">ده بتاع ترولي رقم كام؟ هيتحفظ وما يسألش تاني.</label><input id="aq" class="ltr" inputmode="numeric" autocomplete="off">`, 'احفظ وافتح');
-    if (!a) return; no = /\d/.test(a) && a.trim().length < 7 ? trKey(a) : null; if (!no) return toast(h`رقم الترولي مش مظبوط.`);
-    if (!S.layout.has(no) && !await ask(h`<h2>ترولي ${L(no)} مش في التوزيع</h2><p>اتأكد من الرقم. تفتحه من غير منطقة؟</p>`, 'افتحه')) return;
+    const a = await ask(h`<h2>الرمز ده مش معروف</h2><pre class="raw">${raw}</pre><label for="aq">ده بتاع ترولي رقم كام؟ هيتحفظ وما يسألش تاني.</label><input id="aq" class="ltr" inputmode="numeric" autocomplete="off">`, yesNew);
+    if (!a) return null; no = /\d/.test(a) && a.trim().length < 7 ? trKey(a) : null; if (!no) { toast(h`رقم الترولي مش مظبوط.`); return null; }
+    if (!S.layout.has(no) && !await ask(h`<h2>ترولي ${L(no)} مش في التوزيع</h2><p>اتأكد من الرقم. تكمّل من غير منطقة؟</p>`, yes)) return null;
     await setMeta('alias', Object.assign({}, S.meta.alias, { [latin(raw).trim()]: no }));
-  } else if (!S.layout.has(no) && !S.trolleys.has(no) && !await ask(h`<h2>ترولي ${L(no)} مش في التوزيع</h2><p>اتأكد من الرقم. تفتحه من غير منطقة؟</p>`, 'افتحه')) return;
+  } else if (!S.layout.has(no) && !S.trolleys.has(no) && !await ask(h`<h2>ترولي ${L(no)} مش في التوزيع</h2><p>اتأكد من الرقم. تكمّل من غير منطقة؟</p>`, yes)) return null;
+  return no;
+}
+async function openByPayload(raw) {
+  V.msg = {}; const no = await resolveTr(raw); if (!no) return;
   await openTrolley(no); if (V.route === 'trolley') render(); else go('trolley');
 }
 async function openTrolley(no) {
@@ -1224,7 +1231,7 @@ VIEWS.setup = () => {
   <div class="card"><h2>٥. التخزين</h2>${hosted && h`<div class="warn">انت فاتح التطبيق من لينك Claude. ده للتجربة: البيانات ممكن تتمسح من المتصفح، فصدّر السجل أول بأول.</div>`}<div id="stg"><p class="note">بيتحسب…</p></div><div class="row"><button type="button" data-act="xall">صدّر سجل كل التروليات</button><button type="button" class="dan" data-act="wipe">امسح بيانات المسح</button></div></div>`;
 };
 async function storageBox() {
-  const size = o => { try { return JSON.stringify(o).length; } catch (_) { return 0; } }, parts = [['قايمة التجهيز', S.rowById.size, size([...S.kit.values()].map(bare))], ['أوامر MLS', S.jobs.size, size([...S.jobs.values()])], ['المسحات', S.scans.length, size(S.scans)], ['التروليات', S.trolleys.size, size([...S.trolleys.values()])], ['اللي اتعلمه', S.maps.size, size([...S.maps.values()])]];
+  const size = o => { try { return JSON.stringify(o).length; } catch (_) { return 0; } }, parts = [['قايمة التجهيز', S.rowById.size, size([...S.kit.values()].map(bare))], ['أوامر MLS', S.jobs.size, size([...S.jobs.values()])], ['المسحات', S.scans.length, size(S.scans)], ['التروليات', S.trolleys.size, size([...S.trolleys.values()])], ['داتابيز التروليات', S.reg.size, size([...S.reg.values()])], ['اللي اتعلمه', S.maps.size, size([...S.maps.values()])]];
   const own = parts.reduce((a, p) => a + p[2], 0); let e = null, kept = null;
   try { if (navigator.storage && navigator.storage.estimate) e = await navigator.storage.estimate(); if (navigator.storage && navigator.storage.persisted) kept = await navigator.storage.persisted(); } catch (_) {}
   const use = e && e.quota ? e.usage / e.quota : null, box = $('#stg'); if (!box) return;
@@ -1233,12 +1240,92 @@ async function storageBox() {
   ${use === null ? h`<div class="${own > 4e7 ? 'err' : 'info'}">${own > 4e7 ? 'البيانات كبرت أوي. صدّر السجل وامسح القديم. ' : ''}المتصفح مش بيقول الحد الأقصى${!window.isSecureContext ? ' علشان الصفحة من غير HTTPS' : ''}. لو التخزين اتملى التطبيق هيقولك ساعتها.</div>` : use > .8 ? h`<div class="err">التخزين قرب يتملى. صدّر السجل وامسح بيانات المسح القديمة دلوقتي.</div>` : h`<div class="good">المساحة كافية.</div>`}
   ${kept !== true && h`<div class="warn">المتصفح ممكن يمسح البيانات لوحده لو المساحة ضاقت أو التطبيق ما اتفتحش كام يوم (خصوصاً Safari). صدّر السجل كل وردية.</div>`}`);
 }
+/* ----- Trolley database: trolley number, project name, project code; filled by scanning trolleys one after the other ----- */
+// "PR_CHR-FR_DR_RHD-900W" -> name CHR, code 900W. Only a first guess from the common name: both can be typed over.
+function projOf(common) {
+  const t = String(common || '').toUpperCase().split(/[\s_\-\/]+/).filter(Boolean), code = t.find(x => /^\d{2,4}[A-Z]{1,2}$/.test(x)) || '', w = t.filter(x => x !== code);
+  return { proj: (w[0] && w[0].length < 3 && w[1] ? w[1] : w[0]) || '', code };
+}
+const commonOf = p => (S.kit.get(p) || {}).common || S.jobProducts.get(p) || '';
+const allProj = () => { const m = new Map(); [...uniq([...S.kit.keys(), ...S.jobProducts.keys()]).map(p => projOf(commonOf(p))), ...S.reg.values()].forEach(x => { if (x.proj || x.code) m.set(x.proj + '|' + x.code, { proj: x.proj, code: x.code }); }); return [...m.values()]; };
+const regList = () => [...S.reg.values()].sort((a, b) => a.no.localeCompare(b.no, 'en', { numeric: true }));
+async function saveReg(x) { await tx(['reg'], t => { t.objectStore('reg').put(x); }); S.reg.set(x.no, x); tell(); }
+async function regScan(raw) {
+  const no = await resolveTr(raw, 'سجّله', 'سجّله'); if (!no) return;
+  const d = Object.assign({ proj: '', code: '' }, S.meta.regDef), old = S.reg.get(no), t = S.trolleys.get(no), g = t && t.codes.length ? projOf(commonOf(t.codes[0].p)) : {}, typed = d.proj || d.code;
+  const x = { no, proj: typed ? d.proj : (old && old.proj) || g.proj || '', code: typed ? d.code : (old && old.code) || g.code || '', ts: Date.now() }, moved = old && (old.proj !== x.proj || old.code !== x.code);
+  await saveReg(x); V.rgSel = ''; V.rgR = { no, x, old: old || null, moved }; render();
+}
+function regRes() {
+  const r = V.rgR; if (!r) return h`<div class="res"><b>جاهز</b><span>امسح أول ترولي</span></div>`; const none = !r.x.proj && !r.x.code;
+  return h`<div class="res ${none ? 'ask' : 'ok'}" role="status"><b>${L(r.no)}</b><span>${none ? 'اتسجل من غير بروجكت. دوس عليه في الليستة وكمّله.' : h`${L([r.x.proj, r.x.code].filter(Boolean).join(' · '))} · ${r.moved ? h`اتغيّر، كان ${L([r.old.proj, r.old.code].filter(Boolean).join(' · ') || '-')}` : r.old ? 'متسجل قبل كده' : 'اتسجل ✓'}`}</span></div>`;
+}
+function regRows() {
+  const f = fold(V.rgF || ''), l = regList().filter(x => !f || f.split(' ').every(w => fold([x.no, x.proj, x.code, zoneOf(x.no)].join(' ')).includes(w)));
+  return h`<div class="rg hd"><span>الترولي</span><span>البروجكت</span><span>الكود</span></div>${l.length ? l.map(x => h`<button type="button" class="rg" data-act="rgSel" data-id="${x.no}" aria-pressed="${String(V.rgSel === x.no)}"><b>${L(x.no)}</b><span>${x.proj ? L(x.proj) : '-'}</span><span>${x.code ? L(x.code) : '-'}</span></button>`) : h`<p style="padding:14px;margin:0">${S.reg.size ? 'مفيش حاجة بالفلتر ده.' : 'لسه مفيش تروليات متسجلة.'}</p>`}`;
+}
+VIEWS.trdb = () => {
+  const d = Object.assign({ proj: '', code: '' }, S.meta.regDef), A = allProj(), e = V.rgSel && S.reg.get(V.rgSel), at = 'class="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false"', dl = (id, k) => h`<datalist id="${id}">${uniq(A.map(x => x[k])).filter(Boolean).map(v => h`<option value="${v}"></option>`)}</datalist>`;
+  return h`<h1>داتابيز التروليات</h1><div class="card"><p>اكتب البروجكت مرة واحدة، وبعدها امسح تروليات البروجكت ده ورا بعض. كل ترولي بيتسجل لوحده.</p>
+  <div class="row"><div><label for="rgN">البروجكت</label><input id="rgN" data-live="rgN" list="dlN" placeholder="CHR" value="${d.proj}" ${new Safe(at)}></div><div><label for="rgC">كود البروجكت</label><input id="rgC" data-live="rgC" list="dlC" placeholder="900W" value="${d.code}" ${new Safe(at)}></div></div>${dl('dlN', 'proj')}${dl('dlC', 'code')}</div>
+  ${scanbar('امسح الترولي')}${regRes()}
+  ${e && h`<div class="card" id="rgE" style="margin-top:12px"><h2>ترولي ${L(e.no)}</h2><div class="row"><div><label for="rgEN">البروجكت</label><input id="rgEN" data-live="x" list="dlN" value="${e.proj}" ${new Safe(at)}></div><div><label for="rgEC">كود البروجكت</label><input id="rgEC" data-live="x" list="dlC" value="${e.code}" ${new Safe(at)}></div></div><div class="row" style="margin-top:10px"><button type="button" class="pri" data-act="rgSave">احفظ</button><button type="button" class="dan" data-act="rgDel">شيل الترولي</button></div></div>`}
+  <h2 style="margin-top:14px">التروليات المتسجلة: ${L(n0(S.reg.size))}</h2><input class="ltr" data-live="rgF" aria-label="دور في التروليات" placeholder="دور في التروليات" value="${V.rgF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div class="list" id="rgl">${regRows()}</div>
+  ${S.reg.size > 0 && h`<button type="button" class="big pri wide" style="margin-top:10px" data-act="rgX">صدّر التروليات ${L('CSV')}</button>`}`;
+};
+
+/* ----- Project database: every circuit of a project against every derivative (product code) ----- */
+const projKey = c => { const x = projOf(c); return [x.proj, x.code].filter(Boolean).join(' ') || '-'; };
+// Kitting lists are complete, so a missing circuit is a real "no". A code known only from MLS jobs is partial, so it shows "?".
+function projData() {
+  const prods = uniq([...S.kit.keys(), ...S.jobProducts.keys()]), groups = uniq(prods.map(p => projKey(commonOf(p)))).sort(); if (!groups.includes(V.pj)) V.pj = groups[0] || '';
+  const fam = uniq(prods.filter(p => projKey(commonOf(p)) === V.pj).map(commonOf)).sort(); if (V.pjC && !fam.includes(V.pjC)) V.pjC = '';
+  const ders = prods.filter(p => projKey(commonOf(p)) === V.pj && (!V.pjC || commonOf(p) === V.pjC)).sort().map(p => ({ p, kit: S.kit.has(p), n: 0, tw: (S.tws.get(p) || []).length, combo: new Set() })), on = new Map(ders.map(d => [d.p, d])), m = new Map(), byEnd = new Map();
+  const add = (c, r, tw) => { const k = [c, r.ek, r.fk, r.wk, r.lk, r.ak, r.bk].join('|'); let x = m.get(k); if (!x) { m.set(k, x = { r, c, tw, on: new Set(), sa: new Set(), sb: new Set(), sk: false }); push(byEnd, [c, r.ek, r.fk].join('|'), x); push(byEnd, [c, r.fk, r.ek].join('|'), x); } if (r.sa) x.sa.add(r.sa); if (r.sb) x.sb.add(r.sb); x.sk = x.sk || r.sk; return x; };
+  for (const d of ders) if (d.kit) for (const r of viewOf(d.p)) if (!isTwistRow(r)) add(commonOf(d.p), r, r.tw && r.tw.x.n).on.add(d.p);
+  for (const j of S.jobs.values()) {
+    const ps = j.ps.filter(p => on.has(p) && !on.get(p).kit); if (!ps.length || !j.pairs) continue;
+    (j.tw ? j.pairs.slice(1) : j.pairs.slice(0, 1)).forEach(([a, b], i) => {
+      if (!a && !b) return; const c = commonOf(ps[0]), w = i ? j.wB : j.wA, l = i ? j.lB : j.lA, ta = i ? '' : j.tA, tb = i ? '' : j.tB, hit = byEnd.get([c, keyOf(a), keyOf(b)].join('|')) || [], same = hit.filter(x => x.r.wk === keyOf(w) && x.r.lk === lenKey(l));
+      const x = same[0] || (hit.length === 1 ? hit[0] : null) || add(c, { as: a, bs: b, w, l, ta, tb, ek: keyOf(a), fk: keyOf(b), wk: keyOf(w), lk: lenKey(l), ak: termKey(ta), bk: termKey(tb), sa: i ? j.sC : j.sA, sb: i ? j.sD : j.sB, sk: true }, null);
+      ps.forEach(p => x.on.add(p));
+    });
+  }
+  const list = [...m.values()], combo = new Set();
+  list.forEach(x => { x.s = { sa: [...x.sa].join(' / '), sb: [...x.sb].join(' / '), sk: x.sk }; x.spec = [x.r.wk, x.r.lk, x.r.ak, x.s.sa, x.r.bk, x.s.sb].join('|'); combo.add(x.spec); x.on.forEach(p => { const d = on.get(p); d.n++; d.combo.add(x.spec); }); });
+  return { groups, fam, ders, list, combo: combo.size, shared: list.filter(x => x.on.size === ders.length).length };
+}
+const PJ_COLS = [['طرف A', x => x.r.as], ['طرف B', x => x.r.bs], ['السلك', x => x.r.w], ['الطول', x => x.r.l], ['تويست', x => x.tw ? '★' + x.tw : ''], ['ترمنال A', x => x.r.ta], ['سيل A', x => sealWord(x.s, 'sa')], ['ترمنال B', x => x.r.tb], ['سيل B', x => sealWord(x.s, 'sb')]];
+const pjMark = (x, d) => x.on.has(d.p) ? '✓' : d.kit ? '' : '?';
+const pjList = D => { const f = fold(V.pjF || ''); return D.list.filter(x => (!V.pjD || x.on.has(V.pjD)) && (!f || rowHit(Object.assign({}, x.r, x.s), f))); };
+function projTable(D) {
+  const l = pjList(D), pages = Math.max(1, Math.ceil(l.length / DB_PAGE)), pg = V.pjP = Math.min(Math.max(0, V.pjP || 0), pages - 1), ds = V.pjD ? D.ders.filter(d => d.p === V.pjD) : D.ders, cell = v => /[\u0600-\u06FF]/.test(v) ? v : L(v ?? '');
+  if (!l.length) return h`<div class="info">مفيش سيركتس بالفلتر ده.</div>`;
+  return h`<p class="note" id="pjN">ظاهر ${L(n0(pg * DB_PAGE + 1) + ' - ' + n0(Math.min(l.length, (pg + 1) * DB_PAGE)))} من ${L(n0(l.length))}. حرّك الجدول بالعرض علشان تشوف باقي الأعمدة.</p><div class="dbt" tabindex="0"><table><thead><tr>${PJ_COLS.slice(0, 5).map(c => h`<th>${c[0]}</th>`)}${ds.map(d => h`<th>${L(d.p)}</th>`)}${PJ_COLS.slice(5).map(c => h`<th>${c[0]}</th>`)}</tr></thead><tbody>${l.slice(pg * DB_PAGE, (pg + 1) * DB_PAGE).map(x => h`<tr>${PJ_COLS.slice(0, 5).map(c => h`<td>${cell(c[1](x))}</td>`)}${ds.map(d => { const k = pjMark(x, d); return h`<td class="${k === '✓' ? 'yes' : 'no'}">${k || '–'}</td>`; })}${PJ_COLS.slice(5).map(c => h`<td>${cell(c[1](x))}</td>`)}</tr>`)}</tbody></table></div>
+  ${pages > 1 && h`<div class="row" style="margin-top:10px"><button type="button" data-act="pjPg" data-id="-1" ${pg ? '' : 'disabled'}>السابق</button><button type="button" data-act="pjPg" data-id="1" ${pg < pages - 1 ? '' : 'disabled'}>التالي</button></div>`}`;
+}
+VIEWS.projdb = () => {
+  const D = projData(); if (!D.groups.length) return h`<h1>داتابيز البروجكتات</h1><div class="info">لسه مفيش بيانات مستوردة. استورد قوايم التجهيز وتقرير MLS الأول.</div><button type="button" class="big pri wide" data-go="setup">الإعداد</button>`;
+  const part = D.ders.filter(d => !d.kit).length, nTr = [...S.reg.values()].filter(x => [x.proj, x.code].filter(Boolean).join(' ') === V.pj).length;
+  return h`<h1>داتابيز البروجكتات</h1><label for="pj">البروجكت</label><select id="pj" data-change="pj">${D.groups.map(g => h`<option value="${g}" ${g === V.pj ? 'selected' : ''}>${g === '-' ? 'من غير اسم' : g}</option>`)}</select>
+  ${D.fam.length > 1 && h`<label for="pjC">الاسم المشترك</label><select id="pjC" data-change="pjC"><option value="">الكل (${D.fam.length})</option>${D.fam.map(c => h`<option value="${c}" ${c === V.pjC ? 'selected' : ''}>${c || 'من غير اسم'}</option>`)}</select>`}
+  <div class="card" style="margin-top:12px"><dl class="kv"><dt>سيركتس</dt><dd id="pjS">${L(n0(D.list.length))}</dd><dt>كومبينيشن</dt><dd id="pjK">${L(n0(D.combo))}</dd><dt>ديريفيتيفز</dt><dd id="pjV">${L(n0(D.ders.length))}</dd><dt>سيركتس في كل الديريفيتيفز</dt><dd>${L(n0(D.shared))}</dd><dt>تروليات متسجلة للبروجكت</dt><dd>${L(n0(nTr))}</dd></dl><p class="note">الكومبينيشن = سلك + طول + ترمنالات + سيل. السيركتس اللي ليها نفس المواصفات بتتعدّ كومبينيشن واحدة.</p></div>
+  ${part > 0 && h`<div class="warn">${L(n0(part))} ديريفيتيف معروفين من تقرير MLS بس، فالسيركتس بتاعتهم ناقصة. استورد قايمة التجهيز بتاعتهم علشان يكملوا. علامة ؟ معناها مش معروف.</div>`}
+  <div class="card"><h2>الديريفيتيفز</h2><p class="note">دوس على كود علشان تشوف السيركتس بتاعته بس.</p><div class="list">${D.ders.map(d => h`<button type="button" class="rg dv" data-act="pjD" data-id="${d.p}" aria-pressed="${String(V.pjD === d.p)}"><b>${L(d.p)}</b><span>${L(n0(d.n))} سيركت · ${L(n0(d.combo.size))} كومبينيشن${d.tw > 0 && h` · ${L(d.tw)} تويست`}</span><span>${d.kit ? 'كامل' : 'من MLS بس'}</span></button>`)}</div></div>
+  <h2>${V.pjD ? h`سيركتس ${L(V.pjD)}` : 'كل السيركتس'}</h2><input class="ltr" data-live="pj" aria-label="دور في السيركتس" placeholder="دور في السيركتس" value="${V.pjF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div id="pjx">${projTable(D)}</div><button type="button" class="big pri wide" style="margin-top:10px" data-act="pjX">صدّر الجدول ${L('CSV')}</button>`;
+};
+function exportProj() {
+  const D = projData(), ds = V.pjD ? D.ders.filter(d => d.p === V.pjD) : D.ders;
+  saveCsv('project-' + V.pj.replace(/[^\w]+/g, '-'), [['الاسم المشترك', ...PJ_COLS.map(c => c[0]), 'عدد الديريفيتيفز', ...ds.map(d => d.p)], ...pjList(D).map(x => [x.c, ...PJ_COLS.map(c => c[1](x) ?? ''), x.on.size, ...ds.map(d => pjMark(x, d))])]);
+}
+
 /* ----- Database viewer: read-only look at every stored table ----- */
 const DB = {
   kit: ['قايمة التجهيز', () => [...S.rowById.values()], [['الكود', r => r.p], ['الاسم المشترك', r => (S.kit.get(r.p) || {}).common], ['تويست', r => r.tw ? '★' + r.tw.x.n : ''], ['طرف A', r => r.as], ['طرف B', r => r.bs], ['السلك', r => r.w], ['الطول', r => r.l], ['ترمنال A', r => r.ta], ['سيل A', r => sealWord(r, 'sa')], ['ترمنال B', r => r.tb], ['سيل B', r => sealWord(r, 'sb')], ['المطلوب', r => reqOf(r)], [KIT_NAME.cc || 'ccvc', r => r.cc], [KIT_NAME.cg || 'ckt_grp', r => r.cg], [KIT_NAME.sub || 'sub_assy', r => r.sub]]],
   jobs: ['أوامر MLS', () => [...S.jobs.values()], [['أمر الشغل', j => j.s], ['الحالة', j => j.st], ['الأكواد', j => (j.ps || []).join(', ')], ['الاسم المشترك', j => j.common], ['الربطة', j => (j.bq || []).join(', ')], ['كمية الخطة', j => j.pq], ['الكمية الفعلية', j => j.aq], ['التاريخ', j => j.dt], ['المكنة', j => j.m], ['السلك', j => j.wA], ['الطول', j => j.lA], ['ترمنال A', j => j.tA], ['سيل A', j => j.sA], ['ترمنال B', j => j.tB], ['سيل B', j => j.sB], ['السلك التاني', j => j.wB], ['طول التاني', j => j.lB]]],
   scans: ['المسحات', () => S.scans.slice().reverse(), [['الوقت', s => fmt(s.ts)], ['الترولي', s => s.tr], ['الكود', s => s.p], ['النتيجة', s => RES[s.res]], ['الكمية', s => s.qty], ['سيريال التيكت', s => s.serial], ['الترتيب', s => s.seq], ['الصف المطابق', s => s.rows.map(id => rowText(S.rowById.get(id)) || id).join(' + ')], ['السبب', s => WHY[s.why]], ['المسحة الخام', s => s.raw]]],
   trolleys: ['التروليات', () => [...S.trolleys.values()], [['الترولي', t => t.no], ['المنطقة', t => zoneOf(t.no)], ['الحالة', t => t.status === 'open' ? 'مفتوح' : 'مقفول'], ['الأكواد', t => t.codes.map(c => c.p).join(', ')], ['صفوف كاملة', t => { const x = trolleyStat(t); return x.done + ' / ' + x.rows; }], ['صفوف ناقصة', t => trolleyStat(t).miss]]],
+  reg: ['داتابيز التروليات', () => regList(), [['الترولي', x => x.no], ['البروجكت', x => x.proj], ['كود البروجكت', x => x.code], ['المنطقة', x => zoneOf(x.no)], ['وقت التسجيل', x => fmt(x.ts)]]],
   maps: ['اللي اتعلمه', () => [...S.maps.values()], [['نوع التيكت', m => m.k], ['الصف المطابق', m => m.rows.map(id => rowText(S.rowById.get(id)) || id).join(' + ')], ['اتستخدم كام مرة', m => m.n || 0]]],
   layout: ['توزيع التروليات', () => [...S.layout.values()], [['الترولي', x => x.no], ['المنطقة', x => x.zone], ['السعة', x => x.cap]]],
   formats: ['قواعد القراية', () => [...S.formats.values()], [['القاعدة', f => f.k], ['التفاصيل', f => JSON.stringify(f)]]]
@@ -1253,15 +1340,18 @@ function dbTable() {
 }
 VIEWS.db = () => {
   if (!DB[V.db]) V.db = 'kit';
-  return h`<h1>قاعدة البيانات</h1><p class="note">للعرض بس، مفيش حاجة بتتغير من هنا. دي البيانات المتسجلة على الجهاز والمتصفح ده.</p><div class="chips">${Object.keys(DB).map(k => h`<button type="button" data-act="dbT" data-id="${k}" aria-pressed="${String(k === V.db)}">${DB[k][0]} ${L(n0(DB[k][1]().length))}</button>`)}</div>
+  return h`<h1>كل الجداول المتسجلة</h1><p class="note">للعرض بس، مفيش حاجة بتتغير من هنا. دي البيانات المتسجلة على الجهاز والمتصفح ده.</p><div class="chips">${Object.keys(DB).map(k => h`<button type="button" data-act="dbT" data-id="${k}" aria-pressed="${String(k === V.db)}">${DB[k][0]} ${L(n0(DB[k][1]().length))}</button>`)}</div>
   <input class="ltr" data-live="db" aria-label="دور في الجدول" placeholder="دور في الجدول" value="${V.dbF || ''}" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div id="dbx">${dbTable()}</div><button type="button" class="big pri wide" style="margin-top:10px" data-act="dbX">صدّر الجدول ${L('CSV')}</button>`;
 };
-VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="db">قاعدة البيانات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
+VIEWS.more = () => h`<h1>المزيد</h1><button type="button" class="wide big" style="margin-bottom:10px" data-go="trdb">داتابيز التروليات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="projdb">داتابيز البروجكتات</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="db">كل الجداول المتسجلة</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="totals">إجمالي المطلوب</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="board">لوحة المشرف</button><button type="button" class="wide big" style="margin-bottom:10px" data-go="test">شاشة الاختبار</button><button type="button" class="wide big" data-go="setup">الإعداد والاستيراد</button>`;
 
 /* ===== 9. Actions ===== */
 async function guard(fn) { try { await fn(); } catch (e) { console.error(e); toast(e instanceof Fail ? e.html : dbErr(e), 9000); beep(); } }
 function live(k, v) {
   if (k === 'rows') { V.filter = v; put($('#rows'), rowsHtml()); }
+  if (k === 'rgN' || k === 'rgC') { const d = Object.assign({ proj: '', code: '' }, S.meta.regDef); d[k === 'rgN' ? 'proj' : 'code'] = latin(v).trim().toUpperCase(); setMeta('regDef', d).catch(e => toast(dbErr(e), 9000)); }
+  if (k === 'rgF') { V.rgF = v; put($('#rgl'), regRows()); }
+  if (k === 'pj') { V.pjF = v; V.pjP = 0; put($('#pjx'), projTable(projData())); }
   if (k === 'db') { V.dbF = v; V.dbP = 0; put($('#dbx'), dbTable()); }
   if (k === 'totals') { V.tFilter = v; put($('#trows'), totalRows(totals())); }
   if (k === 'queue') { V.qFilter = v; const s = S.scans.find(x => x.id === V.qSel); if (s) put($('#qrows'), queueRows(s)); }
@@ -1300,7 +1390,12 @@ const ACT = {
     S.kit.set(d.p, d); reindex(); recount(); tell(); V.add = { p: d.p }; render(); toast(h`اتقرا ${L(d.rows.length)} صف. راجع وأكّد الإضافة.`);
   },
   code(p) { V.code = p; put($('#chips'), chipsHtml()); put($('#rows'), rowsHtml()); },
-  tAll(x) { V.tAll = !!x; render(); }, xtot: exportTotals, dbT(k) { V.db = k; V.dbF = ''; V.dbP = 0; render(); }, dbPg(d) { V.dbP += +d; put($('#dbx'), dbTable()); }, dbX() { saveCsv('db-' + V.db, [DB[V.db][2].map(c => c[0]), ...dbRows()]); }, tTw() { V.tTw = !V.tTw; render(); },
+  tAll(x) { V.tAll = !!x; render(); }, xtot: exportTotals,
+  rgSel(no) { V.rgSel = V.rgSel === no ? '' : no; render(); const f = $('#rgE'); if (f) f.scrollIntoView({ block: 'center' }); },
+  async rgSave() { const x = S.reg.get(V.rgSel); if (!x) return; await saveReg(Object.assign({}, x, { proj: latin($('#rgEN').value).trim().toUpperCase(), code: latin($('#rgEC').value).trim().toUpperCase() })); V.rgSel = ''; render(); toast(h`اتحفظ.`); },
+  async rgDel() { const no = V.rgSel; if (!await ask(h`<h2>تشيل ترولي ${L(no)} من الداتابيز؟</h2><p>المسح والأكواد اللي عليه مش هيتأثروا.</p>`, 'شيله', 'رجوع', true)) return; await tx(['reg'], x => { x.objectStore('reg').delete(no); }); S.reg.delete(no); V.rgSel = ''; tell(); render(); },
+  rgX() { saveCsv('trolleys', [['الترولي', 'البروجكت', 'كود البروجكت', 'المنطقة', 'وقت التسجيل'], ...regList().map(x => [x.no, x.proj, x.code, zoneOf(x.no), fmt(x.ts)])]); },
+  pjD(p) { V.pjD = V.pjD === p ? '' : p; V.pjP = 0; render(); }, pjPg(d) { V.pjP += +d; put($('#pjx'), projTable(projData())); }, pjX: exportProj, dbT(k) { V.db = k; V.dbF = ''; V.dbP = 0; render(); }, dbPg(d) { V.dbP += +d; put($('#dbx'), dbTable()); }, dbX() { saveCsv('db-' + V.db, [DB[V.db][2].map(c => c[0]), ...dbRows()]); }, tTw() { V.tTw = !V.tTw; render(); },
   missOnly() { V.missOnly = !V.missOnly; render(); },
   rowInfo,
   qAll(x) { V.qAll = !!x; render(); },
@@ -1345,6 +1440,8 @@ async function importWith(k, fn) {
 }
 main.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
+  if (d.change === 'pj') { V.pj = el.value; V.pjC = V.pjD = ''; V.pjP = 0; render(); }
+  if (d.change === 'pjC') { V.pjC = el.value; V.pjD = ''; V.pjP = 0; render(); }
   if (d.change === 'tCode') { V.tCode = el.value; put($('#trows'), totalRows(totals())); }
   if (d.change === 'zone') { V.zone = el.value; render(); }
   if (d.teach !== undefined) { V.teach[+d.teach][d.k] = el.value.trim(); }
