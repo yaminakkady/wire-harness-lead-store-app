@@ -7,7 +7,8 @@
     batch ticket; the app says what is still missing. Everything is stored in this
     browser (IndexedDB). Devices linked to the same online database (Setup, secret link) or the
     same shared folder (Setup, computer Chrome or Edge, HTTPS) work on the same data; without
-    one of them, two devices do NOT see each other. Unlinked, the page sends nothing out.
+    one of them, two devices do NOT see each other. On an https:// address the sign-in itself links the
+    device to the one online database; from a file, localhost or a plain http:// server the page sends nothing out.
     English and Egyptian Arabic; a layout dashboard, a value stream map and user roles.
     Sign-in: users are added inside the app, under Databases > Users. Accounts
     organise the work; they are not server-grade security.
@@ -2029,7 +2030,7 @@ function loginScreen() {
   ${must ? h`<p>أهلاً ${L(must.name || must.u)}. دي أول مرة تدخل، فاختار باسورد جديد ليك انت بس.</p>${pwIn('lp', 'الباسورد الجديد', 'new-password')}${pwIn('lq', 'الباسورد تاني', 'new-password')}`
     : h`${inU('lu', 'اليوزر نيم', V.lu || '')}${pwIn('lp', 'الباسورد')}`}
   <button class="big pri wide" style="margin-top:14px">${must ? 'احفظ وادخل' : 'ادخل'}</button>${must && h`<button type="button" class="big wide" style="margin-top:10px" data-act="lSwap">رجوع لتسجيل الدخول</button>`}
-  <p class="note" style="margin-top:12px">${linked() ? 'الحسابات مشتركة بين كل الأجهزة المتوصلة.' : 'الحسابات محفوظة على الجهاز ده بس.'}</p></form>`);
+  <p class="note" style="margin-top:12px">${linked() || central() ? 'نفس اليوزر والباسورد شغالين على أي موبايل أو كمبيوتر.' : 'الحسابات محفوظة على الجهاز ده بس.'}</p></form>`);
 }
 const INVITE = ['010e381d20d7d6977d28c712b87653e147da9a8cd07c26c40719cfffb6cf44ff'];
 // Devices where the prepared account was already created with the first role get the right one, once.
@@ -2040,11 +2041,16 @@ async function doLogin() {
   const pw = $('#lp').value, must = V.must && S.users.get(V.must), fail = m => { V.lErr = m; const keep = {}; main.querySelectorAll('input,select').forEach(x => { if (x.type !== 'password') keep[x.id] = x.value; }); loginScreen(); Object.keys(keep).forEach(k => { const x = $('#' + k); if (x) x.value = keep[k]; }); }; V.lErr = ''; V.lOk = '';
   if (must) { const b = badPw(pw, $('#lq').value); if (b) return fail(b); if (pwHash(pw, must.salt) === must.hash) return fail('اختار باسورد غير اللي الأدمن اداهولك.'); await saveUser(Object.assign({}, must, newPw(pw), { must: false })); setWho(must.u); V.must = ''; }
   else {
-    const u = userKey($('#lu').value); V.lu = u; let x = S.users.get(u);
+    const u = userKey($('#lu').value); let x; V.lu = u;
+    if (mustSign()) {
+      if (V.lBusy) return; if (!u || !pw) return fail('اكتب اليوزر نيم والباسورد.'); V.lBusy = true; const b = $('[data-login] .pri'); b.disabled = true; put(b, h`بيتوصّل، استنى لحظة…`); let m;
+      try { m = await signIn(u, latin(pw)); } catch (e) { console.warn(e); m = e instanceof Fail ? e.html : dbErr(e); } finally { V.lBusy = false; } V.lu = u; if (m) return fail(m);
+    }
+    x = S.users.get(u); if (isNet() && (!x || pwHash(pw, x.salt) !== x.hash)) { await syPoll(); x = S.users.get(u); }
     // A new device starts with one known account; it cannot be used until its password is changed.
-    if (!x && fresh() && u === 'admin' && latin(pw) === '123') { await saveUser(Object.assign({ u, name: '', role: 'dev', must: true, off: false, ts: Date.now() }, newPw('123'))); x = S.users.get(u); }
+    if (!x && !isNet() && fresh() && u === 'admin' && latin(pw) === '123') { await saveUser(Object.assign({ u, name: '', role: 'dev', must: true, off: false, ts: Date.now() }, newPw('123'))); x = S.users.get(u); }
     // Accounts prepared in advance: created at the first sign-in on a device, once.
-    if (!x && !S.meta.inv && INVITE.includes(pwHash(u + '|' + pw, 'invite'))) { await saveUser(Object.assign({ u, name: '', role: 'shift', all: true, must: true, off: false, ts: Date.now() }, newPw(pw))); await setMeta('inv', 2); x = S.users.get(u); }
+    if (!x && !isNet() && !S.meta.inv && INVITE.includes(pwHash(u + '|' + pw, 'invite'))) { await saveUser(Object.assign({ u, name: '', role: 'shift', all: true, must: true, off: false, ts: Date.now() }, newPw(pw))); await setMeta('inv', 2); x = S.users.get(u); }
     if (!x || pwHash(pw, x.salt) !== x.hash) return fail('اليوزر نيم أو الباسورد غلط.'); if (x.off) return fail(x.wait ? 'حسابك مستني الموافقة. كلّم الأدمن.' : 'الحساب ده موقوف. كلّم الأدمن.'); if (S.meta.shut && x.role !== 'dev') return fail('البرنامج مقفول دلوقتي. كلّم الديفلوبر.'); if (x.must) { V.must = u; return loginScreen(); } setWho(u);
   }
   go('home'); readRoute(); render(); scrollTo(0, 0);
@@ -2672,11 +2678,25 @@ const LOCAL = new Set(['cur', 'dir', 'net', 'dev', 'regDef', 'joined']), LITE = 
 // The online database only answers to its private link code. The key below is public by design and opens nothing alone.
 const NET = { url: 'https://nepirnugkuwgtswptywv.supabase.co/rest/v1/rpc/', key: 'sb_publishable_I-NiiOOYtVIMt_F2_Ad-FA_lHnWKuwi' };
 const isNet = () => !!S.meta.net, linked = () => !!(S.meta.net || S.meta.dir);
-async function rpc(fn, args) {
+async function rpc(fn, args, bare) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 25000); let r, j;
-  try { r = await fetch(NET.url + fn, { method: 'POST', signal: c.signal, cache: 'no-store', headers: { apikey: NET.key, 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ p_code: S.meta.net }, args)) }); j = await r.text(); j = j ? JSON.parse(j) : null; }
+  try { r = await fetch(NET.url + fn, { method: 'POST', signal: c.signal, cache: 'no-store', headers: { apikey: NET.key, 'content-type': 'application/json' }, body: JSON.stringify(Object.assign(bare ? {} : { p_code: S.meta.net }, args)) }); j = await r.text(); j = j ? JSON.parse(j) : null; }
   catch (e) { throw new Fail(h`مفيش اتصال بالإنترنت أو السيرفر مش بيرد.`); } finally { clearTimeout(t); }
+  if (!r.ok && !bare && isTok() && j && j.message === 'bad_code') { if (!SY.out) { SY.out = true; setWho(''); V.must = ''; V.lOk = 'ادخل تاني علشان الجهاز يتوصل بالداتابيز. شغلك محفوظ.'; setTimeout(render, 0); } throw new Fail(h`ادخل تاني باليوزر والباسورد.`); }
   if (!r.ok) throw new Fail(j && j.message === 'bad_code' ? h`لينك الداتابيز مش صح أو اتقفل.` : j && j.message === 'full' ? h`الداتابيز الأونلاين اتملت.` : h`السيرفر رجّع خطأ ${L(r.status)}.`); return j;
+}
+const isTok = () => String(S.meta.net || '').startsWith('s_');
+// On the HTTPS website there is one database for everybody: signing in with a username and password opens it on any device.
+const central = () => !!window.LS_CENTRAL || (location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !hosted);
+const mustSign = () => central() && !S.meta.dir && (!isNet() || !!SY.out);
+async function signIn(u, pw) {
+  const r = await rpc('ls_login', { p_user: u, p_pass: pw }, true);
+  if (r.st !== 'ok') return { bad: 'اليوزر نيم أو الباسورد غلط.', lock: 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.', off: 'الحساب ده موقوف. كلّم الأدمن.', wait: 'حسابك مستني الموافقة. كلّم الأدمن.' }[r.st] || 'اليوزر نيم أو الباسورد غلط.';
+  await needDev(); const again = isNet(), save = () => raw(['meta'], t => { t.objectStore('meta').put({ k: 'net', v: r.token }); }); SY.on = true; SY.name = '';
+  S.meta.net = r.token;
+  try { if (again) { await save(); SY.out = false; await (queue = queue.then(syStart)); } else { await (queue = queue.then(() => seedOrTake(true, ['dev', 'admin'].includes(r.role)))); await save(); SY.out = false; } }
+  catch (e) { queue = Promise.resolve(); if (!again) { SY.on = false; SY.st = 'off'; delete S.meta.net; } else SY.out = true; throw e; }
+  syDraw(); return '';
 }
 const canDir = () => 'showDirectoryPicker' in window, dirOk = { mode: 'readwrite' }, pause = n => new Promise(r => setTimeout(r, n));
 const newFile = () => 'ls_' + S.meta.dev + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jsonl';
@@ -2769,17 +2789,27 @@ const stRow = () => h`<dt>الحالة</dt><dd>${SY.st === 'ok' ? 'متوصل' :
 const netState = () => !isNet() ? h`<p>مش متوصلة على الجهاز ده.</p>` : h`<dl class="kv">${stRow()}</dl>`;
 const whereNote = () => isNet() ? 'البيانات مشتركة على الداتابيز الأونلاين.' : S.meta.dir ? 'البيانات مشتركة على الفولدر.' : 'البيانات على الجهاز ده بس.';
 const joinUrl = () => location.origin + location.pathname + '#/join/' + S.meta.net;
-const netCard = () => h`<div class="card" id="netC"><h2>٦. الداتابيز الأونلاين</h2><p class="note">كل موبايل أو كمبيوتر يفتح اللينك السري بيشتغل على نفس البيانات والمستخدمين، من أي مكان فيه إنترنت.</p><div id="syn">${netState()}</div>
-  ${isNet() ? h`<button type="button" class="wide pri" data-act="netCopy">انسخ اللينك السري</button><button type="button" class="wide" style="margin-top:8px" data-act="netOff">افصل الجهاز ده</button><p class="note">اللي معاه اللينك السري يقدر يوصل للبيانات. ابعته للي محتاجينه بس.</p>` : h`<label for="nlk">اللينك السري</label><input id="nlk" class="ltr" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="wide pri" style="margin-top:8px" data-act="netGo">وصّل الداتابيز</button>`}</div>`;
+const netCard = () => h`<div class="card" id="netC"><h2>٦. الداتابيز الأونلاين</h2><p class="note">${central() ? 'داتابيز واحدة لكل الناس. أي موبايل أو كمبيوتر يدخل باليوزر والباسورد بيشتغل عليها على طول.' : 'كل موبايل أو كمبيوتر يفتح اللينك السري بيشتغل على نفس البيانات والمستخدمين، من أي مكان فيه إنترنت.'}</p><div id="syn">${netState()}</div>
+  ${isTok() ? '' : isNet() ? h`<button type="button" class="wide pri" data-act="netCopy">انسخ اللينك السري</button><button type="button" class="wide" style="margin-top:8px" data-act="netOff">افصل الجهاز ده</button><p class="note">اللي معاه اللينك السري يقدر يوصل للبيانات. ابعته للي محتاجينه بس.</p>` : h`<label for="nlk">اللينك السري</label><input id="nlk" class="ltr" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="wide pri" style="margin-top:8px" data-act="netGo">وصّل الداتابيز</button>`}</div>`;
 const syState = () => !S.meta.dir ? h`<p>مفيش فولدر متوصل.</p>` : h`<dl class="kv"><dt>الفولدر</dt><dd>${L(S.meta.dir ? S.meta.dir.name : '-')}</dd>${stRow()}</dl>`;
 const syCard = () => h`${netCard()}<div class="card"><h2>٧. الفولدر المشترك</h2><p class="note">اختار فولدر على الجهاز أو على سيرفر المصنع. كل كمبيوتر يختار نفس الفولدر بيشتغل على نفس البيانات والمستخدمين.</p><div id="syc">${syState()}</div>
   ${isNet() ? h`<div class="info">الجهاز ده متوصل بالداتابيز الأونلاين. علشان تستخدم فولدر، افصلها الأول.</div>` : canDir() ? h`<button type="button" class="wide pri" data-act="dirPick">${!S.meta.dir ? 'اختار الفولدر' : 'غيّر الفولدر'}</button>${S.meta.dir && h`<button type="button" class="wide" style="margin-top:8px" data-act="dirOff">افصل الفولدر</button>`}<p class="note">أي حد يقدر يفتح الفولدر ده يقدر يقرا البيانات. خلّي صلاحياته من الـ IT للي محتاجينه بس.</p>` : h`<div class="warn">المتصفح ده مش بيسمح للموقع يفتح فولدر. افتحه من Chrome أو Edge على الكمبيوتر، ومن لينك HTTPS.</div>`}</div>`;
 // Link this device: take what is already there, or send this device's data when there is nothing yet.
-async function seedOrTake(full) {
-  const names = Object.keys(STORES).filter(n => n !== 'out');
-  if (full) await raw(['out'], t => { t.objectStore('out').clear(); });
-  else { const data = await Promise.all(names.map(all)), ls = []; names.forEach((s, i) => data[i].forEach(v => { const k = v[STORES[s].keyPath]; if (!(s === 'meta' && LOCAL.has(k))) ls.push({ t: stamp(), s, o: 'p', k, v }); })); await raw(['out'], t => { const o = t.objectStore('out'); o.clear(); for (let i = 0; i < ls.length; i += 400) o.add({ l: ls.slice(i, i + 400) }); }); }
-  await syStart(); if (SY.st === 'ok') { S.meta.joined = 1; await raw(['meta'], t => { t.objectStore('meta').put({ k: 'joined', v: 1 }); }); } if (full) { setWho(''); V.must = ''; V.lu = ''; } render(); syDraw();
+// Whatever this device already has is added to the shared data: nothing local is lost, and a shared record is never overwritten.
+async function seedOrTake(full, boss) {
+  const names = Object.keys(STORES).filter(n => n !== 'out'), data = await Promise.all(names.map(all)), r = full ? await readAll() : null, ls = []; let n = 0;
+  names.forEach((s, i) => data[i].forEach(v => {
+    let k = v[STORES[s].keyPath]; if (s === 'meta' && (LOCAL.has(k) || (full && ['inv', 'shut'].includes(k)))) return;
+    if (full) {
+      if (s === 'scans' && k < 1e9) { v = Object.assign({}, v, { id: k = scanId() }); } if (['users', 'meta'].includes(s) && !boss) return;
+      const was = r.ver.get(s + '|' + k); if (was && !(s === 'users' && was.o === 'p' && was.v.must && !v.must && was.v.role !== 'dev')) return;
+      if (s === 'users') { if (v.role === 'dev') return; if (was) v = Object.assign({}, was.v, { salt: v.salt, hash: v.hash, must: false }); } if (s !== 'users' && s !== 'meta') n++;
+    }
+    ls.push({ t: stamp(), s, o: 'p', k, v });
+  }));
+  if (full && r.clr.size) ls.forEach(l => { const c = r.clr.get(l.s); if (c && l.t <= c) l.t = stamp(); });
+  await raw(['out'], t => { const o = t.objectStore('out'); o.clear(); for (let i = 0; i < ls.length; i += 400) o.add({ l: ls.slice(i, i + 400) }); });
+  await syStart(); if (SY.st === 'ok') { S.meta.joined = 1; await raw(['meta'], t => { t.objectStore('meta').put({ k: 'joined', v: 1 }); }); } if (full) { setWho(''); V.must = ''; V.lu = ''; if (n) toast(h`اتضاف ${L(n0(n))} سجل من الجهاز ده للداتابيز الموحدة.`, 8000); } render(); syDraw();
 }
 const needDev = async () => { if (!S.meta.dev) { S.meta.dev = hex(crypto.getRandomValues(new Uint8Array(5))); await raw(['meta'], t => { t.objectStore('meta').put({ k: 'dev', v: S.meta.dev }); }); } };
 async function netJoin(code) {
@@ -2787,13 +2817,15 @@ async function netJoin(code) {
   await needDev(); const was = S.meta.net; let r; S.meta.net = code; try { r = await readAll(); } catch (e) { was ? S.meta.net = was : delete S.meta.net; V.join = ''; await ask(h`<h2>مقدرناش نوصّل الداتابيز</h2><p>${e instanceof Fail ? e.html : L(e.name)}</p>`, 'تمام', ''); return; }
   const back = () => { was ? S.meta.net = was : delete S.meta.net; }, full = r.ver.size > 0, mine = S.users.size > 0 || S.scans.length > 0 || S.trolleys.size > 0 || S.rowById.size > 0;
   if (!full && !isDev()) { back(); V.join = code; await ask(h`<h2>الداتابيز لسه فاضية</h2><p>افتح اللينك ده الأول من الجهاز اللي عليه البيانات، وادخل بحساب الديفلوبر.</p>`, 'تمام', ''); return; }
-  V.join = ''; if ((!full || mine) && !await ask(full ? h`<h2>توصّل الجهاز ده بالداتابيز الأونلاين؟</h2><p>الجهاز ده هيشتغل على البيانات المشتركة، <b>والبيانات اللي على الجهاز ده دلوقتي هتتشال</b>. بعدها ادخل بيوزر من الداتابيز المشتركة.</p>` : h`<h2>ترفع بيانات الجهاز ده؟</h2><p>كل البيانات والمستخدمين اللي على الجهاز ده هيترفعوا أونلاين، ويبقوا الأساس لكل الأجهزة.</p>`, full ? 'وصّل' : 'ارفع', 'رجوع', full)) return back();
+  V.join = ''; if ((!full || mine) && !await ask(full ? h`<h2>توصّل الجهاز ده بالداتابيز الأونلاين؟</h2><p>الجهاز ده هيشتغل على البيانات المشتركة، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من الداتابيز المشتركة.</p>` : h`<h2>ترفع بيانات الجهاز ده؟</h2><p>كل البيانات والمستخدمين اللي على الجهاز ده هيترفعوا أونلاين، ويبقوا الأساس لكل الأجهزة.</p>`, full ? 'وصّل' : 'ارفع')) return back();
   SY.on = true; SY.name = ''; delete S.meta.joined; await raw(['meta'], t => { t.objectStore('meta').put({ k: 'net', v: code }); t.objectStore('meta').delete('joined'); });
-  toast(h`بيتوصّل، استنى لحظة…`, 20000); try { await (queue = queue.then(() => seedOrTake(full))); if (SY.st === 'ok') toast(h`الداتابيز الأونلاين اتوصّلت.`); } catch (e) { queue = Promise.resolve(); syFail(e); }
+  toast(h`بيتوصّل، استنى لحظة…`, 20000); try { await (queue = queue.then(() => seedOrTake(full, isDev()))); if (SY.st === 'ok') toast(h`الداتابيز الأونلاين اتوصّلت.`); } catch (e) { queue = Promise.resolve(); syFail(e); }
 }
 // #/join/<code>: the code is taken out of the address at once. It is never sent anywhere except to the database.
 const linkOf = x => (/#\/join\/([\w-]{16,})/.exec(x) || /^\s*([\w-]{16,})\s*$/.exec(x) || [])[1] || '';
 function joinHash() { const c = linkOf(location.hash); if (!c) return false; history.replaceState(null, '', location.pathname + '#/home'); V.join = c; return true; }
+// A device that was signed in on its own data signs in once more, and its data joins the shared database.
+function bootSign() { if (mustSign() && who && !V.join) { setWho(''); V.lOk = 'الداتابيز بقت واحدة لكل الناس. ادخل مرة واحدة على الجهاز ده، واللي متسجل عليه هيتضاف ليها.'; } }
 async function syBoot() { if (V.join) { const c = V.join; if (S.meta.net !== c) { setTimeout(() => netJoin(c).catch(syFail), 50); } else V.join = ''; } if (S.meta.net) { SY.on = true; try { await syStart(); SY.dirty = true; syShow(); } catch (e) { syFail(e); } return syDraw(); }
   if (!S.meta.dir) return; SY.on = true; try { if (await S.meta.dir.queryPermission(dirOk) !== 'granted') { SY.st = 'ask'; return syDraw(); } await syStart(); render(); } catch (e) { syFail(e); } syDraw(); }
 Object.assign(ACT, {
@@ -2805,12 +2837,12 @@ Object.assign(ACT, {
     let d; try { d = await showDirectoryPicker({ mode: 'readwrite', id: 'leadstore' }); } catch (e) { if (e.name !== 'AbortError') toast(h`المتصفح ما قدرش يفتح الفولدر: ${L(e.name)}`, 9000); return; }
     const was = S.meta.dir; await needDev();
     S.meta.dir = d; let r; try { r = await readAll(); } catch (e) { S.meta.dir = was; toast(h`مقدرناش نقرا الفولدر: ${L(e.name)}`, 9000); return; }
-    const full = r.ver.size > 0, fine = await ask(full ? h`<h2>الفولدر ده فيه بيانات</h2><p>الجهاز ده هيشتغل على بيانات الفولدر، <b>والبيانات اللي على الجهاز ده دلوقتي هتتشال</b>. بعدها ادخل بيوزر من اللي في الفولدر.</p>` : h`<h2>الفولدر ده فاضي</h2><p>هننسخ فيه كل البيانات والمستخدمين اللي على الجهاز ده، ويبقى هو الأساس لكل الأجهزة.</p>`, full ? 'استخدم بيانات الفولدر' : 'ابدأ', 'رجوع', full);
+    const full = r.ver.size > 0, fine = await ask(full ? h`<h2>الفولدر ده فيه بيانات</h2><p>الجهاز ده هيشتغل على بيانات الفولدر، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من اللي في الفولدر.</p>` : h`<h2>الفولدر ده فاضي</h2><p>هننسخ فيه كل البيانات والمستخدمين اللي على الجهاز ده، ويبقى هو الأساس لكل الأجهزة.</p>`, full ? 'استخدم بيانات الفولدر' : 'ابدأ');
     if (!fine) { S.meta.dir = was; if (!was) delete S.meta.dir; return; }
     SY.on = true; SY.nosave = false; delete S.meta.joined; SY.name = '';
     try { await raw(['meta'], t => { t.objectStore('meta').put({ k: 'dir', v: d }); }); } catch (_) { SY.nosave = true; }
     try {
-      await (queue = queue.then(() => seedOrTake(full))); toast(SY.nosave ? h`الفولدر اتوصّل، بس المتصفح مش هيفتكره المرة الجاية.` : h`الفولدر اتوصّل.`);
+      await (queue = queue.then(() => seedOrTake(full, isDev()))); toast(SY.nosave ? h`الفولدر اتوصّل، بس المتصفح مش هيفتكره المرة الجاية.` : h`الفولدر اتوصّل.`);
     } catch (e) { queue = Promise.resolve(); syFail(e); }
   },
   async dirOff() { if (!await ask(h`<h2>تفصل الفولدر؟</h2><p>البيانات هتفضل في الفولدر ونسخة منها على الجهاز ده، بس مش هيتحدّثوا مع بعض.</p>`, 'افصل الفولدر', 'رجوع', true)) return; await flush(); await unlink(); }
@@ -4551,14 +4583,27 @@ const EN = {
 "مفيش قايمة تجهيز":"No kitting list",
 "مفيش.":"None.",
 "نزّل إكسل فاضي":"Download empty Excel",
-"نزّل إكسل فاضي:":"Download empty Excel:"
+"نزّل إكسل فاضي:":"Download empty Excel:",
+"ادخل تاني علشان الجهاز يتوصل بالداتابيز. شغلك محفوظ.":"Sign in again to link this device to the database. Your work is saved.",
+"ادخل تاني باليوزر والباسورد.":"Sign in again with your username and password.",
+"محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.":"Too many wrong tries. Wait 15 minutes and try again.",
+"سجل من الجهاز ده للداتابيز الموحدة.":"records from this device were added to the shared database.",
+"اتضاف":"Added",
+"، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من الداتابيز المشتركة.":", and what is saved on it now is added to them. Then sign in with a user from the shared database.",
+"، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من اللي في الفولدر.":", and what is saved on it now is added to it. Then sign in with a user from the folder.",
+"داتابيز واحدة لكل الناس. أي موبايل أو كمبيوتر يدخل باليوزر والباسورد بيشتغل عليها على طول.":"One database for everyone. Any phone or computer works on it as soon as someone signs in.",
+"الداتابيز بقت واحدة لكل الناس. ادخل مرة واحدة على الجهاز ده، واللي متسجل عليه هيتضاف ليها.":"There is now one database for everyone. Sign in once on this device, and what is saved on it is added.",
+"اكتب اليوزر نيم والباسورد.":"Type the username and password.",
+"نفس اليوزر والباسورد شغالين على أي موبايل أو كمبيوتر.":"The same username and password work on any phone or computer.",
+"الجهاز ده هيشتغل على البيانات المشتركة، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من الداتابيز المشتركة.":"This device will work on the shared data, and what is saved on it now is added to it. Then sign in with a user from the shared database.",
+"الجهاز ده هيشتغل على بيانات الفولدر، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من اللي في الفولدر.":"This device will work on the folder data, and what is saved on it now is added to it. Then sign in with a user from the folder."
 };
 /* ===== 10. Start ===== */
 (async () => {
   try { await loadAll(); } catch (e) {
     console.error(e); put(main, h`<div class="err"><h2>التطبيق مش قادر يفتح التخزين</h2><p>المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.</p><p>${L(e.message || e.name)}</p></div>`); return;
   }
-  await fixInvite().catch(console.error); { const u = S.meta.lay && upLay(S.meta.lay); if (u) await putLay(u.items, u.gap, undefined, true).catch(console.error); } setLang(lang); joinHash(); readRoute(); render(); syBoot();
+  await fixInvite().catch(console.error); { const u = S.meta.lay && upLay(S.meta.lay); if (u) await putLay(u.items, u.gap, undefined, true).catch(console.error); } setLang(lang); joinHash(); readRoute(); bootSign(); render(); syBoot();
 })();
 </script>
 <!-- @zxing/library 0.21.3, MIT License, https://github.com/zxing-js/library - barcode reader, run only when the camera is opened in a browser without its own -->
