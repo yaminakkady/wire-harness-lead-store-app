@@ -15,6 +15,11 @@ Trolley completeness check for a wire-harness lead store: scan a trolley, scan e
 - **Week and batch dashboard** under the layout, read from the MLS `Job_Mark` (for example `CPS WK51.P2`): filled, issued, missing, trend and codes that will miss their time.
 - **VSM** is worked out from the log, the MLS times and the layout; only what the data cannot know is typed in.
 - **Trolley database** decides which codes each trolley carries (shift leader and up). On the floor, operators only scan the trolley and then the tickets.
+- **Tabs**: every page, table and record has its own address and tab. Ctrl-click or middle-click opens it in a new browser tab.
+- **Connected databases**: tap a trolley, code or job in any table to see everything linked to it.
+- **Empty Excel files**: each import has a "Download empty Excel" button. The filled file goes back in at the same place, headers unchanged.
+- **Team list**: upload people by ID. New people wait for approval; people no longer on the list are switched off, never deleted.
+- **Camera** needs HTTPS. Browsers with no barcode reader of their own (Safari on iPhone) use the ZXing library (MIT) at the end of `index.html`.
 - **Select or hold any text** to copy it.
 - **Circuits are fixed:** an import adds codes; it asks before changing the circuits of a saved code.
 - The layout map and VSM numbers come from the layout workbook you import; no factory data is in this repository.
