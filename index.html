@@ -62,7 +62,7 @@ input.scan,input.ltr,textarea{direction:ltr;text-align:left;font-family:ui-monos
 input::placeholder,textarea::placeholder{color:#5b6880;font-size:15px;font-family:"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif}
 textarea{min-height:120px;white-space:pre;overflow:auto}
 label{display:block;font-weight:600;margin:8px 0 4px}
-.file{margin:0 0 8px;border-color:var(--nav);color:var(--nav)}.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}.file:has(+.vh:focus-visible){outline:3px solid #1d6fd1}
+.file{margin:0 0 8px;border-color:var(--nav);color:var(--nav)}.pwS{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;font-weight:400}.pwS input{width:24px;height:24px;min-height:0;margin:0;flex:none}.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);contain:strict}.file:has(+.vh:focus-visible){outline:3px solid #1d6fd1}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
 .scanbar{display:flex;gap:6px;margin:0}.scanbar input{flex:1;min-width:0;border:2px solid var(--nav);font-size:18px}
 .scanbar button{flex:none;min-width:52px;padding:4px 8px;font-size:15px}.scanbar button[aria-pressed=true]{background:var(--teal2)}
@@ -2040,7 +2040,8 @@ function pwHash(pw, salt) { const s = new TextEncoder().encode(salt + '|' + lati
 const newPw = pw => { const salt = hex(crypto.getRandomValues(new Uint8Array(12))); return { salt, hash: pwHash(pw, salt) }; };
 const userKey = v => latin(v).trim().toLowerCase().replace(/\s+/g, ' ');
 async function saveUser(x) { await tx(['users'], t => { t.objectStore('users').put(x); }); S.users.set(x.u, x); tell(); }
-const pwIn = (id, l, ac = 'current-password') => h`<label for="${id}">${l}</label><input id="${id}" class="ltr" type="password" autocomplete="${ac}">`;
+const pwIn = (id, l, ac = 'current-password') => h`<label for="${id}">${l}</label><input id="${id}" class="ltr" type="password" autocomplete="${ac}">${id === 'lp' && h`<label class="pwS"><input id="lpS" type="checkbox" data-pws> اظهر الباسورد</label>`}`;
+document.addEventListener('change', e => { if (e.target.matches('[data-pws]')) for (const i of document.querySelectorAll('#lp,#lq')) i.type = e.target.checked ? 'text' : 'password'; });
 // Until this device has a developer account, the developer can still start one here.
 const fresh = () => ![...S.users.values()].some(x => x.role === 'dev');
 const inU = (id, l, v = '') => h`<label for="${id}">${l}</label><input id="${id}" class="ltr" autocomplete="${id === 'lu' ? 'username' : 'off'}" autocapitalize="none" autocorrect="off" spellcheck="false" value="${v}">`;
@@ -5030,7 +5031,8 @@ const EN = {
 "يتفرج بس":"View only",
 "يتفرج بس للكل":"View only for all",
 "١. امسح الترولي":"1. Scan the trolley",
-"٢. امسح قايمة التجهيز":"2. Scan the kitting list"
+"٢. امسح قايمة التجهيز":"2. Scan the kitting list",
+"اظهر الباسورد":"Show password"
 };
 /* ===== 10. Start ===== */
 (async () => {
