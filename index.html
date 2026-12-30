@@ -238,7 +238,13 @@ const loose = v => keyOf(v).replace(/[^\p{L}\p{N}]/gu, '');               // pun
 const lenKey = v => { const n = num(v); return n === null ? keyOf(v) : String(Math.round(n * 100) / 100); };
 const termKey = v => { const k = keyOf(v).replace(/\.0+$/, ''); return /^(|-+|0+|N\/?A|NULL|NONE|X)$/.test(k) ? '' : k; };
 // "12345-A6B70       K   0003" on MLS reports is the code plus an issue suffix; tickets print the code alone.
-const codeKey = v => { const s = latin(v).trim().toUpperCase().replace(/\s+/g, ' '), m = /^(\S{6,}) ([A-Z]{1,2} ?\d{3,4}[A-Z]?)$/.exec(s); return m ? m[1] : s.replace(/ /g, ''); };
+const codeKey = v => { const s = latin(v).trim().toUpperCase().replace(/\s+/g, ' '), m = /^(\S{6,}) ([A-Z]{1,2} ?\d{3,4}[A-Z]?|00 \d{4})$/.exec(s); return m ? m[1] : s.replace(/ /g, ''); };
+// Product_no_list: every code is a 26-character block (18 code, 4 revision, 4 digits). One MLS export puts commas between
+// the blocks, the other glues them together. Text that is not made of such blocks is read by commas, as before.
+const codeList = v => uniq(String(v ?? '').split(',').flatMap(x => {
+  const s = latin(x).replace(/\s/g, ' ').trimStart().toUpperCase(), b = s.match(/.{1,26}/g) || [];
+  return b.length && b.every(k => k.length === 26 && /^[^\s]+ *$/.test(k.slice(0, 18)) && /^(?:[A-Z]{1,2}|\d{2})$/.test(k.slice(18, 22).trim()) && /^\d{4}$/.test(k.slice(22))) ? b.map(k => k.slice(0, 18).trim()) : [codeKey(x)];
+}).filter(Boolean));
 const trKey = v => { const k = keyOf(v); return /^\d+$/.test(k) ? String(Number(k)) : k; };
 
 /* ===== 2. IndexedDB ===== */
@@ -671,7 +677,7 @@ function readMls({ rows, hd }) {
     const s = keyOf(g(r, 's')); if (!s) { skipped++; continue; } n++;
     let j = jobs.get(s);
     if (!j) { let dt = g(r, 'dt'); const dn = num(dt); if (dn > 30000 && dn < 80000) dt = new Date(Math.round((dn - 25569) * 864e5)).toISOString().slice(0, 16).replace('T', ' ');
-      jobs.set(s, j = { s, n: 0, bq: [], p: codeKey(g(r, 'p')), ps: uniq(g(r, 'list').split(',').map(codeKey).filter(Boolean)), tw: !!g(r, 'wB') || /twist/i.test(g(r, 'ty')), common: g(r, 'common'), mk: (g(r, 'mk') || g(r, 'wo')).replace(/\s+/g, ' ').trim(), pq: num(g(r, 'pq')), aq: num(g(r, 'aq')), dt, wA: g(r, 'wA'), lA: g(r, 'lA'), tA: g(r, 'tA'), sA: g(r, 'sA'), tB: g(r, 'tB'), sB: g(r, 'sB'), sC: g(r, 'sC'), sD: g(r, 'sD'), wB: g(r, 'wB'), lB: g(r, 'lB'), m: uniq(mach.map(i => (r[i] || '').toUpperCase()).filter(Boolean)).join(' ') }); }
+      jobs.set(s, j = { s, n: 0, bq: [], p: codeKey(g(r, 'p')), ps: codeList(g(r, 'list')), tw: !!g(r, 'wB') || /twist/i.test(g(r, 'ty')), common: g(r, 'common'), mk: (g(r, 'mk') || g(r, 'wo')).replace(/\s+/g, ' ').trim(), pq: num(g(r, 'pq')), aq: num(g(r, 'aq')), dt, wA: g(r, 'wA'), lA: g(r, 'lA'), tA: g(r, 'tA'), sA: g(r, 'sA'), tB: g(r, 'tB'), sB: g(r, 'sB'), sC: g(r, 'sC'), sD: g(r, 'sD'), wB: g(r, 'wB'), lB: g(r, 'lB'), m: uniq(mach.map(i => (r[i] || '').toUpperCase()).filter(Boolean)).join(' ') }); }
     if (!j.n) { if (!j.ps.length && j.p) j.ps = [j.p]; const X = [['ta', 'tb'], ['aa', 'ab'], ['ba', 'bb']].map(x => x.map(f => g(r, f))); j.pairs = (j.tw ? X : [X[1]]).filter(x => x[0] && x[1]); if (j.tw && j.pairs.length < 3) j.pairs = []; ['wA', 'wB', 'common'].forEach(f => { j[f] = j[f].replace(/\s+/g, ' ').trim(); }); if (!j.pairs.length) delete j.pairs; if (X[0][0] && X[0][1]) j.twp = X[0]; }
     if (!j.tm) j.tm = tm.map(i => i < 0 ? null : timeOf(r[i]));
     j.n++; j.st = g(r, 'st') || j.st || ''; const b = num(g(r, 'bq')); if (b > 0 && !j.bq.includes(b)) j.bq.push(b); else if (!b && /,/.test(g(r, 'bq'))) nums(g(r, 'bq')).forEach(x => { if (!j.bq.includes(x)) j.bq.push(x); });
