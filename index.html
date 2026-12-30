@@ -265,7 +265,8 @@ async function tx(stores, fn, mode = 'readwrite', retry = true, plain = false) {
       t.oncomplete = () => { ok(typeof out === 'function' ? out() : out); if (ls.length) { ls.forEach(l => note(l.o === 'c' ? l : { t: l.t, s: l.s, k: l.k }, SY.ver, SY.clr)); syPush(); } };
       t.onabort = () => no(t.error || new Error('aborted'));
       t.onerror = () => {};
-      try { out = fn(log ? spy(t, ls) : t); if (ls.length) t.objectStore('out').add({ l: ls }); } catch (e) { try { t.abort(); } catch (_) {} no(e); }
+      // The server refuses a file over 2 MB, so a big import leaves in parts.
+      try { out = fn(log ? spy(t, ls) : t); if (ls.length) { let part = [], size = 0; const o = t.objectStore('out'); for (const x of ls) { const n = JSON.stringify(x).length; if (part.length && size + n > 4e5) { o.add({ l: part }); part = []; size = 0; } part.push(x); size += n; } o.add({ l: part }); } } catch (e) { try { t.abort(); } catch (_) {} no(e); }
     });
   } catch (e) {
     // iOS drops the connection when the page sleeps: reopen once.
