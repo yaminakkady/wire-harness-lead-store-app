@@ -14,3 +14,13 @@ Read `README.md` first. The app is one file, `index.html`, with no build step fo
 - Layout: areas of one floor stand side by side; the new floor is drawn below the present one (a Setup option puts it on the right). The shift leader office comes first, then trolley 1. Zone names are shown in full, and every trolley shows its code and percent.
 - The operator's scan screen shows only the trolley, the code and the scan box.
 - This repository is public: no factory data, names, passwords, server paths or secret links.
+
+## Pages and scan flow
+- The app looks and moves like a normal website: a menu bar of pages on top (never at the side), no tabs inside the page. The earlier look and the earlier scan screen stay under Setup > screen options.
+- The layout page keeps the distribution of the layout file exactly: same areas side by side, same rows and order, office and walkways. Only the look may change.
+- The layout page is one screen: a summary, then the floor in the drawing's own look. A short project name stands once over trolleys that stand together; each trolley shows only its number, percent, state, late mark and new or old CPS. Everything else opens on a press.
+- A trolley can hold several derivatives. Each has its own quantity and tickets; the trolley is complete only when all of them are.
+- The build plan sets the codes of the week by shift, the kitting list is the fixed database of circuits, and the CPS (MLS report) is the daily work. Loading a CPS never changes the kitting lists and keeps the jobs of the earlier CPS. A code without a kitting list is shown as such, never filled in.
+- Scan order: trolley, project (filled from the trolley database when known), derivative, quantity, tickets. A circuit is complete only when its tickets add up to the quantity typed for the trolley; the trolley is complete only when every circuit is.
+- Ticket code: 9 characters of the MLS job, a letter if the job was split, then 3 digits for the ticket number. The same ticket is never accepted twice, on any trolley.
+- Nothing goes to `main` before the owner has seen it: every push to `main` publishes.
