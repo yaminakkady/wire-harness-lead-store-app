@@ -172,6 +172,9 @@ h1,h2{color:var(--nav)}.hero h1{color:#fff}
 #pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 26px #0f2a5c55;padding:8px}#pick[hidden]{display:none}#pick button{min-width:52px}#pick .pri{min-width:120px}dialog>#pick{bottom:20px}
 button{-webkit-touch-callout:none}main,#sheet,#pick{user-select:text;-webkit-user-select:text}
 .rg .rp{grid-column:1/-1;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+header .bk{display:flex;align-items:center;gap:4px;background:#fff;color:var(--nav);font-weight:800;padding:0 12px 0 8px}header .bk:active{background:#dfe6f1}
+.pl .cell .cd{position:absolute;inset:36px 0 auto;font-style:normal;font-size:19px;line-height:20px;height:40px;white-space:nowrap;letter-spacing:-1px;font-weight:700;color:#000;background:#ffffffd9;overflow:hidden}.pl .cell small{height:38px!important;font-size:25px!important}.pl .cell{padding-top:3px!important}.cell .cd{display:block;font-style:normal;font-size:11px;line-height:1.1}
+.bt{display:flex;align-items:center;gap:10px;margin-bottom:8px}.bt b{font-size:44px;line-height:1.1;color:var(--nav);flex:1}.bt small{font-size:18px}.bc{display:grid;gap:8px;margin-top:10px}.bc button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:72px;text-align:start}.bc b{font-size:clamp(22px,7vw,34px)}.bc span{font-weight:800;font-size:20px}.bc [aria-pressed=true]{background:var(--nav);color:#fff}
 #toast{z-index:50;pointer-events:none}@media(min-width:900px){#sheet.wide{width:min(94vw,1500px)}#sheet.wide .unit{max-width:none}#sheet.wide .pc{grid-template-columns:repeat(10,1fr)}}
 /* the plan looks like the factory's own sheet: cells touch, black lines, the sheet's colours */
 .pl .cell,.pl .cell.non,.pl .cell.full,.pl .cell.del,.ed .kt{border:3px solid #000;border-radius:0;background:#fff;color:#000;box-shadow:none}.pl .cell{font-size:34px;letter-spacing:-1.5px;white-space:nowrap;justify-content:flex-start;padding-top:12px;overflow:hidden}.pl .cell.non:not([style*=gradient]){background:#fff}.pl .cell small{position:absolute;inset:auto 0 0;height:50%;display:grid;place-items:center;font-size:28px;letter-spacing:-1px;font-weight:800;border-top:3px solid #000;color:#000;background:linear-gradient(0deg,#fbbf24 calc(var(--p)*1%),#fff 0)}.pl .cell.full small{background:var(--teal);color:#fff}.pl .cell.del small{background:var(--nav);color:#fff}.pl .cell.late{z-index:4;outline:10px solid #dc2626;box-shadow:0 0 0 16px #fff}
@@ -657,8 +660,9 @@ async function importKitOne(file) {
   k.docs.forEach((d, p) => S.kit.set(p, d)); S.meta.kitSum = sum; addPlans(pl); reindex(); recount();
 }
 const timeOf = s => { const n = num(s); if (n !== null) return n > 30000 && n < 80000 ? Math.round((n - 25569) * 864e5) : null; const d = Date.parse(String(s || '').trim().replace(' ', 'T') + 'Z'); return Number.isNaN(d) ? null : d; };
-async function importMls(file) {
-  const { rows, hd } = await pickTable(file, MLS, MLS_NAME, ['s', 'bq', 'p']), c = hd.col, g = (r, f) => c[f] === undefined ? '' : (r[c[f]] ?? '').trim();
+async function importMls(file) { return saveMls(readMls(await pickTable(file, MLS, MLS_NAME, ['s', 'bq', 'p'])), file.name); }
+function readMls({ rows, hd }) {
+  const c = hd.col, g = (r, f) => c[f] === undefined ? '' : (r[c[f]] ?? '').trim();
   // Columns that can tell where a job runs, so Komax / screen / kapa work can be labelled.
   const mach = hd.keys.map((k, i) => /mach|process|work|station|line|type|group|area|remark|desc|wire/.test(k) && i !== c.st ? i : -1).filter(i => i >= 0);
   const jobs = new Map(), st = {}, bq = {}, tm = ['lockeddt', 'cutdt', 'completedt'].map(k => hd.keys.indexOf(k)); let n = 0, skipped = 0;
@@ -669,11 +673,14 @@ async function importMls(file) {
       jobs.set(s, j = { s, n: 0, bq: [], p: codeKey(g(r, 'p')), ps: uniq(g(r, 'list').split(',').map(codeKey).filter(Boolean)), tw: !!g(r, 'wB') || /twist/i.test(g(r, 'ty')), common: g(r, 'common'), mk: (g(r, 'mk') || g(r, 'wo')).replace(/\s+/g, ' ').trim(), pq: num(g(r, 'pq')), aq: num(g(r, 'aq')), dt, wA: g(r, 'wA'), lA: g(r, 'lA'), tA: g(r, 'tA'), sA: g(r, 'sA'), tB: g(r, 'tB'), sB: g(r, 'sB'), sC: g(r, 'sC'), sD: g(r, 'sD'), wB: g(r, 'wB'), lB: g(r, 'lB'), m: uniq(mach.map(i => (r[i] || '').toUpperCase()).filter(Boolean)).join(' ') }); }
     if (!j.n) { if (!j.ps.length && j.p) j.ps = [j.p]; const X = [['ta', 'tb'], ['aa', 'ab'], ['ba', 'bb']].map(x => x.map(f => g(r, f))); j.pairs = (j.tw ? X : [X[1]]).filter(x => x[0] && x[1]); if (j.tw && j.pairs.length < 3) j.pairs = []; ['wA', 'wB', 'common'].forEach(f => { j[f] = j[f].replace(/\s+/g, ' ').trim(); }); if (!j.pairs.length) delete j.pairs; if (X[0][0] && X[0][1]) j.twp = X[0]; }
     if (!j.tm) j.tm = tm.map(i => i < 0 ? null : timeOf(r[i]));
-    j.n++; j.st = g(r, 'st') || j.st || ''; const b = num(g(r, 'bq')); if (b > 0 && !j.bq.includes(b)) j.bq.push(b);
+    j.n++; j.st = g(r, 'st') || j.st || ''; const b = num(g(r, 'bq')); if (b > 0 && !j.bq.includes(b)) j.bq.push(b); else if (!b && /,/.test(g(r, 'bq'))) nums(g(r, 'bq')).forEach(x => { if (!j.bq.includes(x)) j.bq.push(x); });
     const sn = g(r, 'st') || '—', bn = b > 0 ? String(b) : '—'; (st[sn] = st[sn] || { rows: 0, jobs: new Set() }).rows++; st[sn].jobs.add(s); bq[bn] = (bq[bn] || 0) + 1;
   }
   if (!n) throw new Fail(h`صف العناوين موجود بس مفيش ولا صف بيانات. البيانات القديمة زي ما هي.`);
-  const sum = { file: file.name, ts: Date.now(), rows: n, jobs: jobs.size, products: uniq([...jobs.values()].map(j => j.p).filter(Boolean)).length, skipped, codes: uniq([...jobs.values()].flatMap(j => j.ps)).length, cols: hd.names.filter(Boolean).length, st: Object.entries(st).map(([k, v]) => [k, v.rows, v.jobs.size]).sort((a, b) => b[1] - a[1]), bq: Object.entries(bq).sort((a, b) => b[1] - a[1]), lack: Object.keys(MLS_NAME).filter(f => c[f] === undefined).map(f => MLS_NAME[f]) }, pl = mlsPlans(jobs);
+  return { jobs, n, skipped, st, bq, hd, c };
+}
+async function saveMls({ jobs, n, skipped, st, bq, hd, c }, fname) {
+  const sum = { file: fname, ts: Date.now(), rows: n, jobs: jobs.size, products: uniq([...jobs.values()].map(j => j.p).filter(Boolean)).length, skipped, codes: uniq([...jobs.values()].flatMap(j => j.ps)).length, cols: hd.names.filter(Boolean).length, st: Object.entries(st).map(([k, v]) => [k, v.rows, v.jobs.size]).sort((a, b) => b[1] - a[1]), bq: Object.entries(bq).sort((a, b) => b[1] - a[1]), lack: Object.keys(MLS_NAME).filter(f => c[f] === undefined).map(f => MLS_NAME[f]) }, pl = mlsPlans(jobs);
   await tx(['jobs', 'meta', 'plans'], t => { pl.forEach(x => t.objectStore('plans').put(x)); const s = t.objectStore('jobs'); s.clear(); jobs.forEach(j => s.put(j)); t.objectStore('meta').put({ k: 'mlsSum', v: sum }); });
   S.jobs = jobs; S.meta.mlsSum = sum; addPlans(pl); reindex();
 }
@@ -685,7 +692,7 @@ const DEFAULT_LAYOUT = `trolley,zone,capacity
 151-180,Weld,10
 181-220,Splice,10
 221-255,APL,10
-256-300,Floor,10`;
+256-288,Floor,10`;
 function parseLayout(text) {
   const rows = parseTable(text), hd = findHeader(rows, { no: ['trolley', 'trolleyno', 'trolleynumber', 'number', 'no', 'رقمالترولي', 'الترولي', 'ترولي'], zone: ['zone', 'line', 'المنطقة', 'الخط'], cap: ['capacity', 'cap', 'السعة'] });
   const c = hd.n >= 2 ? hd.col : { no: 0, zone: 1, cap: 2 }, list = [], bad = [], seen = new Set();
@@ -996,7 +1003,7 @@ main.addEventListener('input', e => {
 main.addEventListener('keydown', e => {
   const el = e.target; if (e.key !== 'Enter' || !el.dataset || el.dataset.live === undefined) return; e.preventDefault();
   const typed = el.value.startsWith(fburst.base) ? el.value.slice(fburst.base.length) : el.value;
-  if (isBurst({ s: typed, at: fburst.at, t0: fburst.t0 })) { clearTimeout(el._t); el.value = fburst.base; if (['scan', 'trdb', 'gate'].includes(V.route)) onScan(typed); else toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
+  if (isBurst({ s: typed, at: fburst.at, t0: fburst.t0 })) { clearTimeout(el._t); el.value = fburst.base; if (['scan', 'trdb', 'gate', 'issue'].includes(V.route)) onScan(typed); else toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
   else el.blur();
 });
 function submitScan(i) { const raw = i.value; i.value = ''; if (raw.trim()) onScan(raw); }
@@ -1011,6 +1018,7 @@ async function routeScan(raw) {
   if (V.route === 'add') return findCode(raw);
   if (V.route === 'trdb') return regScan(raw);
   if (V.route === 'gate') return gScan(raw);
+  if (V.route === 'issue') return isScan(raw);
   if (V.route === 'test') { V.tRaw = raw; V.teach = null; V.tHist = [raw, ...V.tHist.filter(x => x !== raw)].slice(0, 8); return render(); }
 }
 // Camera: one ticket per tap, so the barcode and the QR of the same ticket are not counted twice.
@@ -1041,15 +1049,15 @@ function readRoute() {
 // On every page: say when it is view only, and let whoever manages permissions open them from here.
 function pageTop() {
   const p = (K2P.get(V.route) || '').split('.')[0]; if (!p || !allowed(V.route)) return; const a = acts(p);
-  if (a.length && !a.some(allowed)) main.insertAdjacentHTML('afterbegin', val(h`<div class="info" id="vo"><b>${L('View only')}</b> · تقدر تتفرج بس.</div>`));
-  if (!allowed('pgPm')) return; const t = document.createElement('div'), H = main.querySelector(':scope > h1'); t.className = 'pt'; t.innerHTML = val(h`<button type="button" class="pmb" data-act="pgPm" data-id="${p}">${icon('users')} ${L('Permissions')}</button>`);
+  if (a.length && !a.some(allowed)) main.insertAdjacentHTML('afterbegin', val(h`<div class="info" id="vo"><b>يتفرج بس</b> · تقدر تتفرج بس.</div>`));
+  if (!allowed('pgPm')) return; const t = document.createElement('div'), H = main.querySelector(':scope > h1'); t.className = 'pt'; t.innerHTML = val(h`<button type="button" class="pmb" data-act="pgPm" data-id="${p}">${icon('users')} الصلاحيات</button>`);
   if (H) { H.replaceWith(t); t.prepend(H); } else if (V.route === 'scan') main.append(t); else main.prepend(t);
 }
 function render() {
   if (!me()) { $('#tabs').hidden = true; return loginScreen(); } $('#nav').hidden = false; tabBar();
   setHide(); const t = cur(); main.className = (V.fresh ? 'in ' : '') + (['map', 'vsm', 'layedit', 'log'].includes(V.route) ? 'xl' : ''); V.fresh = false; put(main, allowed(V.route) ? VIEWS[V.route]() : h`<h1>مش مسموح</h1><div class="info">الشاشة دي محتاجة صلاحية أعلى. كلّم الأدمن.</div>`); pageTop(); headerBar();
   put($('#hR'), t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : h`مفيش ترولي مفتوح`);
-  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'map' && V.route === 'layedit') || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb', 'vsm', 'log', 'gate', 'dbs', 'me', 'users', 'rec'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${icon(r)}${n}${x > 0 && h`<em>${x}</em>`}</button>`;
+  const pend = t ? bucket(loadKey(t)).pend.size : 0, tab = (r, n, x) => h`<button type="button" data-go="${r}" ${V.route === r || (r === 'map' && V.route === 'layedit') || (r === 'more' && ['board', 'test', 'setup', 'totals', 'db', 'trdb', 'projdb', 'plandb', 'vsm', 'log', 'gate', 'issue', 'build', 'dbs', 'me', 'users', 'rec'].includes(V.route)) || (r === 'trolley' && V.route === 'add') ? new Safe('aria-current="page"') : ''}>${icon(r)}${n}${x > 0 && h`<em>${x}</em>`}</button>`;
   put($('#nav'), h`${tab('map', 'اللاي أوت')}${tab('trolley', 'الترولي')}${tab('scan', 'المسح')}${tab('queue', 'غير مطابق', pend)}${tab('finish', 'الإنهاء')}${tab('more', 'المزيد', allowed('uOk') ? waiting().length : 0)}`);
   $('#nav').style.gridTemplateColumns = `repeat(${$('#nav').querySelectorAll('button:not([hidden])').length}, 1fr)`;
   if (V.route === 'setup' && allowed('setup')) storageBox();
@@ -1156,9 +1164,10 @@ function findCode(raw) {
 
 /* ----- Scan ----- */
 VIEWS.scan = () => {
-  const t = cur(), open = t && t.status === 'open';
+  const t = cur();
   if (t && !t.codes.some(c => c.p === V.code)) V.code = ((t.codes.find(c => !c.closed) || t.codes[0]) || {}).p || '';
-  return h`<div class="stick"><div id="ban">${banHtml()}</div>${scanbar('امسح تيكت', false)}<div id="res">${resHtml()}</div></div><div id="cnt">${cntHtml()}</div><div id="chips">${chipsHtml()}</div>
+  if (simple()) return simpleScan(t);
+  return h`<div class="stick"><div id="ban">${banHtml()}</div>${allowed('doScan') && scanbar('امسح تيكت', false)}<div id="res">${resHtml()}</div></div><div id="cnt">${cntHtml()}</div><div id="chips">${chipsHtml()}</div>
   ${!t ? h`<div class="info">امسح الترولي الأول، وبعدين امسح الليدات.</div><button type="button" class="big pri wide" data-go="trolley">افتح ترولي</button>` : !t.codes.length ? h`<div class="info">الترولي مفيهوش أكواد.</div><button type="button" class="big pri wide" data-go="add">ضيف كود</button>` : h`
   <div class="row" style="margin-bottom:8px"><input class="ltr" data-live="rows" aria-label="فلترة الصفوف" placeholder="فلتر الصفوف" value="${V.filter}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" data-act="missOnly" aria-pressed="${String(V.missOnly)}">${V.missOnly ? 'اعرض كل الصفوف' : 'الناقص بس'}</button></div><div class="list" id="rows">${rowsHtml()}</div>`}${camNote()}`;
 };
@@ -1175,7 +1184,7 @@ function cntHtml() {
   return h`<div class="cnt"><div class="t"><b>${n0(s.done)}</b>صف كامل</div><div class="r"><b>${n0(s.miss)}</b>صف ناقص</div><div class="a"><b>${n0(s.pend)}</b>غير مطابق</div><div><b>${n0(s.dup)}</b>مكرر</div><div><b>${n0(s.rej)}</b>مرفوض</div></div>${s.out > 0 && h`<p class="note">خارج النطاق (اتعدّت وما اتحسبتش): ${L(s.out)}</p>`}`;
 }
 function chipsHtml() {
-  const t = cur(); if (!t || !t.codes.length) return '';
+  const t = cur(); if (!t || !t.codes.length) return ''; if (simple()) return bigCode(t);
   return h`<div class="chips">${t.codes.map(c => { const s = codeStat(t, c); return h`<button type="button" data-act="code" data-id="${c.p}" aria-pressed="${String(c.p === V.code)}">${L(c.p)}<span>${s.rows && !s.miss ? '✓ كامل' : s.pct === null ? '—' : L(s.pct + '%')}</span>${c.closed && ' (مقفول)'}</button>`; })}</div>`;
 }
 function rowsHtml() {
@@ -1197,7 +1206,7 @@ async function doScan(raw) {
     const st = T.job && T.job.st && !/complete/i.test(T.job.st) ? h` · حالة الشغل في MLS: ${L(T.job.st)}` : '', pq = T.F.qty ? num(T.F.qty.v) : null, diff = T.qs === 'mls' && pq && pq !== q ? h` · انتبه: المكتوب على التيكت ${L('Q ' + pq)}` : '', odd = !nums(scope().usual).includes(q) ? h` · مقاس ربطة مش معتاد` : '';
     sub = h`${t.codes.length > 1 && h`${L(r.p)} · `}${v.rows.length > 1 && h`تويست على ${L(v.rows.length)} صفوف · `}${L(r.w)} · طول ${L(r.l)} · ${L(`${n0(g)} / ${rq === null ? '?' : n0(rq)}`)}${v.res === 'over' ? ' · مقبولة بس أكتر من المطلوب' : rq !== null && g >= rq ? ' · الصف كمل ✓' : ''}${twin && h` · فيه صف تاني بنفس المواصفات لسه ناقص: دوس على الصف لو عايز تنقلها`}${!T.dk && ' · مفيش سيريال وترتيب في التيكت، فالتكرار ما اتراجعش'}${diff}${odd}${st}`;
   }
-  V.res = { res: v.res, title, sub: ['dup', 'rejected'].includes(v.res) ? 'ما اتحسبتش على الترولي' : sub, msg: v.msg };
+  V.res = { res: v.res, title, sub: ['dup', 'rejected'].includes(v.res) ? simple() ? 'ما اتحسبتش. امسح تاني.' : 'ما اتحسبتش على الترولي' : sub, msg: v.msg };
   // Touch only what changed: the list may hold 550 rows.
   if (V.route === 'scan') {
     showRes(); put($('#cnt'), cntHtml()); put($('#chips'), chipsHtml());
@@ -1238,15 +1247,15 @@ function queueOne(s) {
   return h`<h1>حدد صف التيكت</h1><div class="card"><p>ترولي ${L(s.tr)} · ${L(fmt(s.ts))}<br><span class="tag a">${WHY[s.why] || ''}</span></p>${factList(T)}<pre class="raw">${s.raw}</pre>
   ${!s.qty && h`<label for="qq">الكمية (مش مكتوبة في التيكت)</label><input id="qq" class="ltr" inputmode="numeric" value="${V.qQty || ''}">`}
   <div class="row"><button type="button" class="dan" data-act="qDrop">استبعد المسحة</button><button type="button" data-act="qBack">رجوع للقايمة</button></div></div>
-  ${T.twist && h`<div class="info">ده تيكت تويست. لو بيغطي أكتر من صف (السلكين وصف التويست)، اختارهم مع بعض. <button type="button" class="wide" data-act="qTwist" aria-pressed="${String(V.qTwist)}">${V.qTwist ? 'صف واحد بس' : 'التيكت ده على أكتر من صف'}</button>${V.qTwist && h`<button type="button" class="wide pri" style="margin-top:8px" data-act="qTwinOk" ${V.qTwin.length ? '' : 'disabled'}>احسبها على الصفوف المختارة: ${L(V.qTwin.length)}</button>`}</div>`}
-  <input class="ltr" data-live="queue" aria-label="دور في الصفوف" placeholder="دور في الصفوف" value="${V.qFilter}" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="note" style="margin-top:6px">الأقرب للتيكت فوق. دوسة واحدة بتحدد الصف.</p><div class="list" id="qrows">${queueRows(s, T)}</div>`;
+  ${T.twist && allowed('assign') && h`<div class="info">ده تيكت تويست. لو بيغطي أكتر من صف (السلكين وصف التويست)، اختارهم مع بعض. <button type="button" class="wide" data-act="qTwist" aria-pressed="${String(V.qTwist)}">${V.qTwist ? 'صف واحد بس' : 'التيكت ده على أكتر من صف'}</button>${V.qTwist && h`<button type="button" class="wide pri" style="margin-top:8px" data-act="qTwinOk" ${V.qTwin.length ? '' : 'disabled'}>احسبها على الصفوف المختارة: ${L(V.qTwin.length)}</button>`}</div>`}
+  <input class="ltr" data-live="queue" aria-label="دور في الصفوف" placeholder="دور في الصفوف" value="${V.qFilter}" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="note" style="margin-top:6px">الأقرب للتيكت فوق.${allowed('assign') && ' دوسة واحدة بتحدد الصف.'}</p><div class="list" id="qrows">${queueRows(s, T)}</div>`;
 }
 function queueRows(s, T) {
   const t = S.trolleys.get(s.tr), on = t.codes.map(c => c.p); T = T || parseTicket(s.raw, on);
   const ps = T.products.filter(p => on.includes(p)), f = fold(V.qFilter), l = lenKey(fv(T, 'length')), ws = ['wire', 'wire2'].map(x => loose(fv(T, x))).filter(Boolean), tm = ['termA', 'termB'].map(x => termKey(fv(T, x))).filter(Boolean), ends = ['endA', 'endB', 'end2A', 'end2B'].map(x => keyOf(fv(T, x))).filter(Boolean), free = T.toks.filter(x => !x.role).map(x => keyOf(x.v));
   const score = r => (l && r.lk === l ? 4 : 0) + (ws.includes(r.wl) ? 3 : 0) + tm.filter(x => r.ak === x || r.bk === x).length * 2 + ends.filter(e => e === r.ek || e === r.fk).length * 3 + free.filter(x => x && (x === r.lk || x === r.ak || x === r.bk)).length + (s.hint && s.hint.includes(r.id) ? 9 : 0);
   const rows = (ps.length ? ps : on).flatMap(rowsOf).filter(r => !r.out && (!f || rowHit(r, f))).map(r => [score(r), r]).sort((a, b) => b[0] - a[0]);
-  return rows.length ? h`${rows.slice(0, 60).map(([, r]) => { const x = rowHtml(r, t, codeOf(t, r.p), 'assign'); return V.qTwin.includes(r.id) ? new Safe(x.s.replace('class="kr', 'class="last kr')) : x; })}${rows.length > 60 && h`<p class="note" style="padding:10px;margin:0">فيه ${L(rows.length - 60)} صف كمان. ضيّق البحث.</p>`}` : h`<p style="padding:14px;margin:0">مفيش صفوف بالبحث ده.</p>`;
+  return rows.length ? h`${rows.slice(0, 60).map(([, r]) => { const x = rowHtml(r, t, codeOf(t, r.p), allowed('assign') ? 'assign' : 'none'); return V.qTwin.includes(r.id) ? new Safe(x.s.replace('class="kr', 'class="last kr')) : x; })}${rows.length > 60 && h`<p class="note" style="padding:10px;margin:0">فيه ${L(rows.length - 60)} صف كمان. ضيّق البحث.</p>`}` : h`<p style="padding:14px;margin:0">مفيش صفوف بالبحث ده.</p>`;
 }
 
 /* ----- Finish ----- */
@@ -1393,6 +1402,7 @@ async function storageBox() {
 /* ----- Trolley database: trolley number, project name, project code; filled by scanning trolleys one after the other ----- */
 // "PR_CHR-FR_DR_RHD-900W" -> name CHR, code 900W. Only a first guess from the common name: both can be typed over.
 function projOf(common) {
+  const own = (S.meta.pjo || {})[common]; if (own) return { proj: own.proj || '', code: own.code || '' };
   const t = String(common || '').toUpperCase().split(/[\s_\-\/]+/).filter(Boolean), code = t.find(x => /^\d{2,4}[A-Z]{1,2}$/.test(x)) || '', w = t.filter(x => x !== code);
   return { proj: (w[0] && w[0].length < 3 && w[1] ? w[1] : w[0]) || '', code };
 }
@@ -1657,7 +1667,7 @@ main.addEventListener('change', async e => {
   if (d.change === 'zone') { V.zone = el.value; render(); }
   if (d.teach !== undefined) { V.teach[+d.teach][d.k] = el.value.trim(); }
   if (d.file && !allowed('f:' + d.file)) { el.value = ''; return toast(h`مش مسموح لحسابك. كلّم الأدمن.`); }
-  if (d.file && el.files[0]) { const f = el.files[0], fs = [...el.files]; el.disabled = true; el.insertAdjacentHTML('afterend', '<p class="info">بيتقري… استنى ثواني.</p>'); await nextFrame(); await nextFrame(); await (queue = queue.then(() => importWith(d.file, async () => d.file === 'kit' ? importKit(fs) : d.file === 'mls' ? importMls(f) : d.file === 'reg' ? importReg(f) : d.file === 'team' ? importTeam(f)
+  if (d.file && el.files[0]) { const f = el.files[0], fs = [...el.files]; el.disabled = true; el.insertAdjacentHTML('afterend', '<p class="info">بيتقري… استنى ثواني.</p>'); await nextFrame(); await nextFrame(); await (queue = queue.then(() => importWith(d.file, async () => d.file === 'kit' ? importKit(fs) : d.file === 'mls' ? importMls(f) : d.file === 'reg' ? importReg(f) : d.file === 'team' ? importTeam(f) : d.file === 'book' ? importBook(f) : d.file === 'build' ? importBuild(f)
     : importLayout(f)))); }
 });
 let busy = false;
@@ -1669,6 +1679,7 @@ document.addEventListener('click', async e => {
 
 /* ===== 9b. Language, header, home ===== */
 const ICON = {
+  issue: '<path d="M6 3h9l4 4v14H6zM9 9h6M9 13h7M9 17l2 2 5-4"/>', build: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 18h3"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-6 8-6s8 2 8 6"/>', users: '<circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-3.500 3-5 7-5s7 1.500 7 5M16 5a3.500 3.500 0 0 1 0 6.500M18 15c2.500.5 4 2 4 5"/>',
   home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>', map: '<rect x="3" y="4" width="7" height="6"/><rect x="14" y="4" width="7" height="6"/><rect x="3" y="14" width="7" height="6"/><rect x="14" y="14" width="7" height="6"/>',
   trolley: '<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>', scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>', queue: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 17h.01"/>',
@@ -1685,20 +1696,20 @@ function track() {
 }
 function headerBar() {
   track(); const t = cur();
-  put($('#hd'), h`<div class="hb"><button type="button" data-go="home" aria-label="الرئيسية">${icon('home')}</button><button type="button" data-act="hBack" aria-label="رجوع" ${H.i > 0 ? '' : 'disabled'}>${icon('back', 'flip')}</button><button type="button" data-act="hFwd" aria-label="تقدّم" ${H.i < H.max ? '' : 'disabled'}>${icon('fwd', 'flip')}</button></div><div class="ht"><span id="hT">مخزن الليدات</span><span id="hR">${t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : 'مفيش ترولي مفتوح'}</span></div><button type="button" data-act="lang" lang="${lang === 'ar' ? 'en' : 'ar'}" id="lang" aria-label="${new Safe(lang === 'ar' ? 'English' : 'عربي')}">${new Safe(lang === 'ar' ? 'EN' : 'ع')}</button>${me() && h`<button type="button" data-go="me" aria-label="حسابي">${icon('user')}</button>`}`);
+  put($('#hd'), h`<div class="hb"><button type="button" data-go="home" aria-label="الرئيسية">${icon('home')}</button>${V.route !== 'home' && h`<button type="button" class="bk" data-act="hBack">${icon('back', 'flip')}<span>رجوع</span></button>`}<button type="button" data-act="hFwd" aria-label="تقدّم" ${H.i < H.max ? '' : 'disabled'}>${icon('fwd', 'flip')}</button></div><div class="ht"><span id="hT">مخزن الليدات</span><span id="hR">${t ? h`ترولي ${L(t.no)}${t.status === 'closed' && ' (مقفول)'}` : 'مفيش ترولي مفتوح'}</span></div><button type="button" data-act="lang" lang="${lang === 'ar' ? 'en' : 'ar'}" id="lang" aria-label="${new Safe(lang === 'ar' ? 'English' : 'عربي')}">${new Safe(lang === 'ar' ? 'EN' : 'ع')}</button>${me() && h`<button type="button" data-go="me" aria-label="حسابي">${icon('user')}</button>`}`);
 }
 const ring = (pct, del) => h`<div class="ring" style="--p:${pct};--d:${del}"><span>${L(pct + '%')}</span></div>`;
-const TILES = [['map', 'اللاي أوت'], ['trolley', 'الترولي'], ['scan', 'المسح'], ['queue', 'غير مطابق'], ['gate', 'الاستلام والصرف'], ['log', 'سجل الحركة'], ['finish', 'الإنهاء'], ['board', 'لوحة المشرف'], ['vsm', 'خريطة الـ VSM'], ['totals', 'إجمالي المطلوب'], ['dbs', 'قواعد البيانات'], ['test', 'شاشة الاختبار'], ['users', 'المستخدمين'], ['setup', 'الإعداد والاستيراد']];
+const TILES = [['map', 'اللاي أوت'], ['trolley', 'الترولي'], ['scan', 'المسح'], ['queue', 'غير مطابق'], ['issue', 'إذن صرف'], ['build', 'البيلد بلان'], ['gate', 'الاستلام والصرف'], ['log', 'سجل الحركة'], ['finish', 'الإنهاء'], ['board', 'لوحة المشرف'], ['vsm', 'خريطة الـ VSM'], ['totals', 'إجمالي المطلوب'], ['dbs', 'قواعد البيانات'], ['test', 'شاشة الاختبار'], ['users', 'المستخدمين'], ['setup', 'الإعداد والاستيراد']];
 const other = ar => new Safe(esc(lang === 'ar' ? EN[ar] || '' : ar));
 VIEWS.home = () => {
   const D = dash(V.wk), late = D.todo.filter(x => x.rank < 2).length;
   return h`<div class="hero">${ring(D.pct, D.del)}<div><h1>${V.wk ? h`شغل ${wkName(V.wk)}` : 'كل الشغل'}</h1><p>${D.ders.length ? h`اتملى ${L(D.pct + '%')} · اتسلّم ${L(D.del + '%')} · فاضل ${L(n0(D.todo.length))} كود` : 'لسه مفيش شغل متسجل.'}</p>${late > 0 && h`<button type="button" data-go="map">${L(late)} لازم يخلصوا الشيفت ده</button>`}</div></div>
   ${allowed('uOk') && waiting().length > 0 && h`<div class="warn" id="wA"><b>${L(waiting().length)} ناس جداد مستنيين موافقتك.</b> <button type="button" data-go="users">راجعهم</button></div>`}${!S.kit.size && h`<div class="warn">لسه مفيش قايمة تجهيز متحملة. <button type="button" data-go="setup">الإعداد والاستيراد</button></div>`}
-  <div class="tiles">${TILES.filter(x => allowed(x[0])).map(([r, n]) => h`<button type="button" data-go="${r}">${icon(r)}<span>${n}<br><small lang="${lang === 'ar' ? 'en' : 'ar'}">${other(n)}</small></span></button>`)}</div>`;
+  ${buildAlert()}<div class="tiles">${TILES.filter(x => allowed(x[0])).map(([r, n]) => h`<button type="button" data-go="${r}">${icon(r)}<span>${n}<br><small lang="${lang === 'ar' ? 'en' : 'ar'}">${other(n)}</small></span></button>`)}</div>`;
 };
 VIEWS.dbs = () => {
   const c = [['log', 'finish', 'سجل الحركة', S.mv.size + S.scans.filter(isIn).length, 'استلام وتحميل وصرف: إمتى ومين'], ['trdb', 'trolley', 'داتابيز التروليات', S.reg.size, 'كل ترولي وبروجكته'], ['projdb', 'map', 'داتابيز البروجكتات', uniq([...S.kit.keys(), ...S.jobProducts.keys()]).length, 'السيركتس لكل ديريفيتيف'], ['plandb', 'totals', 'داتابيز البلان', S.plans.size, 'المطلوب واللي اتقطع لكل بلان']]; if (allowed('users')) c.push(['users', 'user', 'المستخدمين', S.users.size, 'ضيف مستخدم وغيّر وظيفته']);
-  return h`<h1>قواعد البيانات</h1>${srcNote()}<p class="note">كل داتابيز ليها صفحة لوحدها، وكلهم مربوطين ببعض: الترولي بالكود، والكود بالسيركتس وأوامر الشغل والبلان والمسح.</p><div class="grid" style="margin-bottom:12px">${c.filter(y => allowed(y[0])).map(([r, i, n, x, d]) => h`<button type="button" class="card tr" style="margin:0" data-go="${r}"><span class="t"><span>${icon(i)} ${n}</span><span>${L(n0(x))}</span></span><span class="note">${d}</span></button>`)}</div>
+  return h`<h1>قواعد البيانات</h1>${srcNote()}${bookCard()}<p class="note">كل داتابيز ليها صفحة لوحدها، وكلهم مربوطين ببعض: الترولي بالكود، والكود بالسيركتس وأوامر الشغل والبلان والمسح.</p><div class="grid" style="margin-bottom:12px">${c.filter(y => allowed(y[0])).map(([r, i, n, x, d]) => h`<button type="button" class="card tr" style="margin:0" data-go="${r}"><span class="t"><span>${icon(i)} ${n}</span><span>${L(n0(x))}</span></span><span class="note">${d}</span></button>`)}</div>
   <h2>الجداول</h2><div class="grid">${Object.keys(DB).filter(k => k !== 'reg').map(k => h`<button type="button" class="card tr" style="margin:0" data-act="dbGo" data-id="${k}"><span class="t"><span>${DB[k][0]}</span><span>${L(n0(DB[k][1]().length))}</span></span><span class="note">${DB[k][2].slice(0, 4).map((x, i) => [i ? ' · ' : '', x[0]])}</span></button>`)}</div>`;
 };
 
@@ -1810,9 +1821,9 @@ const two = (p, d) => h`<div class="pb two"><i style="width:${p}%"></i><i style=
 const darkBg = c => { const m = /^#(..)(..)(..)$/.exec(c || ''); return !!m && .299 * parseInt(m[1], 16) + .587 * parseInt(m[2], 16) + .114 * parseInt(m[3], 16) < 110; };
 function cellHtml(no, D, due, pos = '', f = null) {
   if (f && (f[0] || f[1])) pos += `;background:linear-gradient(${f[0] || '#fff'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} 50%,${f[0] === f[1] ? f[0] || '#fff' : '#000'} calc(50% + 2px),${f[1] || '#fff'} 0)` + (darkBg(f[0]) ? ';color:#fff' : '');
-  const us = D.by.get(no) || [], see = us.filter(u => inWk(u.wk, V.wk)), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" style="${pos}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}</button>`;
+  const us = D.by.get(no) || [], see = us.filter(u => inWk(u.wk, V.wk)), list = see.length ? see : us; if (!us.length) return h`<button type="button" class="cell non ${V.wk ? 'dim' : ''}" style="${pos}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} فاضي">${no}${codeTag(((S.reg.get(no) || {}).ps) || [])}<small>${'0%'}</small></button>`;
   const pct = Math.floor(avg(list, u => u.pct)), del = list.every(u => u.del), late = list.some(u => !u.del && due[dueKey(u.wk, u.p, no)] <= Date.now()), st = del ? 'del' : pct >= 100 ? 'full' : 'part';
-  return h`<button type="button" class="cell ${st} ${late ? 'late' : ''} ${V.wk && !see.length ? 'dim' : ''}" style="${pos};--p:${pct}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} ${del ? 'اتسلّم' : pct + '%'}">${no}<small>${del ? '✓' : pct + '%'}</small></button>`;
+  return h`<button type="button" class="cell ${st} ${late ? 'late' : ''} ${V.wk && !see.length ? 'dim' : ''}" style="${pos};--p:${pct}" data-act="mOpen" data-id="${no}" aria-label="ترولي ${no} ${del ? 'اتسلّم' : pct + '%'}">${no}${codeTag(list.map(u => u.p || u.pj))}<small>${(del ? '✓' : '') + pct + '%'}</small></button>`;
 }
 const todoRow = d => h`<button type="button" class="dr ${d.rank === 0 ? 'l' : ''}" data-act="dOpen" data-id="${d.k}"><span>${derName(d)} ${d.pj !== '-' && h`<span class="tag">${L(d.pj)}</span>`} ${d.wk && h`<span class="tag">${wkName(d.wk)}</span>`} ${dueText(d)}</span><span>${L(Math.floor(d.pct) + '%')}</span>${two(d.pct, d.dl)}<small>${!d.us.length ? 'لسه ما بدأش' : [d.nos.length > 1 ? 'تروليات ' : 'ترولي ', L(d.nos.join(', '))]}${d.miss > 0 && h` · ناقص ${L(n0(d.miss))} صف`}${d.left > 0 && h` · فاضل ${L(n0(d.left))} ليد`}${d.miss === null && ' · من غير قايمة تجهيز'}${d.eta > 0 && h` · بالسرعة دي يخلص ${L(fmt(d.eta).slice(5, 16))}`}</small></button>`;
 VIEWS.map = () => {
@@ -1879,7 +1890,7 @@ async function putCode(no, code, proj, wk) {
   await saveTr(t); if (kit && rowsOf(kit).some(r => !r.out && r.req === null)) toast(h`فيه صفوف من غير كمية في الكود ده، فالنسبة مش هتكمل لوحدها.`, 7000); return true;
 }
 Object.assign(ACT, {
-  hBack() { history.back(); }, hFwd() { history.forward(); }, lang() { setLang(lang === 'ar' ? 'en' : 'ar'); render(); drawSheet(); }, dbGo(k) { go('db', k); },
+  hBack() { if (H.i > 0) history.back(); else go('home'); }, hFwd() { history.forward(); }, lang() { setLang(lang === 'ar' ? 'en' : 'ar'); render(); drawSheet(); }, dbGo(k) { go('db', k); },
   mWeek(w) { V.wk = w; V.allTodo = false; redraw(); }, mAll() { V.allTodo = true; redraw(); }, mPj(k) { V.pjo = V.pjo === k ? '' : k; redraw(); }, mClose() { sheet.close(); }, async mStart() { const no = V.sh.no; if (!S.trolleys.has(no)) await saveTr(blank(no)); await syncReg(no); redraw(); },
   mOpen(no) { V.sh = { no }; drawSheet(); sheet.scrollTop = 0; }, dOpen(k) { V.sh = k[0] === '#' ? { no: k.slice(1) } : { der: k }; drawSheet(); sheet.scrollTop = 0; },
   async mPct(x) { const [i, n] = x.split(':'), t = trOf(V.sh.no), c = unitC(t, i), u = unitsOf(S.trolleys.get(t.no), planIdx()).find(y => y.i === i); if (+n) c.man = +n; else delete c.man; await saveTr(t); redraw(); if (+n && u.scan > +n) toast(h`المسح مسجل ${L(u.scan + '%')}، وده أعلى من اللي اخترته، فهيفضل هو اللي ظاهر.`, 7000); },
@@ -1904,7 +1915,7 @@ setInterval(() => { if (!document.hidden && !sheet.open && !dlg.open && pick.hid
 /* ----- Supervisor board: add a trolley, then see its list, filled and not filled ----- */
 const boardGrid = VIEWS.board;
 VIEWS.board = () => {
-  if (!V.arg) { const s = boardGrid().s, i = s.indexOf('<div class="row"'); return new Safe(s.slice(0, i) + val(h`<div class="card"><h2>ضيف ترولي</h2><div class="row" style="align-items:end"><div><label for="bN">رقم الترولي</label><input id="bN" class="ltr" inputmode="numeric" autocomplete="off"></div><div><label for="bP">الكود</label><input id="bP" class="ltr" list="bpl" autocomplete="off" autocapitalize="characters"></div><button type="button" class="pri" data-act="bAdd">ضيفه وافتح الليستة</button></div><datalist id="bpl">${[...S.kit.keys()].slice(0, 400).map(c => h`<option value="${c}"></option>`)}</datalist></div>`) + s.slice(i)); }
+  if (!V.arg) { const s = boardGrid().s, i = s.indexOf('<div class="row"'); return new Safe(s.slice(0, i) + val(allowed('bAdd') && h`<div class="card"><h2>ضيف ترولي</h2><div class="row" style="align-items:end"><div><label for="bN">رقم الترولي</label><input id="bN" class="ltr" inputmode="numeric" autocomplete="off"></div><div><label for="bP">الكود</label><input id="bP" class="ltr" list="bpl" autocomplete="off" autocapitalize="characters"></div><button type="button" class="pri" data-act="bAdd">ضيفه وافتح الليستة</button></div><datalist id="bpl">${[...S.kit.keys()].slice(0, 400).map(c => h`<option value="${c}"></option>`)}</datalist></div>`) + s.slice(i)); }
   const no = V.arg, t = S.trolleys.get(no), back = h`<button type="button" class="wide" data-go="board" style="margin-bottom:10px">رجوع للوحة</button>`; if (!t || (!t.codes.length && !t.w)) return h`${back}<h1>ترولي ${L(no)}</h1><div class="info">لسه مفيش أكواد على الترولي ده.</div><button type="button" class="big pri wide" data-act="mOpen" data-id="${no}">حط عليه كود</button>`;
   const s = trolleyStat(t), b = bucket(loadKey(t)), rows = t.codes.flatMap(c => viewOf(c.p).filter(r => !r.out).map(r => { const g = b.rows.get(r.id) || 0, q = reqOf(r, c); return { r, c, k: q !== null && g >= q ? 'full' : g ? 'part' : 'none' }; })), n = k => rows.filter(x => x.k === k).length, f = V.bk || '', T = [['', 'الكل', rows.length], ['none', 'مش مملي', n('none')], ['part', 'لسه ناقص', n('part')], ['full', 'اتملى', n('full')]];
   return h`${back}<div class="hero">${ring(s.pct || 0, 0)}<div><h1>ترولي ${L(no)}</h1><p>${L(zoneOf(no))}<br>صفوف كاملة ${frac(s.done, s.rows)}</p><button type="button" data-act="mOpen" data-id="${no}">النسبة والتسليم</button></div></div>
@@ -1933,7 +1944,9 @@ const PAGES = [
   ['map', 'اللاي أوت', 0, [], [['hot', 'قايمة المستعجل', -1, []], ['dash', 'الداشبورد والبروجكتات', -1, []], ['todo', 'قايمة الأكواد الناقصة', -1, []], ['fill', 'تسجيل نسبة الترولي', 0, ['mPct', 'mStart', 'mStep', 'mWk']], ['dlv', 'تسليم ترولي وبداية حمولة جديدة', 0, ['mDeliver', 'mNew']], ['undo', 'إرجاع التسليم', 1, ['mUndo']], ['due', 'مواعيد التسليم', 1, ['mDue', 'mDueAt', 'bDue']], ['put', 'ربط الأكواد بالترولي', 1, ['mPut', 'mAdd', 'mPlace', 'mClear']], ['shift', 'مواعيد الشيفتات', 2, ['shiftSave']], ['x', 'تصدير', -1, ['todoX']]]],
   ['layedit', 'تعديل اللاي أوت', 2, ['layEdit'], [['save', 'حفظ التعديل والمقاسات والأماكن', 2, ['edSave', 'trAdd', 'layBack', 'szSave', 'gapFix']], ['file', 'استيراد ملف اللاي أوت', 2, ['f:layout', 'laySave', 'layDef']]]],
   ['trolley', 'الترولي', 0, [], [['add', 'إضافة كود وشيله', 1, ['add', 'addOk', 'paste', 'codeDel']], ['close', 'قفل كود أو ترولي وحمولة جديدة', 0, ['codeToggle', 'closeTr', 'newload']], ['reopen', 'فتح ترولي مقفول', 1, ['reopen']]]],
-  ['scan', 'المسح', 0, [], [['do', 'مسح التيكتات', 0, ['doScan']]]],
+  ['scan', 'المسح', 0, [], [['do', 'مسح التيكتات', 0, ['doScan']], ['list', 'ليستة السلك والعدادات', 1, ['scanList']]]],
+  ['issue', 'إذن صرف', 0, [], [['do', 'صرف ترولي', 0, ['isDo', 'isPick']]]],
+  ['build', 'البيلد بلان', 0, [], [['alert', 'تنبيه الشيفت الجاي', -1, []], ['up', 'رفع بلان الأسبوع ومسحه', 1, ['f:build', 'bpDel']], ['x', 'تصدير', -1, ['bpX']]]],
   ['queue', 'غير مطابق', 0, [], [['fix', 'تحديد صف التيكت أو استبعاده', 0, ['assign', 'qDrop']], ['maps', 'مسح القواعد المحفوظة', 0, ['mapDel']]]],
   ['gate', 'الاستلام والصرف', 0, [], [['kpi', 'أرقام الدخول والخروج', -1, []], ['exp', 'التيكتات المطلوب استلامها', -1, []], ['in', 'استلام تيكت', 0, ['gIn']], ['out', 'صرف تيكت أو ترولي', 0, ['gOut', 'gAll']], ['undo', 'إلغاء آخر حركة', 0, ['gUndo']], ['x', 'تصدير', -1, ['gX']]]],
   ['log', 'سجل الحركة', 0, [], [['void', 'إلغاء حركة وإرجاعها', 1, ['mvVoid']], ['x', 'تصدير', -1, ['lgX']]]],
@@ -1941,27 +1954,27 @@ const PAGES = [
   ['board', 'لوحة المشرف', 0, [], [['add', 'إضافة ترولي', 1, ['bAdd']], ['x', 'تصدير', -1, ['bX']]]],
   ['vsm', 'خريطة الـ VSM', 0, [], [['act', 'ابدأ بإيه دلوقتي', -1, []], ['par', 'أسباب مشاكل المسح', -1, []], ['edit', 'كتابة القياسات وترتيب الخطوات', 2, ['vsEd', 'vsSave', 'vsMv', 'vsHide']]]],
   ['totals', 'إجمالي المطلوب', 0, [], [['x', 'تصدير', -1, ['xtot']]]],
-  ['dbs', 'قواعد البيانات', 0, ['db', 'dbGo', 'dbT', 'rec'], [['x', 'تصدير', -1, ['dbX']]]],
+  ['dbs', 'قواعد البيانات', 0, ['db', 'dbGo', 'dbT', 'rec'], [['x', 'تصدير', -1, ['dbX', 'bookX']], ['book', 'رفع ملف كل الداتابيز', 2, ['f:book']]]],
   ['trdb', 'داتابيز التروليات', 1, ['rgOpen'], [['edit', 'إضافة وتعديل ومسح', 1, ['rgSave', 'rgDel', 'rgPaste', 'f:reg']], ['x', 'تصدير', -1, ['rgX']]]],
   ['projdb', 'داتابيز البروجكتات', 0, [], [['del', 'مسح سيركتس كود', 2, ['pjDel']], ['x', 'تصدير', -1, ['pjX']]]],
   ['plandb', 'داتابيز البلان', 0, [], [['del', 'مسح بلان', 2, ['plDel']], ['x', 'تصدير', -1, ['plX', 'plXd']]]],
-  ['test', 'شاشة الاختبار', 0, [], [['teach', 'تعليم شكل التيكت', 0, ['teachSave', 'teachDel']]]],
-  ['setup', 'الإعداد والاستيراد', 2, [], [['kit', 'استيراد قايمة التجهيز', 2, ['f:kit']], ['mls', 'استيراد تقرير MLS', 2, ['f:mls']], ['scope', 'نطاق الشغل', 2, ['scopeSave']], ['sync', 'ربط الأجهزة والفولدر المشترك', 2, ['dirPick', 'dirOff', 'netGo', 'netCopy', 'netOff']], ['x', 'تصدير', -1, ['xall']], ['wipe', 'مسح بيانات المسح', 2, ['wipe']]]],
+  ['test', 'شاشة الاختبار', 4, [], [['teach', 'تعليم شكل التيكت', 4, ['teachSave', 'teachDel']]]],
+  ['setup', 'الإعداد والاستيراد', 2, [], [['kit', 'استيراد قايمة التجهيز', 2, ['f:kit']], ['mls', 'استيراد تقرير MLS', 2, ['f:mls']], ['scope', 'نطاق الشغل', 2, ['scopeSave']], ['ui', 'شكل الشاشات', 2, ['uiT']], ['sync', 'ربط الأجهزة والفولدر المشترك', 2, ['dirPick', 'dirOff', 'netGo', 'netCopy', 'netOff']], ['x', 'تصدير', -1, ['xall']], ['wipe', 'مسح بيانات المسح', 2, ['wipe']]]],
   ['users', 'المستخدمين', 3, ['uSel', 'pmR'], [['edit', 'إضافة وتعديل المستخدمين', 3, ['uAdd', 'uSave', 'uReset', 'uDel']], ['list', 'رفع ليستة التيم', 3, ['f:team']], ['ok', 'الموافقة على الناس الجديدة', 3, ['uOk', 'uNo', 'uOkAll']], ['perm', 'الصلاحيات', 3, ['lvSave', 'pmT', 'pmS', 'pmAll', 'pgPm']]]]];
 const PG = new Map(PAGES.map(p => [p[0], p])), PLV = new Map(), K2P = new Map();
 PAGES.forEach(([p, , lv, ks, sub]) => { PLV.set(p, lv); [p, ...ks].forEach(k => K2P.set(k, p)); sub.forEach(([s, , l, a]) => { const id = p + '.' + s; PLV.set(id, l); K2P.set(id, id); a.forEach(k => K2P.set(k, id)); }); });
 const PK = [...PLV.keys()], subs = p => PG.get(p)[4].map(s => p + '.' + s[0]), acts = p => subs(p).filter(k => PLV.get(k) >= 0);
 // Role: its own switch, else its level. User: own switch, else full access, else the role.
-const roleB = (r, k) => ROLES[r][2] && (S.meta.roles || {})[r] === undefined ? +(PLV.get(k) < 0 || (!k.includes('.') && PLV.get(k) < 2)) : +(lvl(r) >= PLV.get(k));
+const roleB = (r, k) => ROLES[r][2] && k === 'scan.list' ? 1 : ROLES[r][2] && (S.meta.roles || {})[r] === undefined ? +(PLV.get(k) < 0 || (!k.includes('.') && PLV.get(k) < 2)) : +(lvl(r) >= PLV.get(k));
 const roleP = (r, k) => r === 'dev' ? 1 : ((S.meta.rp || {})[r] || {})[k] ?? roleB(r, k);
-const userP = (x, k) => x.role === 'dev' ? 1 : (x.pm || {})[k] ?? (x.all ? 1 : roleP(x.role, k));
+const userP = (x, k) => x.role === 'dev' ? 1 : (x.pm || {})[k] ?? (x.all && PLV.get(k) < 4 ? 1 : roleP(x.role, k));
 const can = (x, k) => !!userP(x, k) && !!userP(x, k.split('.')[0]);
 const allowed = k => !K2P.has(k) || (!!me() && can(me(), K2P.get(k)));
 const above = x => !isDev() && PK.some(k => can(x, k) && !can(me(), k));
 function setHide() { HIDE = !me() || isDev() ? '' : [...K2P.keys()].filter(k => !allowed(k)).map(k => k.startsWith('f:') ? `[data-file="${k.slice(2)}"]` : k.includes('.') ? `[data-part="${k}"]` : `[data-act="${k}"]:not(.kr),[data-go="${k}"]`).join(','); }
 /* ----- Permission switches. A target is 'r:' + role or 'u:' + user; every tap is saved at once ----- */
 const tUser = t => t[0] === 'u' ? S.users.get(t.slice(2)) : null, tP = (t, k) => t[0] === 'u' ? userP(tUser(t), k) : roleP(t.slice(2), k);
-const tBase = (t, k) => { const x = tUser(t); return x ? x.all ? 1 : roleP(x.role, k) : roleB(t.slice(2), k); };
+const tBase = (t, k) => { const x = tUser(t); return x ? x.all && PLV.get(k) < 4 ? 1 : roleP(x.role, k) : roleB(t.slice(2), k); };
 const tOwn = t => (tUser(t) ? tUser(t).pm : (S.meta.rp || {})[t.slice(2)]) || {};
 const tLock = t => { const x = tUser(t); return isDev() && (!x || x.role !== 'dev') ? '' : x ? x.role === 'dev' ? 'الديفلوبر عنده كل الصلاحيات دايماً.' : x.u === who ? 'مش هينفع تغيّر صلاحياتك انت.' : '' : t.slice(2) === me().role ? 'مش هينفع تغيّر صلاحيات وظيفتك انت.' : ''; };
 const pState = (t, p) => { if (!tP(t, p)) return 'no'; const a = acts(p), s = subs(p); return s.every(k => tP(t, k)) ? 'full' : a.length && s.every(k => !!tP(t, k) === !a.includes(k)) ? 'view' : 'part'; };
@@ -1973,15 +1986,15 @@ async function setP(t, v) {
   if (x) await saveUser(Object.assign({}, x, { pm: n })); else { await setMeta('rp', Object.assign({}, S.meta.rp, { [t.slice(2)]: n })); tell(); }
   drawPm();
 }
-const PST = { no: 'No access', view: 'View only', full: 'Full access' };
+const PST = { no: 'من غير دخول', view: 'يتفرج بس', full: 'صلاحية كاملة' };
 function pmRow(t, p, title) {
   const st = pState(t, p), o = V.pmO === p + '|' + t, sb = PG.get(p)[4], lock = tLock(t), own = Object.keys(tOwn(t)).some(k => k.split('.')[0] === p);
-  return h`<div class="pmr" data-pm="${p}|${t}"><div class="pmh"><b>${title}</b>${st === 'part' && h`<span class="tag a">${L('Custom')}</span>`}${own && t[0] === 'u' && h`<span class="tag">مختلف عن الوظيفة</span>`}</div>
-  <div class="pms" role="group">${(acts(p).length ? ['no', 'view', 'full'] : ['no', 'full']).map(k => h`<button type="button" data-act="pmS" data-id="${k}|${p}|${t}" class="p-${k}" aria-pressed="${String(st === k)}" ${lock ? 'disabled' : ''}>${L(PST[k])}</button>`)}</div>
+  return h`<div class="pmr" data-pm="${p}|${t}"><div class="pmh"><b>${title}</b>${st === 'part' && h`<span class="tag a">مخصص</span>`}${own && t[0] === 'u' && h`<span class="tag">مختلف عن الوظيفة</span>`}</div>
+  <div class="pms" role="group">${(acts(p).length ? ['no', 'view', 'full'] : ['no', 'full']).map(k => h`<button type="button" data-act="pmS" data-id="${k}|${p}|${t}" class="p-${k}" aria-pressed="${String(st === k)}" ${lock ? 'disabled' : ''}>${PST[k]}</button>`)}</div>
   ${sb.length > 0 && h`<button type="button" class="pmx" data-act="pmX" data-id="${p}|${t}" aria-expanded="${String(o)}">${o ? '▾' : lang === 'ar' ? '◂' : '▸'} أجزاء الصفحة: ${L(sb.filter(s => tP(t, p) && tP(t, p + '.' + s[0])).length + ' / ' + sb.length)}</button>`}
-  ${o && sb.map(([s, n, l]) => { const k = p + '.' + s, on = !!tP(t, p) && !!tP(t, k); return h`<button type="button" class="psw" role="switch" aria-checked="${String(on)}" data-act="pmT" data-id="${k}|${t}" ${lock ? 'disabled' : ''}><span>${n}<small>${l < 0 ? 'جزء بيتشاف' : 'حاجة بتتعمل'}</small></span><i class="${on ? 'on' : ''}">${L(on ? 'Active' : 'Inactive')}</i></button>`; })}</div>`;
+  ${o && sb.map(([s, n, l]) => { const k = p + '.' + s, on = !!tP(t, p) && !!tP(t, k); return h`<button type="button" class="psw" role="switch" aria-checked="${String(on)}" data-act="pmT" data-id="${k}|${t}" ${lock ? 'disabled' : ''}><span>${n}<small>${l < 0 ? 'جزء بيتشاف' : 'حاجة بتتعمل'}</small></span><i class="${on ? 'on' : ''}">${on ? 'مفعّل' : 'متوقف'}</i></button>`; })}</div>`;
 }
-const pmPanel = t => { const lock = tLock(t); return h`<h2 style="margin-top:16px">الصلاحيات</h2><p class="note">كل دوسة بتتحفظ على طول. ${t[0] === 'u' ? 'اللي هتغيّره هنا للشخص ده بس.' : 'بيمشي على كل اللي في الوظيفة دي، إلا اللي صلاحيته متغيّرة لوحده.'}</p>${lock ? h`<div class="info">${lock}</div>` : h`<div class="chips"><button type="button" data-act="pmAll" data-id="full|${t}">${L('Full access')} للكل</button><button type="button" data-act="pmAll" data-id="view|${t}">${L('View only')} للكل</button><button type="button" data-act="pmAll" data-id="base|${t}">${t[0] === 'u' ? 'رجّعها زي الوظيفة' : 'رجّعها زي الأول'}</button></div>`}${PAGES.map(p => pmRow(t, p[0], p[1]))}`; };
+const pmPanel = t => { const lock = tLock(t); return h`<h2 style="margin-top:16px">الصلاحيات</h2><p class="note">كل دوسة بتتحفظ على طول. ${t[0] === 'u' ? 'اللي هتغيّره هنا للشخص ده بس.' : 'بيمشي على كل اللي في الوظيفة دي، إلا اللي صلاحيته متغيّرة لوحده.'}</p>${lock ? h`<div class="info">${lock}</div>` : h`<div class="chips"><button type="button" data-act="pmAll" data-id="full|${t}">صلاحية كاملة للكل</button><button type="button" data-act="pmAll" data-id="view|${t}">يتفرج بس للكل</button><button type="button" data-act="pmAll" data-id="base|${t}">${t[0] === 'u' ? 'رجّعها زي الوظيفة' : 'رجّعها زي الأول'}</button></div>`}${PAGES.map(p => pmRow(t, p[0], p[1]))}`; };
 const pmSheet = p => h`<div class="top"><h1>صلاحيات: ${PG.get(p)[1]}</h1><button type="button" data-act="mClose" aria-label="قفل">✕</button></div><p class="note">مين يدخل الصفحة دي، ويعمل إيه جواها. كل دوسة بتتحفظ على طول.</p><h2>الوظايف</h2>${Object.keys(ROLES).filter(r => r !== 'dev').map(r => pmRow('r:' + r, p, ROLES[r][0]))}<h2>المستخدمين</h2>${[...S.users.values()].filter(x => x.role !== 'dev').map(x => pmRow('u:' + x.u, p, h`${L(x.name || x.u)} <small>${ROLES[x.role][0]}${x.off && ' · موقوف'}</small>`))}${![...S.users.values()].some(x => x.role !== 'dev') && h`<p class="note">لسه مفيش مستخدمين غيرك.</p>`}`;
 function drawPm() {
   const f = document.activeElement, id = f && f.dataset.id, a = f && f.dataset.act, y = sheet.scrollTop;
@@ -1995,7 +2008,7 @@ Object.assign(ACT, {
   async pmS(id) { const [st, b] = cut1(id), [p, t] = cut1(b); await setP(t, pSet(p, st)); },
   async pmT(id) { const [k, t] = cut1(id), p = k.split('.')[0], off = !tP(t, p), v = { [k]: off || !tP(t, k) ? 1 : 0 }; if (off) { v[p] = 1; subs(p).forEach(q => { if (q !== k) v[q] = 0; }); } await setP(t, v); },
   async pmAll(id) {
-    const [st, t] = cut1(id), x = tUser(t), n = x ? L(x.name || x.u) : ROLES[t.slice(2)][0]; if (!await ask(h`<h2>${st === 'base' ? 'ترجّع الصلاحيات زي الأول؟' : h`${L(PST[st])} لكل الصفحات؟`}</h2><p>${n}. الصلاحيات اللي مختارها دلوقتي هتتغيّر.</p>`, 'غيّرها')) return;
+    const [st, t] = cut1(id), x = tUser(t), n = x ? L(x.name || x.u) : ROLES[t.slice(2)][0]; if (!await ask(h`<h2>${st === 'base' ? 'ترجّع الصلاحيات زي الأول؟' : h`«${PST[st]}» لكل الصفحات؟`}</h2><p>${n}. الصلاحيات اللي مختارها دلوقتي هتتغيّر.</p>`, 'غيّرها')) return;
     // Handing out "everything" stops at what the person giving it has.
     const v = {}; if (st === 'base') PK.forEach(k => { v[k] = tBase(t, k); }); else PAGES.forEach(p => Object.assign(v, pSet(p[0], st))); if (st !== 'base' && !isDev()) PK.forEach(k => { if (v[k] && !can(me(), k)) delete v[k]; }); if (st === 'view' && !tP(t, 'users')) { v.users = 0; } await setP(t, v);
   },
@@ -2051,7 +2064,7 @@ async function doLogin() {
     if (!x && !isNet() && fresh() && u === 'admin' && latin(pw) === '123') { await saveUser(Object.assign({ u, name: '', role: 'dev', must: true, off: false, ts: Date.now() }, newPw('123'))); x = S.users.get(u); }
     // Accounts prepared in advance: created at the first sign-in on a device, once.
     if (!x && !isNet() && !S.meta.inv && INVITE.includes(pwHash(u + '|' + pw, 'invite'))) { await saveUser(Object.assign({ u, name: '', role: 'shift', all: true, must: true, off: false, ts: Date.now() }, newPw(pw))); await setMeta('inv', 2); x = S.users.get(u); }
-    if (!x || pwHash(pw, x.salt) !== x.hash) return fail('اليوزر نيم أو الباسورد غلط.'); if (x.off) return fail(x.wait ? 'حسابك مستني الموافقة. كلّم الأدمن.' : 'الحساب ده موقوف. كلّم الأدمن.'); if (S.meta.shut && x.role !== 'dev') return fail('البرنامج مقفول دلوقتي. كلّم الديفلوبر.'); if (x.must) { V.must = u; return loginScreen(); } setWho(u);
+    if (!x || pwHash(pw, x.salt) !== x.hash) return fail(isNet() ? badWho() : 'اليوزر نيم أو الباسورد غلط.'); if (x.off) return fail(x.wait ? 'حسابك مستني الموافقة. كلّم الأدمن.' : 'الحساب ده موقوف. كلّم الأدمن.'); if (S.meta.shut && x.role !== 'dev') return fail('البرنامج مقفول دلوقتي. كلّم الديفلوبر.'); if (x.must) { V.must = u; return loginScreen(); } setWho(u);
   }
   go('home'); readRoute(); render(); scrollTo(0, 0);
 }
@@ -2170,11 +2183,12 @@ function trend(D) {
 main.addEventListener('input', e => { if (e.target.id === 'trR') { V.trI = +e.target.value; const D = dash(V.wk), box = $('#dist'); if (box) { const t = document.createElement('div'); put(t, trend(D)); $('#dist svg').replaceWith($('svg', t)); $('#trV').replaceWith($('#trV', t)); } } });
 
 /* ----- Store gate: receive tickets, issue one ticket or a whole trolley ----- */
+const gtNow = () => { const m = V.gt || 'in'; return !allowed(m === 'in' ? 'gIn' : 'gOut') && allowed(m === 'in' ? 'gOut' : 'gIn') ? (m === 'in' ? 'out' : 'in') : m; };
 const linesG = () => uniq([...S.layout.values()].map(x => x.zone).filter(Boolean)).sort();
 VIEWS.gate = () => {
-  const m = V.gt || 'in', st = stock(V.wk), E = expected(V.wk, st), t = m === 'out' && V.gno ? S.trolleys.get(V.gno) : null, us = t ? unitsOf(t, planIdx()) : [];
-  return h`<h1>الاستلام والصرف</h1><div class="seg row" id="gm"><button type="button" class="big" data-act="gMode" data-id="in" aria-pressed="${String(m === 'in')}">استلام: داخل الستور</button><button type="button" class="big" data-act="gMode" data-id="out" aria-pressed="${String(m === 'out')}">صرف: طالع للخط</button></div>
-  <div class="stick" style="margin-top:10px">${m === 'out' && h`<label for="gL">طالع لأنهي خط؟</label><input id="gL" list="gLl" value="${V.gl || ''}" autocomplete="off"><datalist id="gLl">${linesG().map(x => h`<option value="${x}"></option>`)}</datalist>`}${scanbar(m === 'in' ? 'امسح تيكت داخل' : 'امسح الترولي أو التيكت', false)}<div id="gres">${gRes()}</div></div>
+  const m = V.gt = gtNow(), st = stock(V.wk), E = expected(V.wk, st), t = m === 'out' && V.gno ? S.trolleys.get(V.gno) : null, us = t ? unitsOf(t, planIdx()) : [];
+  return h`<h1>الاستلام والصرف</h1><div class="seg row" id="gm">${allowed('gIn') && h`<button type="button" class="big" data-act="gMode" data-id="in" aria-pressed="${String(m === 'in')}">استلام: داخل الستور</button>`}${allowed('gOut') && h`<button type="button" class="big" data-act="gMode" data-id="out" aria-pressed="${String(m === 'out')}">صرف: طالع للخط</button>`}</div>
+  <div class="stick" style="margin-top:10px">${m === 'out' && h`<label for="gL">طالع لأنهي خط؟</label><input id="gL" list="gLl" value="${V.gl || ''}" autocomplete="off"><datalist id="gLl">${linesG().map(x => h`<option value="${x}"></option>`)}</datalist>`}${allowed(m === 'in' ? 'gIn' : 'gOut') && scanbar(m === 'in' ? 'امسح تيكت داخل' : 'امسح الترولي أو التيكت', false)}<div id="gres">${gRes()}</div></div>
   ${m === 'out' && (t ? h`<div class="card"><h2>ترولي ${L(t.no)}</h2>${us.length ? us.map(u => h`<div class="unit"><b>${u.p ? L(u.p) : 'من غير كود'}</b> ${u.wk && h`<span class="tag">${wkName(u.wk)}</span>`} ${u.del ? h`<span class="tag g">اتصرف ${L(fmt(u.del).slice(0, 16))}</span>` : h`<b>${L(u.pct + '%')}</b>`}${two(u.pct, u.del ? u.pct : 0)}</div>`) : h`<p>الترولي فاضي.</p>`}${us.some(u => !u.del) && h`<p class="note">امسح تيكت علشان يطلع لوحده، أو طلّع الترولي كله.</p><button type="button" class="wide big pri" data-act="gAll">طلّع الترولي كله</button>`}<button type="button" class="wide" style="margin-top:8px" data-act="gClr">ترولي تاني</button></div>` : h`<div class="info">امسح الترولي الأول، وبعده التيكت اللي طالع. التيكت اللي لسه ما اتحملش على ترولي امسحه على طول.</div>`)}
   ${wkBar(allWks())}${flowKpi(st, E)}
   ${m === 'in' && h`<div class="card" id="exp" data-part="gate.exp"><h2>التيكتات المطلوب استلامها</h2><p>${frac(E.n, E.need)} تيكت · فاضل <b>${L(n0(E.left))}</b></p>${two(E.need ? Math.floor(100 * E.n / E.need) : 0, 0)}<p class="note">عدد التيكتات = كمية أمر الشغل ÷ حجم الربطة، والاتنين من تقرير MLS.${E.noB > 0 && h` ${L(n0(E.noB))} أمر من غير كمية أو ربطة واضحة، فمش محسوبين.`}${E.outN > 0 && h` ${L(n0(E.outN))} أمر خارج نطاق CST.`}</p>${E.l.length > 0 ? h`<div class="row"><button type="button" data-act="gLeft" aria-pressed="${String(!V.gAllJ)}">الناقص بس</button><button type="button" data-act="gX">صدّر ${L('CSV')}</button></div><div class="dbt" tabindex="0" style="margin-top:8px"><table><thead><tr><th>أمر الشغل</th><th>الأطراف</th><th>السلك</th><th>الكمية</th><th>الربطة</th><th>تيكتات</th><th>اتستلم</th><th>لسه ما وصلش</th></tr></thead><tbody>${E.l.filter(x => V.gAllJ || x.left).sort((a, b) => b.n - a.n || a.s.localeCompare(b.s)).slice(0, 100).map(x => h`<tr><td>${L(x.s)}</td><td>${L(x.e)}</td><td>${L(x.w)}</td><td>${L(n0(x.pq))}</td><td>${L(x.b)}</td><td>${L(x.need)}</td><td>${L(x.n)}</td><td><b>${L(x.left)}</b></td></tr>`)}</tbody></table></div>` : h`<p>استورد تقرير MLS علشان العدد المطلوب يظهر.</p>`}</div>`}
@@ -2288,9 +2302,10 @@ main.addEventListener('change', e => { const k = e.target.dataset.change; if (['
 // The factory's trolley is a standard size: 70 cm wide, 120 cm long, 30 cm apart.
 const TW = 70, TH = 120, TG = 30, SNAP = 10, ZH = 90, AH = 90, BAR = 77, TOP = 330;
 function buildLay(secs) {
+  secs = withOffice(secs);
   const items = [], P = TW + TG; let n = 0, X = 0; const add = o => { o.id = 'i' + (++n); items.push(o); return o; };
   secs.forEach((s, si) => {
-    const rows = s.rows.map(r => { let at = 0; return r.map(z => { const c = z.x ?? at; at = c + z.nos.length; return { z, c }; }); }), ex = s.ex || [], cols = Math.max(1, ...rows.flat().map(({ z, c }) => c + z.nos.length), ...ex.map(e => e.x + 1));
+    const rows = s.rows.map(r => { let at = 0; return r.map(z => { const c = z.x ?? at; at = c + z.nos.length; return { z, c }; }); }), ex = s.ex || [], cols = Math.max(1, ...rows.flat().map(({ z, c }) => c + z.nos.length), ...ex.map(e => e.x + (isOff(e.t) ? OFW : 1)));
     add({ t: 's', text: s.name || 'Lead Store ' + (si + 1), x: X, y: TOP - BAR - 25, w: cols * P - TG, h: BAR });
     let y = TOP; const f = rows[0] && rows[0].flatMap(o => o.z.nos), back = f && +f[0] > +f[f.length - 1];
     rows.forEach((r, i) => {
@@ -2311,7 +2326,7 @@ function standby(items) {
 }
 // The editor works on one page; every other view shows all lead stores side by side, the new site on the right.
 const pgOf = i => i.p || 1, pgNow = () => V.route === 'layedit' ? V.pg || 1 : 0;
-const pgItems = l0 => { const p = pgNow(), l = p ? l0 : seen(l0); if (p) return l.filter(i => pgOf(i) === p); const a = l.filter(i => pgOf(i) === 1); if (V.big && !V.lv && a.some(i => i.t === 't')) return a; const off = Math.max(0, ...a.map(i => i.x + i.w)) + 300; return [...a, ...l.filter(i => pgOf(i) === 2).map(i => Object.assign({}, i, { x: i.x + off }))]; };
+const pgItems = l0 => { const p = pgNow(), l = p ? l0 : seen(l0); if (p) return l.filter(i => pgOf(i) === p); const a = l.filter(i => pgOf(i) === 1); if (V.big && !V.lv && a.some(i => i.t === 't')) return a; const side = ui('side'), off = Math.max(0, ...a.map(i => side ? i.x + i.w : i.y + i.h), side || !a.length ? 0 : areaEnd(a)) + (side ? 300 : 160); return [...a, ...l.filter(i => pgOf(i) === 2).map(i => Object.assign({}, i, side ? { x: i.x + off } : { y: i.y + off }))]; };
 const areaName = (n, t, nm) => nm || /lead\s*store/i.test(t || '') ? t : 'Lead Store ' + n + (t ? ' · ' + t : '');
 // A hidden area stays saved with everything in it; only the map leaves it out.
 const seen = l => { const h = l.filter(i => i.t === 's' && i.hid); return h.length ? l.filter(i => !h.some(s => s === i || inArea(s, i))) : l; };
@@ -2382,21 +2397,24 @@ const boxOf = l => l.length ? l.reduce((b, i) => ({ x: Math.min(b.x, i.x), y: Ma
 const secList = l => l.filter(i => i.t === 's').sort((a, b) => a.y - b.y || a.x - b.x);
 // Zoom: a stored number, or a named view that fits the width: everything, or one section.
 const lvNow = l => V.lv || '';
-function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l), pad = l.some(i => i.dep || i.rows && i.p === 2) ? areaEnd(l) : 0; if (pad > all.b) all.b = pad; if (!s) return all; const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
+function viewBox(l) { const s = secList(l).find(i => i.id === lvNow(l)), all = boxOf(l), pad = l.some(i => i.dep || i.rows && i.p === 2) ? areaEnd(l) : 0; if (pad > all.b) all.b = pad; if (!s) return all; if (!ui('side')) { const q = boxOf(l.filter(i => pgOf(i) === pgOf(s))); all.y = q.y; all.b = Math.max(q.b, areaEnd(l.filter(i => pgOf(i) === pgOf(s)))); } const next = secList(l).filter(i => i.x >= s.x + s.w); const r = Math.min(s.x + s.w, ...next.map(i => i.x - 1)); return { x: s.x, y: all.y, r, b: all.b }; }
 const layW = () => { const w = document.documentElement.clientWidth; return V.big ? Math.max(innerWidth, innerHeight) - 16 : w < 900 ? w - 8 : Math.min(w, 2400) - 80; };
 const areaEnd = l => Math.max(...secList(l).map(s => s.y + s.h + 25 + (s.dep || (s.rows || 1) * (TH + ZH + AH))));
 function scaleOf(l) { const b = viewBox(l), own = !pgNow() && !lvNow(l) && l.some(i => i.t === 't' && pgOf(i) === 1), fit = layW() / Math.max(200, own ? boxOf(l.filter(i => pgOf(i) === 1)).r - b.x : b.r - b.x); if (V.route !== 'layedit' && V.big) return Math.min(fit, (Math.min(innerWidth, innerHeight) - 60) / Math.max(200, b.b - b.y)); return V.lz || (innerWidth < 900 && (V.route === 'layedit' || lvNow(l)) ? .46 : fit); }
 const place = (i, b) => `left:${i.x - b.x}px;top:${i.y - b.y}px;width:${i.w}px;height:${i.h}px`;
 // A plain name over the trolleys: the zone's first words, before model numbers. The full name is in the trolley window.
-const shortZ = t => (/^\s*([^\d+(]*[^\d+(\s])/.exec(t || '') || [0, t || ''])[1];
+const shortZ = t => !ui('zshort') ? t || '' :  (/^\s*([^\d+(]*[^\d+(\s])/.exec(t || '') || [0, t || ''])[1];
 // Largest type that fits the zone's box, so short names stay readable.
-const fitText = i => { const t = i.t === 'z' ? shortZ(i.text) || ' ' : i.text || ' ', w = Math.max(20, i.w - 26); return Math.floor(Math.max(14, Math.min(46, i.h < 60 ? i.h - 14 : 46, w / (Math.max(...t.split(/\s+/).map(x => x.length)) * .66), Math.sqrt(w * Math.max(20, i.h - 14) / (t.length * .8))))); };
+const fitText = i => {                                       // the largest size at which every wrapped line of the name still fits its strip
+  const ws = ((i.t === 'z' ? shortZ(i.text) : i.text) || ' ').split(/\s+/), w = Math.max(20, i.w - 26), ht = Math.max(20, i.h - 14), one = x => x.length * .6;
+  for (let f = Math.min(46, ht); f > 12; f--) { let n = 1, at = 0; for (const x of ws) { const q = one(x) * f; if (q > w) { n = 99; break; } if (at && at + .4 * f + q > w) { n++; at = q; } else at += (at ? .4 * f : 0) + q; } if (n * f * 1.18 <= ht) return f; } return 12;
+};
 const itemIn = i => i.v ? h`<i class="v">${(i.d === 'u' ? '▲ ' : i.d === 'd' ? '▼ ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.h / 300)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>` : i.t === 'a' ? h`<i>${(i.d === 'l' ? '❮❮❮ ' : i.d === 'r' ? '❯❯❯ ' : '• ').repeat(Math.max(1, Math.min(9, Math.round(i.w / 420)))).trim().split(' ').map(x => h`<u>${x}</u>`)}</i>${i.text && h`<b dir="auto">${i.text}</b>`}` : h`<b dir="auto" ${i.t === 'z' ? new Safe(`style="font-size:${fitText(i)}px"`) : ''}>${i.t === 'z' ? shortZ(i.text) : i.text || ''}</b>`;
 function planHtml(l, cell, edit) {
-  const nm = new Map(areasOf(l).map(a => [a.s.id, a.n])), b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit || !lvNow(l) ? l : l.filter(i => i.t !== 'h' && i.x < b.r && i.x + i.w > b.x), slots = edit ? [] : secList(l).filter(s => (pgOf(s) === 2 || s.dep) && see.includes(s)).flatMap(s => { const f = areaInfo(l, s, layGap()); return f.free.map(q => ({ x: q.x, y: q.y, w: f.w, h: f.h })); });
+  const nm = new Map(areasOf(l).map(a => [a.s.id, a.n])), b = edit ? { x: 0, y: 0, r: boxOf(l).r + 600, b: boxOf(l).b + 500 } : viewBox(l), k = scaleOf(l), see = edit || !lvNow(l) ? l : l.filter(i => i.t !== 'h' && i.x < b.r && i.x + i.w > b.x && i.y < b.b && i.y + i.h > b.y), slots = edit ? [] : secList(l).filter(s => (pgOf(s) === 2 || s.dep) && see.includes(s)).flatMap(s => { const f = areaInfo(l, s, layGap()); return f.free.map(q => ({ x: q.x, y: q.y, w: f.w, h: f.h })); });
   return h`<div class="plan ${edit ? 'ed' : V.big ? 'full' + (innerHeight > innerWidth ? ' rot' : '') : ''}" id="plan" tabindex="0">${!edit && V.big && h`<button type="button" class="fx" data-act="big" aria-label="قفل">✕</button>`}<div style="width:${Math.ceil((b.r - b.x) * k)}px;height:${Math.ceil((b.b - b.y) * k) + 4}px"><div class="pl" id="pl" style="width:${b.r - b.x}px;height:${b.b - b.y}px;transform:scale(${k})">${see.map(i => i.t === 't' && !edit ? cell(i, place(i, b)) : h`<div class="it k${i.t} ${edit && ED.sel.has(i.id) ? 'on' : ''}" ${edit ? new Safe(`data-i="${i.id}"`) : ''} style="${place(i, b)}${i.f ? `;background:linear-gradient(${i.f[0] || '#fff'} 50%,${i.f[1] || '#fff'} 0)` : ''}" ${i.d ? new Safe(`data-d="${i.d === 'l' ? 'l' : 'r'}"`) : ''}>${i.t === 't' ? i.no : itemIn(i.t === 's' && !edit ? Object.assign({}, i, { text: areaName(nm.get(i.id), i.text, i.nm) + (pgOf(i) === 2 ? ' · ' + tr('لسه هيتعمل') : '') }) : i)}</div>`)}${see.filter(i => i.dep).map(s => h`<div class="floor" style="${place({ x: s.x - 12, y: s.y + s.h + 13, w: s.w + 24, h: s.dep + 24 }, b)}"></div>`)}${slots.map(q => h`<div class="it slot" style="${place(q, b)}"></div>`)}${edit && h`<div id="mq" hidden></div>`}</div></div></div>`;
 }
-const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${s.length > 1 && s.map((i, n) => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.nm || /lead\s*store/i.test(i.text) ? i.text : 'Lead Store ' + (n + 1))}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
+const viewBar = l => { const s = secList(l); return h`<div class="chips pv"><button type="button" data-act="lvw" data-id="" aria-pressed="${String(!V.lz && lvNow(l) === '')}">كل اللاي أوت</button>${ui('lsb') && s.length > 1 && s.map((i, n) => h`<button type="button" data-act="lvw" data-id="${i.id}" aria-pressed="${String(!V.lz && lvNow(l) === i.id)}">${L(i.nm || /lead\s*store/i.test(i.text) ? i.text : 'Lead Store ' + (n + 1))}</button>`)}<button type="button" data-act="lzm" data-id="-" aria-label="صغّر">−</button><button type="button" data-act="lzm" data-id="+" aria-label="كبّر">+</button><button type="button" data-act="big">ملء الشاشة</button></div>`; };
 
 /* ----- Areas: add one by its real size, or change one that exists ----- */
 // Real sizes: a row is one trolley long; the zone name sits on the trolleys and takes no floor. ZL its strip, MINW the narrowest walkway.
@@ -2691,7 +2709,7 @@ const central = () => !!window.LS_CENTRAL || (location.protocol === 'https:' && 
 const mustSign = () => central() && !S.meta.dir && (!isNet() || !!SY.out);
 async function signIn(u, pw) {
   const r = await rpc('ls_login', { p_user: u, p_pass: pw }, true);
-  if (r.st !== 'ok') return { bad: 'اليوزر نيم أو الباسورد غلط.', lock: 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.', off: 'الحساب ده موقوف. كلّم الأدمن.', wait: 'حسابك مستني الموافقة. كلّم الأدمن.' }[r.st] || 'اليوزر نيم أو الباسورد غلط.';
+  if (r.st !== 'ok') return { bad: badWho(), lock: 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.', off: 'الحساب ده موقوف. كلّم الأدمن.', wait: 'حسابك مستني الموافقة. كلّم الأدمن.' }[r.st] || 'اليوزر نيم أو الباسورد غلط.';
   await needDev(); const again = isNet(), save = () => raw(['meta'], t => { t.objectStore('meta').put({ k: 'net', v: r.token }); }); SY.on = true; SY.name = '';
   S.meta.net = r.token;
   try { if (again) { await save(); SY.out = false; await (queue = queue.then(syStart)); } else { await (queue = queue.then(() => seedOrTake(true, ['dev', 'admin'].includes(r.role)))); await save(); SY.out = false; } }
@@ -3014,6 +3032,285 @@ VIEWS.rec = () => {
   const j = t === 'j' && S.jobs.get(id); if (!j) return none;
   return h`${H1}<div class="card"><dl class="kv"><dt>الحالة</dt><dd>${L(j.st || '-')}</dd><dt>التاريخ</dt><dd>${L(j.dt || '-')}</dd><dt>المطلوب</dt><dd>${L(j.pq ?? '-')}</dd><dt>اتقطع</dt><dd>${L(j.aq ?? '-')}</dd><dt>الربطة</dt><dd>${L((j.bq || []).join(', ') || '-')}</dd><dt>السلك</dt><dd>${L([j.wA, j.lA].filter(Boolean).join(' · ') || '-')}</dd></dl></div>${list('الأكواد', (j.ps || []).map(p => relBtn('p', p)))}${scans(S.scans.filter(s => s.serial === id))}`;
 };
+
+/* ===== 9o. Screen options, the operator's short scan screen, issue permit, weekly build plan, one file for all databases ===== */
+/* ----- Options: the new choice is the default, the earlier one stays here to switch back on ----- */
+const UI = [['lsb', 'زراير كل Lead Store لوحده فوق اللاي أوت'], ['side', 'الجزء الجديد من اللاي أوت على اليمين بدل ما يبقى تحت'], ['zshort', 'أسامي المناطق على اللاي أوت مختصرة'], ['full', 'الأوبريتور يشوف شاشة المسح كلها']];
+function ui(k) { return !!(S.meta.ui || {})[k]; }
+const setup0 = VIEWS.setup;
+VIEWS.setup = () => h`${setup0()}<div class="card" id="uiC" data-part="setup.ui"><h2>شكل الشاشات</h2><p class="note">أي اختيار تقدر ترجّعه في أي وقت.</p>${UI.map(([k, n]) => h`<button type="button" class="psw" role="switch" aria-checked="${String(ui(k))}" data-act="uiT" data-id="${k}"><span>${n}</span><i class="${ui(k) ? 'on' : ''}">${ui(k) ? 'مفعّل' : 'متوقف'}</i></button>`)}</div>`;
+ACT.uiT = async k => { await setMeta('ui', Object.assign({}, S.meta.ui, { [k]: ui(k) ? 0 : 1 })); tell(); redraw(); };
+function badWho() { return 'اليوزر نيم أو الباسورد غلط. لو الحساب كان معمول على جهازك بس، مش هيبقى موجود في الداتابيز الموحدة: ادخل بحساب متسجل فيها، أو كلّم الأدمن يضيفك.'; }
+// The shift leader's office comes first on the floor and the count starts after it. OFW is its width in trolley places.
+var OFW = 5; function isOff(t) { return /office|مكتب/i.test(t || ''); }
+function withOffice(secs) {
+  if (!secs.length || !secs[0].rows.length || secs.some(s => (s.ex || []).some(e => isOff(e.t)))) return secs;
+  const s = clone(secs[0]), r = s.rows[0]; let at = 0; r.forEach(z => { z.x = z.x ?? at; at = z.x + z.nos.length; }); const f = r.flatMap(z => z.nos), back = +f[0] > +f[f.length - 1]; let x = at;
+  if (!back) { s.rows.forEach(q => { let a = 0; q.forEach(z => { z.x = z.x ?? a; a = z.x + z.nos.length; }); q.forEach(z => { z.x += OFW; }); }); (s.ex || []).forEach(e => { e.x += OFW; }); x = 0; }
+  s.ex = [...(s.ex || []), { r: 0, x, t: 'Shift Leader Office' }]; return [s, ...secs.slice(1)];
+}
+function codeTag(ps) { const l = uniq(ps.filter(Boolean)); if (!l.length) return ''; const a = String(l[0]).split(/[-\s]/); return h`<em class="cd">${a[0]}<br>${a.slice(1).join('-') || ' '}${l.length > 1 && ' +' + (l.length - 1)}</em>`; }
+
+/* ----- The operator sees the trolley, the code and the scan box. Nothing else ----- */
+function simple() { return allowed('doScan') && !allowed('scanList') && !ui('full'); }
+function bigCode(t) { return h`<div class="bc">${t.codes.map(c => { const s = codeStat(t, c); return h`<button type="button" data-act="code" data-id="${c.p}" aria-pressed="${String(c.p === V.code)}"><small>الكود</small><b>${L(c.p)}</b><span>${s.rows && !s.miss ? 'كامل ✓' : s.pct === null ? '—' : L(s.pct + '%')}</span></button>`; })}</div>`; }
+function simpleScan(t) {
+  return h`<div class="stick"><div id="ban">${banHtml()}</div><div class="bt"><small>ترولي</small><b>${t ? L(t.no) : '؟'}</b>${t && h`<button type="button" data-go="trolley">ترولي تاني</button>`}</div>${scanbar(t ? 'امسح تيكت' : 'امسح الترولي', false)}<div id="res">${resHtml()}</div></div><div id="chips">${chipsHtml()}</div>${t && !t.codes.length && h`<div class="info">الترولي ده لسه مش مربوط بكود. كلّم الشيفت ليدر يربطه.</div>`}${camNote()}`;
+}
+
+/* ----- Issue permit: scan the trolley, scan its kitting list, and the place on the layout is empty again ----- */
+const isUnits = no => { const t = S.trolleys.get(no); return t ? unitsOf(t, planIdx()).filter(u => !u.del) : []; };
+const isBad1 = (t, s) => { V.isR = { bad: 1, t, s }; beep(); render(); };
+VIEWS.issue = () => {
+  const no = V.isNo || '', us = no ? isUnits(no) : [], r = V.isR, ok = allowed('isDo');
+  return h`<h1>إذن صرف</h1><div class="stick">${ok && scanbar(no ? '٢. امسح قايمة التجهيز' : '١. امسح الترولي', false)}<div id="isr"><div class="res ${!r ? '' : r.bad ? 'bad' : r.ask ? 'ask' : 'ok'}" role="${r && r.bad ? 'alert' : 'status'}">${r ? h`<b>${r.t}</b><span>${r.s}</span>` : h`<b>${no ? h`ترولي ${L(no)}` : 'جاهز'}</b><span>${no ? 'امسح باركود قايمة التجهيز اللي معاه.' : 'امسح الترولي اللي طالع.'}</span>`}</div></div></div>
+  ${no && h`<div class="card"><h2>ترولي ${L(no)}</h2><p class="note">${L(zoneOf(no))}</p>${us.map(u => h`<div class="unit"><b>${u.p ? L(u.p) : 'من غير كود'}</b> ${u.wk && h`<span class="tag">${wkName(u.wk)}</span>`} <b>${L(u.pct + '%')}</b>${two(u.pct, 0)}${ok && h`<button type="button" class="wide" data-act="isPick" data-id="${u.i}">${V.isRaw ? 'القايمة دي بتاعة الكود ده' : 'القايمة مش بتتقري؟ اصرف الكود ده من هنا'}</button>`}</div>`)}<button type="button" class="wide" style="margin-top:10px" data-act="isClr">ترولي تاني</button></div>`}
+  <button type="button" class="wide big" data-go="map">اللاي أوت</button>${camNote()}`;
+};
+async function isScan(raw) {
+  if (!allowed('isDo')) return isBad1('مش مسموح', 'حسابك مالوش صلاحية صرف. كلّم الأدمن.');
+  const tn = trolleyFrom(raw, true);
+  if (!V.isNo || (tn && tn !== V.isNo)) {
+    const no = tn || await resolveTr(raw); if (!no) return; V.isRaw = '';
+    if (!isUnits(no).length) { V.isNo = ''; return isBad1(h`ترولي ${L(no)} فاضي`, 'مفيش عليه كود لسه ما اتصرفش.'); }
+    V.isNo = no; V.isR = null; return render();
+  }
+  if (tn) return;
+  const us = isUnits(V.isNo), key = latin(raw).trim(), own = (S.meta.klist || {})[key], ps = own ? [own] : uniq([raw, ...splitRaw(raw).toks.map(t => t.v)].flatMap(v => { const k = codeKey(String(v).replace(/^[A-Za-z]{1,10}[:=]/, '')); return us.some(u => u.p && loose(u.p) === loose(k)) ? [us.find(u => loose(u.p) === loose(k)).p] : resolveProduct(k); }));
+  const hit = us.find(u => u.p && ps.some(p => loose(p) === loose(u.p))); if (hit) return isOut(hit.i);
+  if (ps.length) return isBad1('القايمة دي مش للترولي ده', h`القايمة بتاعة ${L(ps.slice(0, 3).join(', '))}، والترولي عليه ${L(us.map(u => u.p || '-').join(', '))}.`);
+  V.isRaw = key; V.isR = { ask: 1, t: 'القايمة دي بتاعة أنهي كود؟', s: 'الباركود مش فيه كود معروف. اختار الكود من تحت مرة واحدة، والتطبيق هيفتكره.' }; render();
+}
+async function isOut(i) {
+  const no = V.isNo, u = isUnits(no).find(x => x.i === i); if (!u) return; const pend = bucket(loadKey(u.t)).pend.size, last = isUnits(no).length === 1;
+  if (!await ask(h`<h2>تصرف ${u.p ? L(u.p) : 'اللي على الترولي'} من ترولي ${L(no)}؟</h2>${u.pct < 100 && h`<div class="err"><b>الترولي مش كامل: ${L(u.pct + '%')}</b>${u.st && u.st.miss > 0 && h`<br>ناقص ${L(n0(u.st.miss))} صف.`}</div>`}${last && pend > 0 && h`<div class="warn">فيه ${L(pend)} مسحة ما اتحددتش ومش هتقدر تحددها بعد كده.</div>`}<p>${last ? 'مكانه هيظهر فاضي على اللاي أوت، والحركة بتتسجل باسمك.' : 'باقي الأكواد هتفضل على الترولي.'}</p>`, u.pct < 100 ? 'اصرفه ناقص' : 'اصرفه', 'رجوع', u.pct < 100)) return;
+  const t = trOf(no), c = unitC(t, i); c.del = Date.now(); c.by = byMe(); c.line = (S.layout.get(no) || {}).zone || ''; if (i !== 'w') c.closed = true; const all = (t.codes.length ? t.codes : [t.w]).every(x => x.del); if (all) { t.status = 'closed'; t.closedAt = Date.now(); }
+  await saveTr(t); if (all) { await newLoad(trOf(no)); V.isNo = ''; } V.isRaw = ''; V.isR = { t: all ? h`ترولي ${L(no)} اتصرف` : h`${L(u.p)} اتصرف`, s: all ? 'مكانه بقى فاضي على اللاي أوت.' : 'امسح قايمة الكود اللي بعده.' }; render();
+}
+Object.assign(ACT, {
+  isDo() {}, scanList() {}, isClr() { V.isNo = V.isRaw = ''; V.isR = null; render(); },
+  async isPick(i) { const u = isUnits(V.isNo).find(x => x.i === i); if (u && V.isRaw && u.p) await setMeta('klist', Object.assign({}, S.meta.klist, { [V.isRaw]: u.p })); await isOut(i); }
+});
+
+/* ----- Weekly build plan. The real file was not seen yet: tabs, days and shifts are found from what the cells say ----- */
+async function readBook(file) {
+  const buf = await file.arrayBuffer(), u = new Uint8Array(buf); if (u[0] === 0x50 && u[1] === 0x4B) { let x; try { x = await readXlsx(buf); const o = []; for (let i = 0; i < x.list.length; i++) o.push({ n: x.list[i].trim(), rows: await x.sheet(i) }); return o; } catch (_) { throw new Fail(h`ملف الإكسيل مش راضي يتقري. افتحه واحفظه ${L('.xlsx')} وجرّب تاني.`); } }
+  const l = []; for (const g of await readTables(file)) l.push({ n: file.name.replace(/\.\w+$/, '') + (l.length ? ' ' + (l.length + 1) : ''), rows: await g() }); return l;
+}
+const DAYS = [['sun', 'الأحد'], ['mon', 'الاثنين'], ['tue', 'الثلاثاء'], ['wed', 'الأربعاء'], ['thu', 'الخميس'], ['fri', 'الجمعة'], ['sat', 'السبت']], MON = 'janfebmaraprmayjunjulaugsepoctnovdec';
+const ymd = d => fmt(d.getTime ? d.getTime() : d).slice(0, 10), dAt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+// A cell that names a day: {d: date} or {w: weekday}.
+function dayCell(v) {
+  const s = latin(v ?? '').trim().toLowerCase(), n = num(s); if (!s || s.length > 30) return null; let m;
+  if (n !== null && /^\d{5}(\.\d+)?$/.test(s)) { const d = isDate(s); return n > 30000 && n < 80000 && Math.abs(dAt(d) - Date.now()) < 4e10 ? { d } : null; }
+  if ((m = /(\d{4})-(\d\d?)-(\d\d?)/.exec(s))) return { d: ymd(new Date(+m[1], m[2] - 1, +m[3])) };
+  if ((m = /(?:^|\s)(\d\d?)[\/.](\d\d?)[\/.](\d{4}|\d\d)(?:$|\s)/.exec(s)) && +m[2] < 13 && +m[1] < 32) return { d: ymd(new Date(+m[3] % 100 + 2000, m[2] - 1, +m[1])) };
+  if ((m = /(\d\d?)[\s-]*([a-z]{3})[a-z]*[\s-]*(\d{4}|\d\d)?$/.exec(s)) && MON.indexOf(m[2]) % 3 === 0) { const now = new Date(), d = new Date(m[3] ? +m[3] % 100 + 2000 : now.getFullYear(), MON.indexOf(m[2]) / 3, +m[1]); if (!m[3] && now - d > 1.6e10) d.setFullYear(d.getFullYear() + 1); return { d: ymd(d) }; }
+  const w = DAYS.findIndex(([e, a]) => new RegExp('^' + e + '[a-z]*\\b').test(s) || s.replace(/[إأ]/g, 'ا').startsWith(a.replace(/[إأ]/g, 'ا')) || s.replace('إث', 'اث').startsWith(a.replace('ث', 'ت')) ); return w < 0 ? null : { w };
+}
+const shiftCell = v => { const s = latin(v ?? '').trim().toLowerCase(), m = /^(?:shift|شيفت|sh|s)?\s*[-.:]?\s*([abc123])(?:st|nd|rd)?(?:\s*shift)?$/.exec(s); return m ? 'abc'.includes(m[1]) ? 'abc'.indexOf(m[1]) : +m[1] - 1 : /^(day|morning|صباح)/.test(s) ? 0 : /^(afternoon|evening|مسائ)/.test(s) ? 1 : /^(night|ليل)/.test(s) ? 2 : null; };
+const bpCode = v => { const k = codeKey(v ?? ''); if (k.length < 6 || k.length > 20) return ''; if (S.kit.has(k) || S.jobProducts.has(k)) return k; const l = S.prodLoose.get(loose(k)); return l && l.length ? l[0] : /^(?=.*\d)[A-Z0-9]{4,7}-[A-Z0-9]{3,7}$/.test(k) && !dayCell(v) ? k : ''; };
+const BP_H = { p: ['productno', 'product', 'partno', 'partnumber', 'code', 'derivative', 'harness', 'الكود', 'كودالضفيرة'], q: ['qty', 'quantity', 'planqty', 'plan', 'الكمية'], d: ['date', 'day', 'plandate', 'builddate', 'اليوم', 'التاريخ'], s: ['shift', 'الشيفت'], l: ['line', 'linename', 'الخط'] };
+function bpSheet({ n, rows }) {
+  const out = [], hd = findHeader(rows, BP_H), c = hd.col, line = r => (c.l !== undefined && r[c.l] ? String(r[c.l]).trim() : '') || n;
+  if (c.p !== undefined && c.d !== undefined && rows.slice(hd.at + 1).some(r => dayCell(r[c.d]))) { let d = null; rows.slice(hd.at + 1).forEach(r => { d = dayCell(r[c.d]) || d; const p = bpCode(r[c.p]); if (p) out.push({ p, l: line(r), day: d, s: c.s === undefined ? null : shiftCell(r[c.s]), q: c.q === undefined ? null : num(r[c.q]) }); }); return out; }
+  const di = rows.slice(0, 20).findIndex(r => new Set(r.map(dayCell).filter(Boolean).map(x => x.d || x.w)).size > 1);
+  if (di < 0) { rows.forEach((r, i) => r.forEach((v, j) => { const p = bpCode(v); if (p) { const q = c.q !== undefined ? r[c.q] : r.slice(j + 1).find(x => num(x) !== null); out.push({ p, l: line(r), day: null, s: null, q: num(q ?? '') }); } })); return out; }
+  const head = rows[di], W = Math.max(...rows.map(r => r.length)), day = []; let d = null, first = -1; for (let j = 0; j < W; j++) { const x = dayCell(head[j]); if (x) { d = x; if (first < 0) first = j; } else if (/total|sum|اجمالي|إجمالي|مجموع/i.test(head[j] || '')) d = null; day[j] = d; }
+  const si = [di + 1, di + 2].find(i => rows[i] && rows[i].filter((v, j) => j >= first && shiftCell(v) !== null).length > 1 && !rows[i].some(bpCode)), sh = []; if (si) { let s = null; for (let j = first; j < W; j++) { const x = shiftCell(rows[si][j]); if (x !== null) s = x; else if (dayCell(head[j])) s = null; sh[j] = s; } }
+  rows.slice((si || di) + 1).forEach(r => {
+    const left = r.slice(0, first).map(bpCode).find(Boolean), last = left ? '' : r.map(bpCode).filter(Boolean)[0];
+    if (left || (last && !r.some((v, j) => day[j] && bpCode(v)))) { let any = false; for (let j = first; j < W; j++) { const q = num(r[j] ?? ''); if (day[j] && q > 0) { any = true; out.push({ p: left || last, l: line(r), day: day[j], s: sh[j] ?? null, q }); } } if (!any) return; return; }
+    for (let j = first; j < W; j++) { const p = day[j] && bpCode(r[j]); if (!p) continue; let q = null; for (let k = j + 1; k < W && k < j + 4 && day[k] === day[j] && !bpCode(r[k]); k++) if (num(r[k] ?? '') !== null) { q = num(r[k]); break; } out.push({ p, l: line(r), day: day[j], s: sh[j] ?? null, q }); }
+  });
+  return out;
+}
+// Monday of an ISO week, in the year that puts it closest to today.
+const wkStart = n => { const now = new Date(), l = [-1, 0, 1].map(k => { const d = new Date(now.getFullYear() + k, 0, 4); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + (n - 1) * 7); return d; }); return ymd(l.sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0]); };
+const wkNum = s => { const d = dAt(s); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); };
+async function importBuild(file) {
+  const book = await readBook(file), raw1 = book.map(s => ({ s, it: bpSheet(s) })), all = raw1.flatMap(x => x.it); if (!all.length) throw new Fail(h`مش لاقي أي كود في الملف. البلان القديم زي ما هو.`);
+  const ds = all.map(x => x.day && x.day.d).filter(Boolean).sort(), nm = /(?:wk|week|w|ويك|أسبوع)\s*[_-]?\s*(\d{1,2})(?!\d)/i.exec([file.name, ...book.map(s => s.n), ...book.slice(0, 3).flatMap(s => s.rows.slice(0, 4).flat())].join(' | ')), g = nm ? +nm[1] : ds.length ? wkNum(ds[0]) : wkNum(ymd(new Date())), noDay = all.filter(x => !x.day).length, fd = (all.find(x => x.day && x.day.w !== undefined) || { day: { w: 1 } }).day.w, wkFirst = k => { const d = dAt(wkStart(k)); d.setDate(d.getDate() - (8 - fd) % 7); return ymd(d); };
+  const w0 = await ask(h`<h2>البيلد بلان: ${L(file.name)}</h2><dl class="kv"><dt>شيتات</dt><dd>${L(book.length)}</dd><dt>خطوط</dt><dd>${L(uniq(all.map(x => x.l)).length)}</dd><dt>أكواد</dt><dd>${L(uniq(all.map(x => x.p)).length)}</dd>${ds.length > 0 && h`<dt>من - لحد</dt><dd>${L(ds[0] + ' → ' + ds[ds.length - 1])}</dd>`}</dl>${noDay > 0 && h`<div class="warn">${L(noDay)} سطر مش لاقي له يوم. هيظهروا في البحث من غير يوم.</div>`}<label for="bpW">الويك رقم كام؟</label><input id="bpW" class="ltr" inputmode="numeric" value="${g}">${all.some(x => x.day && x.day.w !== undefined) && h`<label for="bpD">أول يوم في الويك (الملف فيه أسامي أيام من غير تواريخ)</label><input id="bpD" type="date" class="ltr" value="${wkFirst(g)}">`}`, 'احفظ البلان'); if (!w0) throw new Fail(h`ما اتغيرش حاجة.`);
+  const n = num(w0), wk = n > 0 && n < 54 ? 'WK' + n : wkOf(w0), st = ($('#bpD', dlg) || {}).value || wkFirst(n || g), m = new Map();
+  if (S.meta['bp:' + wk] && !await ask(h`<h2>${L(wk)} متسجل له بلان قبل كده</h2><p>البلان الجديد هيتحط مكانه.</p>`, 'بدّله', 'رجوع', true)) throw new Fail(h`ما اتغيرش حاجة.`);
+  all.forEach(x => { let d = ''; if (x.day) { if (x.day.d) d = x.day.d; else { const a = dAt(st); a.setDate(a.getDate() + (x.day.w - a.getDay() + 7) % 7); d = ymd(a); } } const k = [x.l, x.p, d, x.s].join('|'), o = m.get(k); if (o) { if (x.q) o.q = (o.q || 0) + x.q; } else m.set(k, { l: x.l, p: x.p, d, s: x.s, q: x.q }); });
+  let sheets = book.map(s => ({ n: s.n, rows: s.rows.slice(0, 400).map(r => r.slice(0, 80).map(v => v === undefined || v === null ? '' : String(v))) })), big = JSON.stringify(sheets).length > 7e5; if (big) sheets = [];
+  await setMeta('bp:' + wk, { wk, file: file.name, ts: Date.now(), by: byMe(), sheets, items: [...m.values()] }); V.bpW = wk; V.bpS = ''; V.bpL = ''; toast(big ? h`البلان اتحفظ. الملف كبير، فشكله الأصلي ما اتحفظش.` : h`اتحفظ.`, 6000);
+}
+const bpAll = () => Object.keys(S.meta).filter(k => k.startsWith('bp:') && S.meta[k]).map(k => S.meta[k]).sort((a, b) => b.wk.localeCompare(a.wk, 'en', { numeric: true }));
+const bpStart = x => { if (!x.d) return 0; const d = dAt(x.d), t = shiftTimes(); return d.getTime() + (t[Math.min(x.s ?? 0, t.length - 1)]) * 6e4; };
+// What a code of that week stands at now. An issue recorded for another week does not count.
+function bpState(D, wk) { const m = new Map(); D.ders.forEach(d => { if (!d.p || (d.wk && wkBase(d.wk) !== wk)) return; const o = m.get(loose(d.p)), pct = Math.floor(d.pct); if (!o || (d.done && !o.done) || pct > o.pct) m.set(loose(d.p), { pct, done: d.done, nos: d.nos }); }); return x => m.get(loose(x.p)) || { pct: 0, done: false, nos: [] }; }
+function bpNeed(D) {
+  const a = shiftEnd(0), b = shiftEnd(1), day = ymd(new Date(a)), m = new Map();
+  bpAll().forEach(P => { const st = bpState(D, P.wk); P.items.forEach(x => { if (!x.d || (x.s === null ? x.d !== day : bpStart(x) < a - 6e4 || bpStart(x) >= b)) return; const o = m.get(x.p) || { p: x.p, wk: P.wk, l: [], q: 0, at: a, x: st(x) }; if (!o.l.includes(x.l)) o.l.push(x.l); o.q += x.q || 0; m.set(x.p, o); }); });
+  const l = [...m.values()]; return { at: a, all: l, open: l.filter(o => !o.x.done && o.x.pct < 100).sort((x, y) => x.x.pct - y.x.pct || x.p.localeCompare(y.p)) };
+}
+const bpTag = o => o.done ? h`<span class="tag g">اتصرف</span>` : o.pct >= 100 ? h`<span class="tag g">كامل ✓</span>` : o.pct ? h`<span class="tag a">${L(o.pct + '%')}</span>` : h`<span class="tag r">لسه ما بدأش</span>`;
+function buildAlert() { if (!allowed('build') || !allowed('build.alert')) return ''; const N = bpNeed(dash('')); return N.open.length > 0 && h`<div class="err" id="bpA" role="alert"><b>مطلوب الشيفت الجاي ولسه ما اتقفلش: ${L(N.open.length)} كود</b><br>${L(N.open.slice(0, 5).map(o => o.p).join(', ') + (N.open.length > 5 ? ' …' : ''))}<br><button type="button" data-go="build">افتح البيلد بلان</button></div>`; }
+const dayName = d => d ? h`${DAYS[dAt(d).getDay()][1]} ${L(d.slice(5))}` : 'من غير يوم', shName = s => s === null || s === undefined ? '' : h`شيفت ${L(s + 1)}`;
+const bpList = P => { const f = loose(V.bpF || ''); return P.items.filter(x => (!V.bpL || x.l === V.bpL) && (!f || loose(x.p).includes(f))).sort((a, b) => (bpStart(a) || 9e15) - (bpStart(b) || 9e15) || a.l.localeCompare(b.l) || a.p.localeCompare(b.p)); };
+function bpBody(P) {
+  const l = bpList(P), st = bpState(dash(''), P.wk), n = V.bpN || 150; if (!l.length) return h`<div class="info">${V.bpF ? 'الكود ده مش في البلان.' : 'مفيش أكواد هنا.'}</div>`;
+  const ps = uniq(l.map(x => x.p)); return h`${V.bpF && ps.length <= 5 && ps.map(p => h`<div class="good"><b>${L(p)}</b> مطلوب: ${uniq(l.filter(x => x.p === p).map(x => x.d + '|' + (x.s ?? ''))).map((k, i) => { const [d, s] = k.split('|'); return h`${i > 0 && '، '}${dayName(d)} ${shName(s === '' ? null : +s)}`; })}</div>`)}
+  <p class="note">${L(n0(l.length))} سطر · ${L(n0(ps.length))} كود</p><div class="dbt" tabindex="0"><table><thead><tr><th>اليوم</th><th>الشيفت</th><th>الخط</th><th>الكود</th><th>الكمية</th><th>الحالة</th><th>الترولي</th></tr></thead><tbody>${l.slice(0, n).map(x => { const o = st(x); return h`<tr><td>${dayName(x.d)}</td><td>${shName(x.s)}</td><td>${L(x.l)}</td><td><b>${L(x.p)}</b></td><td>${L(x.q ?? '')}</td><td>${bpTag(o)}</td><td>${L(o.nos.join(', '))}</td></tr>`; })}</tbody></table></div>${l.length > n && h`<button type="button" class="wide" data-act="bpMore">اعرض أكتر</button>`}`;
+}
+VIEWS.build = () => {
+  const A = bpAll(), P = A.find(x => x.wk === V.bpW) || A[0], N = P && bpNeed(dash('')), sh = P && P.sheets.find(s => s.n === V.bpS);
+  return h`<h1>البيلد بلان</h1>${N && h`<div class="card" id="bpN" data-part="build.alert" style="border-color:${N.open.length ? 'var(--red)' : 'var(--teal)'}"><h2>الشيفت الجاي (${dueAt(N.at + 6e4)})</h2>${!N.all.length ? h`<p>مفيش أكواد في البلان للشيفت الجاي.</p>` : !N.open.length ? h`<p>كل الأكواد المطلوبة كاملة: ${L(N.all.length)} ✓</p>` : h`<p>مطلوب ${L(N.all.length)} كود، ولسه ما اتقفلش منهم <b>${L(N.open.length)}</b>. ابدأ من فوق:</p>${N.open.slice(0, 40).map((o, i) => h`<div class="kaz"><b>${L(i + 1)}</b><span><b>${L(o.p)}</b> ${bpTag(o.x)}<br><small>${L(o.l.join(', '))}${o.q > 0 && h` · كمية ${L(n0(o.q))}`}${o.x.nos.length > 0 && h` · ترولي ${L(o.x.nos.join(', '))}`}</small></span></div>`)}`}</div>`}
+  ${allowed('f:build') && h`<div class="card"><h2>ارفع بلان الأسبوع</h2><p class="note">ارفع الملف زي ما هو بكل الشيتات. اسم الشيت بيتحسب اسم الخط لو مفيش عمود للخط. ملف كل أسبوع بيتحفظ لوحده.</p>${pickFile('fbp', 'build', 'اختار ملف البيلد بلان')}</div>`}
+  ${!P ? h`<div class="info">لسه مفيش بيلد بلان.</div>` : h`<div class="chips">${A.map(x => h`<button type="button" data-act="bpW" data-id="${x.wk}" aria-pressed="${String(x === P)}">${wkName(x.wk)}</button>`)}</div><p class="note">${L(P.file)} · ${L(fmt(P.ts).slice(0, 16))}${P.by && h` · ${L(P.by)}`}</p>
+  <div class="row"><div><label for="bpL">الخط</label><select id="bpL" data-bp="L"><option value="">كل الخطوط</option>${uniq(P.items.map(x => x.l)).sort().map(l => h`<option value="${l}" ${l === V.bpL ? 'selected' : ''}>${l}</option>`)}</select></div><div><label for="bpF">دور بالكود: مطلوب أنهي يوم؟</label><input id="bpF" class="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${V.bpF || ''}"></div></div><div id="bpx" style="margin-top:10px">${bpBody(P)}</div>
+  <div class="row" style="margin-top:10px"><button type="button" data-act="bpX">صدّر ${L('CSV')}</button>${allowed('bpDel') && h`<button type="button" class="dan" data-act="bpDel" data-id="${P.wk}">امسح البلان ده</button>`}</div>
+  ${P.sheets.length > 0 && h`<div class="card" style="margin-top:12px"><h2>الملف زي ما هو</h2><select data-bp="S" aria-label="الشيت"><option value="">اختار شيت</option>${P.sheets.map(s => h`<option value="${s.n}" ${s === sh ? 'selected' : ''}>${s.n}</option>`)}</select>${sh && h`<div class="dbt" tabindex="0" dir="ltr" style="margin-top:8px"><table><tbody>${sh.rows.map(r => h`<tr>${r.map(v => h`<td>${/^\d{5}(\.0)?$/.test(v) && dayCell(v) ? dayCell(v).d : v}</td>`)}</tr>`)}</tbody></table></div>`}</div>`}`}`;
+};
+main.addEventListener('change', e => { const k = e.target.dataset.bp; if (k) { V['bp' + k] = e.target.value; V.bpN = 0; redraw(); } });
+main.addEventListener('input', e => { if (e.target.id !== 'bpF') return; V.bpF = e.target.value; V.bpN = 0; const A = bpAll(); put($('#bpx'), bpBody(A.find(x => x.wk === V.bpW) || A[0])); });
+Object.assign(ACT, {
+  bpW(w) { V.bpW = w; V.bpL = V.bpS = ''; V.bpN = 0; redraw(); }, bpMore() { V.bpN = (V.bpN || 150) + 300; redraw(); },
+  async bpDel(w) { if (!await ask(h`<h2>تمسح بلان ${wkName(w)}؟</h2><p>المسح والتروليات مش هيتأثروا.</p>`, 'امسحه', 'رجوع', true)) return; await setMeta('bp:' + w, null); tell(); V.bpW = ''; redraw(); },
+  bpX() { const A = bpAll(), P = A.find(x => x.wk === V.bpW) || A[0], st = bpState(dash(''), P.wk); saveCsv('build-plan-' + P.wk, [['اليوم', 'الشيفت', 'الخط', 'الكود', 'الكمية', 'النسبة', 'الترولي'], ...bpList(P).map(x => { const o = st(x); return [x.d, x.s === null ? '' : x.s + 1, x.l, x.p, x.q ?? '', o.pct + '%', o.nos.join(' + ')]; })]); }
+});
+
+/* ----- One workbook for every database: download it, edit it, upload it back ----- */
+const LVN = { no: 'No', view: 'View', part: 'Part', full: 'Full' }, RN = r => EN[ROLES[r][0]] || r, PN = p => EN[p[1]] || p[0];
+const VSN = { cut: 'CST cutting', qc: 'Quality check', store: 'Store receiving', kit: 'Kitting on trolley', out: 'Issue to line' }, VMN = { chg: 'Changeover time', up: 'Machine uptime %', ct: 'Cycle time', w: 'Waiting before', rej: 'Rejected %', ops: 'Operators' };
+const SETS = [['Shift start times', 'shift', () => S.meta.shift || '07:00, 15:00, 23:00'], ['Due alert (hours)', 'alertH', () => alertH()], ['Usual bundle sizes', 'usual', () => scope().usual], ['Excluded bundle sizes', 'out', () => scope().out], ['Excluded words', 'words', () => scope().words]], FIXED = [['Trolley width (cm)', () => TW], ['Trolley length (cm)', () => TH], ['Gap between trolleys (cm)', () => layGap()], ['Smallest walkway (cm)', () => MINW]];
+const MLSC = [['serial_no', 's'], ['Job_Status_Description', 'st'], ['Job_Mark', 'mk'], ['Plan_Iss_DT', 'dt'], ['Common_Product_no', 'common'], ['Product_no_list', 'ps'], ['Production_Qty', 'pq'], ['Actual_Qty', 'aq'], ['Bundle_Qty', 'bq'], ['TW_A_sd_ckt_cd', 0, 0, 1], ['TW_B_sd_ckt_cd', 0, 1, 1], ['LA_A_sd_ckt_cd', 1, 0], ['LA_B_sd_ckt_cd', 1, 1], ['wire_A', 'wA'], ['wire_A_length', 'lA'], ['Terminal_A', 'tA'], ['Seal_A', 'sA'], ['Terminal_B', 'tB'], ['Seal_B', 'sB'], ['LB_A_sd_ckt_cd', 2, 0], ['LB_B_sd_ckt_cd', 2, 1], ['wire_B', 'wB'], ['wire_B_length', 'lB'], ['Seal_c', 'sC'], ['Seal_D', 'sD']];
+const mlsV = (j, c) => { if (typeof c[1] === 'string') { const v = j[c[1]]; return Array.isArray(v) ? v.join(', ') : v ?? ''; } const p = j.pairs || [], x = c[3] ? j.twp || p[0] && j.tw && p[0] : j.tw ? p[c[1]] : c[1] === 1 ? p[0] : null; return x ? x[c[2]] : ''; };
+function layPos() { const l = layOf().items, m = new Map(); areasOf(l).filter(a => pgOf(a.s) === 1).forEach(a => { const t = l.filter(i => i.t === 't' && inArea(a.s, i)), ys = uniq(t.map(i => i.y)).sort((x, y) => x - y); ys.forEach((y, r) => t.filter(i => i.y === y).sort((x, z) => x.x - z.x).forEach((i, k) => m.set(i.no, [a.s.text, r + 1, k + 1]))); }); return m; }
+const prodAll = () => uniq([...S.kit.keys(), ...S.jobProducts.keys()]).sort();
+const nj = p => [...S.jobs.values()].filter(j => (j.ps || []).includes(p)).length, sortNo = l => l.sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+// [sheet, columns, rows]. The same names as the workbook the factory already has.
+const BOOK = [
+  ['Users', ['username', 'name', 'role', 'full_access', 'status', 'password'], () => [...S.users.values()].map(x => [x.u, x.name || '', RN(x.role), x.all || x.role === 'dev' ? 'Yes' : 'No', x.off ? 'Off' : 'Active', '']), 'users'],
+  ['Roles', ['role', 'role_ar', 'level', 'level_means'], () => Object.keys(ROLES).map(r => [RN(r), ROLES[r][0], lvl(r), LV[lvl(r)]])],
+  ['Permissions', () => ['page', ...Object.keys(ROLES).filter(r => r !== 'dev').map(RN)], () => PAGES.map(p => [PN(p), ...Object.keys(ROLES).filter(r => r !== 'dev').map(r => LVN[pState('r:' + r, p[0])])])],
+  ['Trolley Layout', ['trolley', 'zone', 'capacity', 'location', 'row', 'position'], () => { const m = layPos(); return sortNo([...S.layout.keys()]).map(no => { const x = S.layout.get(no); return [no, x.zone, x.cap ?? '', ...(m.get(no) || ['', '', ''])]; }); }],
+  ['Trolley Database', ['trolley', 'project', 'project_code', 'codes'], () => sortNo(uniq([...S.layout.keys(), ...S.reg.keys()])).map(no => { const x = S.reg.get(no) || {}; return [no, x.proj || '', x.code || '', (x.ps || []).join(', ')]; })],
+  ['Line Capacity', ['project', 'line', 'qty_leads_in_cps', 'trolleys_needed', 'trolleys_actual'], () => ((S.meta.cap || {}).rows || []).map(r => [r.p, r.l, Math.round(r.q * 10) / 10, Math.round(r.need * 100) / 100, r.has])],
+  ['Projects', ['product_no', 'project', 'project_code', 'common_product_no', 'kitting_rows', 'mls_jobs'], () => prodAll().map(p => { const x = projOf(commonOf(p)); return [p, x.proj, x.code, commonOf(p), S.kit.has(p) ? rowsOf(p).length : '', nj(p)]; })],
+  ['Kitting List', ['product_no', 'common_product_no', 'plan_qty', 'a_side', 'b_side', 'ccvc', 'ckt_grp', 'wire', 'length', 'terminal_a', 'seal_a', 'terminal_b', 'seal_b', 'sub_assy', 'twist'], () => [...S.kit.values()].flatMap(d => d.rows.map(q => { const r = S.rowById.get(q.id) || q; return [d.p, d.common, q.req ?? '', q.as, q.bs, q.cc, q.cg, q.w, q.l, q.ta, sealWord(r, 'sa'), q.tb, sealWord(r, 'sb'), q.sub, r.tw ? r.tw.x.n : '']; }))],
+  ['MLS Jobs', MLSC.map(c => c[0]), () => [...S.jobs.values()].map(j => MLSC.map(c => mlsV(j, c)))],
+  ['Plan CPS', ['plan_date', 'cps', 'jobs', 'required', 'cut', 'left'], () => { const m = new Map(); S.plans.forEach(x => { if (x.t !== 'J' || isDel(x)) return; const k = x.d + '|' + x.mk, o = m.get(k) || m.set(k, [x.d, x.mk, 0, 0, 0, 0]).get(k); o[2]++; o[3] += x.pq || 0; o[4] += Math.min(x.aq || 0, x.pq || 0); o[5] = o[3] - o[4]; }); return [...m.values()]; }],
+  ['Plan Codes', ['plan_date', 'product_no', 'plan_qty', 'project'], () => [...S.plans.values()].filter(x => x.t === 'K').map(x => [x.d, x.p, x.q ?? '', projKey(x.c)])],
+  ['Trolley Loads', ['trolley', 'product_no', 'status', 'rows_complete', 'rows_missing', 'percent'], () => [...S.trolleys.values()].flatMap(t => unitsOf(t, planIdx()).map(u => [t.no, u.p, t.status, u.st ? u.st.done : '', u.st ? u.st.miss : '', u.pct]))],
+  ['Scans', ['time', 'trolley', 'product_no', 'ticket_serial', 'sequence', 'qty', 'result', 'reason', 'matched_row', 'by', 'raw'], () => S.scans.map(s => [fmt(s.ts), s.tr, s.p, s.serial, s.seq, s.qty || '', s.res, tr(WHY[s.why] || ''), s.rows.map(i => rowText(S.rowById.get(i)) || i).join(' + '), s.by || '', s.raw])],
+  ['Movements', ['time', 'type', 'ticket_serial', 'sequence', 'product_no', 'qty', 'trolley', 'line', 'by', 'cancelled'], () => events().map(m => [fmt(m.ts), tr(MV[m.t]), m.serial || '', m.seq || '', m.p || '', m.qty ?? '', m.no || '', m.line || '', m.by || '', m.void ? 'Yes' : ''])],
+  ['Deliveries', ['time', 'trolley', 'product_no', 'project', 'week', 'percent', 'by'], () => [...S.deliv.values()].map(x => [fmt(x.del), x.no, x.p, x.pj, x.wk, x.pct, x.by])],
+  ['Due Dates', ['week', 'product_no', 'trolley', 'due'], () => Object.entries(S.meta.due || {}).map(([k, v]) => { const [w, p] = cut1(k); return [w, p[0] === '#' ? '' : p, p[0] === '#' ? p.slice(1) : '', fmt(v).slice(0, 16)]; })],
+  ['Learned Tickets', ['ticket_shape', 'matched_row', 'used'], () => [...S.maps.values()].map(m => [m.k, m.rows.map(i => rowText(S.rowById.get(i)) || i).join(' + '), m.n || 0])],
+  ['Ticket Formats', ['part', 'means', 'example'], () => [...S.formats.values()].map(f => [f.k, JSON.stringify(f), ''])],
+  ['VSM', ['step', 'measure', 'measure_ar', 'value'], () => VS.flatMap(([k, , f]) => f.map(([i, n]) => [VSN[k], VMN[i], n, ((S.meta.vsm || {})[k] || {})[i] || '']))],
+  ['Settings', ['setting', 'value'], () => [...SETS.map(x => [x[0], x[2]()]), ...FIXED.map(x => [x[0], x[1]()])]]
+];
+const RO = ['Plan CPS', 'Trolley Loads', 'Scans', 'Movements', 'Deliveries', 'Learned Tickets', 'Ticket Formats'];
+function bookFile() { return xlsxOf(BOOK.filter(b => !b[3] || allowed(b[3])).map(([name, cols, rows]) => { const c = typeof cols === 'function' ? cols() : cols; return { name, cols: c.map(x => [Math.max(12, x.length + 3), 3]), rows: [c.map(x => [x, RO.includes(name) ? 2 : 1]), ...rows().map(r => r.map(v => [v ?? '', 3]))] }; })); }
+ACT.bookX = () => saveFile('Lead_Store_Databases-' + fmt(Date.now()).slice(0, 10) + '.xlsx', bookFile());
+function bookCard() {
+  const R = V.bookR; return h`<div class="card" id="bkC"><h2>ملف ${L('Excel')} واحد لكل قواعد البيانات</h2><p class="note">نزّل الملف، عدّل فيه، وارفعه تاني. هتشوف اللي هيتغيّر وتوافق قبل ما أي حاجة تتحفظ. الخانة الفاضية مش بتمسح القديم.</p>${allowed('f:book') && pickFile('fbk', 'book', 'ارفع ملف كل الداتابيز')}<button type="button" class="wide" style="margin-top:8px" data-act="bookX">نزّل ملف كل الداتابيز</button>${R && h`<div id="bkR"><h2 style="margin-top:12px">آخر رفع</h2>${bookTable(R)}</div>`}</div>`;
+}
+const bookTable = l => h`<div class="dbt" tabindex="0"><table><thead><tr><th>الداتابيز</th><th>جديد</th><th>هيتغيّر</th><th>زي ما هو</th><th>ملاحظات</th></tr></thead><tbody>${l.map(x => h`<tr><td>${L(x.s)}</td><td><b>${L(n0(x.add || 0))}</b></td><td><b>${L(n0(x.chg || 0))}</b></td><td>${L(n0(x.same || 0))}</td><td>${x.note || ''}</td></tr>`)}</tbody></table></div>`;
+// Rows of a sheet as objects keyed by their heading. The heading row is the one that holds the key column.
+function objs(sheet, key) { const at = sheet.rows.slice(0, 20).findIndex(r => r.map(hk).includes(hk(key))); if (at < 0) return null; const H1 = sheet.rows[at].map(hk); return sheet.rows.slice(at + 1).map(r => { const o = {}; H1.forEach((k, i) => { if (k && !(k in o)) o[k] = String(r[i] ?? '').trim(); }); return o; }).filter(o => o[hk(key)]); }
+const metaPut = (k, v) => setMeta(k, v), noAr = v => /[\u0600-\u06FF]/.test(v) ? '' : v;
+// Each reader returns the count of what changes and a function that saves it; nothing is saved while reading.
+const BK = {
+  'Kitting List': ['f:kit', sh => {
+    const hd = findHeader(sh.rows, KIT), c = hd.col; if (['p', 'w', 'l'].some(f => c[f] === undefined)) return null;
+    const rows = sh.rows.slice(hd.at + 1).map(r => { const x = r.slice(); ['ksa', 'ksb'].forEach(f => { if (c[f] !== undefined) x[c[f]] = noAr(x[c[f]] || ''); }); return x; }), k = buildKit(rows, c), put1 = []; let add = 0, chg = 0, same = 0, gone = 0;
+    k.docs.forEach((d, p) => { delete d.date; const o = S.kit.get(p); if (!o) { add += d.rows.length; put1.push(d); return; } const m = new Map(o.rows.map(r => [r.id, r])), ids = new Set(d.rows.map(r => r.id)); let n = 0; if (!d.common) d.common = o.common; else if (d.common !== o.common) n++;
+      d.rows.forEach(r => { const q = m.get(r.id), v = S.rowById.get(r.id); if (!q) { add++; n++; return; } if (r.req === null) r.req = q.req; [['ksa', 'sa'], ['ksb', 'sb']].forEach(([a, b]) => { if (!r[a] || (v && r[a] === termKey(v[b] || ''))) r[a] = q[a] || ''; }); if (r.req !== q.req || r.ksa !== (q.ksa || '') || r.ksb !== (q.ksb || '')) { chg++; n++; } else same++; });
+      const g = o.rows.filter(r => !ids.has(r.id)).length; gone += g; if (n || g) put1.push(d); });
+    return { add, chg, same, note: gone > 0 && h`<b style="color:var(--red)">${L(gone)} سطر مش في الملف وهيتشالوا من أكوادهم</b>`, async run() { await tx(['kit'], t => { put1.forEach(d => t.objectStore('kit').put(d)); }); put1.forEach(d => S.kit.set(d.p, d)); reindex(); recount(); }, n: put1.length };
+  }],
+  'MLS Jobs': ['f:mls', sh => {
+    const hd = findHeader(sh.rows, MLS); if (hd.col.s === undefined) return null; const R = readMls({ rows: sh.rows.slice(hd.at + 1), hd }), all = new Map(S.jobs); let add = 0, chg = 0, same = 0; const F = ['st', 'common', 'mk', 'pq', 'aq', 'dt', 'wA', 'lA', 'tA', 'sA', 'tB', 'sB', 'wB', 'lB', 'sC', 'sD'], key = (f, v) => f === 'dt' ? dayOf(v) : f[0] === 'l' ? lenKey(v ?? '') : 'pa'.includes(f[0]) && f[1] === 'q' ? String(v ?? '') : keyOf(v ?? '');
+    R.jobs.forEach((j, s) => { if (!j.p) j.p = (j.ps || [])[0] || ''; const o = S.jobs.get(s); if (!o) { add++; all.set(s, j); return; } const n = Object.assign({}, o); let d = 0; F.forEach(f => { if (j[f] !== '' && j[f] !== null && j[f] !== undefined && key(f, j[f]) !== key(f, o[f])) { n[f] = j[f]; d++; } }); ['ps', 'bq', 'pairs', 'twp'].forEach(f => { if (j[f] && j[f].length && JSON.stringify(j[f].slice().sort()) !== JSON.stringify((o[f] || []).slice().sort())) { n[f] = j[f]; d++; } }); if (d) { chg++; if (n.wB) n.tw = true; all.set(s, n); } else same++; });
+    return { add, chg, same, n: add + chg, async run() { await saveMls(Object.assign({}, R, { jobs: all }), V.bookF); } };
+  }],
+  Projects: ['rgSave', sh => {
+    const l = objs(sh, 'product_no'); if (!l) return null; const m = Object.assign({}, S.meta.pjo), seenC = new Map(); let chg = 0, same = 0, no = 0;
+    l.forEach(o => { const cm = o.commonproductno || commonOf(codeKey(o.productno)); if (!cm) { if (o.project || o.projectcode) no++; return; } const x = projOf(cm), a = o.project ? latin(o.project).toUpperCase() : x.proj, b = o.projectcode ? latin(o.projectcode).toUpperCase() : x.code; if (a === x.proj && b === x.code) { same++; return; } chg++; m[cm] = { proj: a, code: b }; });
+    return { chg, same, n: chg, note: no > 0 && h`${L(no)} كود من غير اسم مشترك، فمش هينفع يتسجل له بروجكت`, run: () => metaPut('pjo', m) };
+  }],
+  'Trolley Layout': ['laySave', sh => {
+    const l = objs(sh, 'trolley'); if (!l) return null; const m = new Map(); l.forEach(o => { const no = trKey(latin(o.trolley)); if (/^\d{1,5}$/.test(no) && o.zone) m.set(no, { no, zone: o.zone.replace(/\s+/g, ' '), cap: num(o.capacity) > 0 ? num(o.capacity) : null, loc: o.location || '', r: num(o.row), k: num(o.position) }); });
+    if (!m.size) return { same: 0, n: 0 }; const drawn = !!(S.meta.map || S.meta.lay) || (S.meta.layoutSum && !S.meta.layoutSum.isDefault), rec = x => ({ no: x.no, zone: x.zone, cap: x.cap }), sum = n => ({ ts: Date.now(), n, bad: [], badN: 0, isDefault: false, file: V.bookF });
+    if (!drawn) {
+      const secs = [], by = new Map(), put2 = [...m.values()]; put2.forEach(x => { if (!x.r) return; const k = x.loc; if (!by.has(k)) by.set(k, new Map()); const R = by.get(k); if (!R.has(x.r)) R.set(x.r, []); R.get(x.r).push(x); });
+      by.forEach((R, name) => secs.push({ name, ex: [], rows: [...R].sort((a, b) => a[0] - b[0]).map(([, q]) => {
+        const zs = new Map(); q.forEach(x => { if (!zs.has(x.zone)) zs.set(x.zone, []); zs.get(x.zone).push(x); }); let g = [...zs].map(([z, a]) => ({ z, a: a.sort((p, w) => p.k - w.k) }));
+        if (uniq(q.map(x => x.k)).length === q.length) g.sort((a, b) => a.a[0].k - b.a[0].k); else { const down = g.reduce((n, o) => n + (o.a.length > 1 ? Math.sign(+o.a[0].no - +o.a[o.a.length - 1].no) : 0), 0) > 0; g.sort((a, b) => (Math.min(...a.a.map(x => +x.no)) - Math.min(...b.a.map(x => +x.no))) * (down ? -1 : 1)); }
+        let at = 0; return g.map(o => { const y = { z: o.z, nos: o.a.map(x => x.no), x: at, f: [] }; at += o.a.length; return y; });
+      }) }));
+      return { add: m.size, n: m.size, note: 'اللاي أوت هيترسم من الملف ده', async run() { const s = sum(m.size); await tx(['layout', 'meta'], t => { const q = t.objectStore('layout'), e = t.objectStore('meta'); q.clear(); put2.forEach(x => q.put(rec(x))); e.put({ k: 'layoutSum', v: s }); if (secs.length) e.put({ k: 'map', v: secs }); }); S.layout = new Map(put2.map(x => [x.no, rec(x)])); S.meta.layoutSum = s; if (secs.length) S.meta.map = secs; } };
+    }
+    let add = 0, chg = 0, same = 0; const out = []; m.forEach((x, no) => { const o = S.layout.get(no); if (!o) { add++; out.push(rec(x)); return; } const c = x.cap ?? o.cap ?? null; if (o.zone !== x.zone || (o.cap ?? null) !== c) { chg++; out.push({ no, zone: x.zone, cap: c }); } else same++; });
+    return { add, chg, same, n: out.length, note: add > 0 && 'التروليات الجديدة هتتسجل، وحط مكانها على الرسمة من «عدّل اللاي أوت»', async run() {
+      await tx(['layout'], t => { out.forEach(x => t.objectStore('layout').put(x)); }); out.forEach(x => S.layout.set(x.no, x)); const one = nos => { const z = uniq(nos.map(n => (S.layout.get(n) || {}).zone)); return z.length === 1 && z[0]; };
+      if (S.meta.map) { const q = clone(S.meta.map); q.forEach(s => s.rows.forEach(r => r.forEach(z => { z.z = one(z.nos) || z.z; }))); await metaPut('map', q); } if (S.meta.lay) { const q = clone(S.meta.lay); q.items.filter(i => i.t === 'z').forEach(z => { const nos = q.items.filter(i => i.t === 't' && i.z === z.id).map(i => i.no); if (nos.length) z.text = one(nos) || z.text; }); await metaPut('lay', q); }
+    } };
+  }],
+  'Line Capacity': ['f:layout', sh => {
+    const l = objs(sh, 'line'); if (!l) return null; const C = clone(S.meta.cap || { rows: [], per: null, days: null }), id = (p, x) => loose(p) + '|' + loose(x), m = new Map(C.rows.map(r => [id(r.p, r.l), r])); let add = 0, chg = 0, same = 0;
+    l.forEach(o => { if (!o.project) return; const q = num(o.qtyleadsincps), need = num(o.trolleysneeded), has = num(o.trolleysactual), r = m.get(id(o.project, o.line)); if (!r) { add++; C.rows.push({ p: o.project, l: o.line, q: q || 0, need: need ?? (C.per && q ? q / C.per : 0), has: has || 0, n: 1 }); return; } let d = 0; if (has !== null && has !== r.has) { r.has = has; d++; } if (q !== null && Math.abs(q - r.q) > .06) { r.need = r.q ? r.need * q / r.q : need || 0; r.q = q; d++; } d ? chg++ : same++; });
+    if (!C.per) { const x = C.rows.filter(r => r.need > 0 && r.q).map(r => r.q / r.need).sort((a, b) => a - b); C.per = x.length ? Math.round(x[x.length >> 1]) : null; } return { add, chg, same, n: add + chg, run: () => metaPut('cap', C) };
+  }],
+  'Trolley Database': ['f:reg', sh => {
+    const l = objs(sh, 'trolley'); if (!l) return null; const out = []; let add = 0, chg = 0, same = 0;
+    l.forEach(o => { const no = trKey(latin(o.trolley)); if (!/^\d{1,5}$/.test(no) || !(o.project || o.projectcode || o.codes)) return; const x = S.reg.get(no), ps = readCodes(o.codes || ''), b = x || { proj: '', code: '', ps: [] }, d = ps.length && !o.project ? projOf(commonOf(ps[0])) : {}, n = Object.assign({}, b, { no, proj: latin(o.project).toUpperCase() || b.proj || d.proj || '', code: latin(o.projectcode).toUpperCase() || b.code || d.code || '', ps: ps.length ? ps : b.ps || [], ts: Date.now() }); if (!x) add++; else if (b.proj !== n.proj || b.code !== n.code || (b.ps || []).join() !== n.ps.join()) chg++; else { same++; return; } out.push(n); });
+    return { add, chg, same, n: out.length, async run() { await tx(['reg'], t => { out.forEach(x => t.objectStore('reg').put(x)); }); out.forEach(x => S.reg.set(x.no, x)); for (const x of out) if (x.ps.length) await syncReg(x.no, true); } };
+  }],
+  'Plan Codes': ['f:mls', sh => {
+    const l = objs(sh, 'product_no'); if (!l) return null; const out = []; let add = 0, chg = 0, same = 0, no = 0, today = ymd(new Date());
+    l.forEach(o => { const p = codeKey(o.productno), q = num(o.planqty), d = o.plandate ? dayOf(isDate(o.plandate)) : ''; if (q === null) { no++; return; } const k = 'K|' + (d || today) + '|' + p, x = S.plans.get(k); if (x && x.q === q) { same++; return; } x ? chg++ : add++; out.push(Object.assign({ n: S.kit.has(p) ? rowsOf(p).length : 0, sum: 0 }, x, { k, t: 'K', d: d || today, guess: !d, p, c: commonOf(p), q, ts: Date.now() })); });
+    return { add, chg, same, n: out.length, note: no > 0 && h`${L(no)} كود لسه من غير كمية`, async run() { await tx(['plans'], t => { out.forEach(x => t.objectStore('plans').put(x)); }); addPlans(out); } };
+  }],
+  'Due Dates': ['mDue', sh => {
+    const l = objs(sh, 'due'); if (!l) return null; const d = Object.assign({}, S.meta.due); let add = 0, chg = 0, same = 0, bad = 0;
+    l.forEach(o => { const n = num(o.due), u = n > 30000 && n < 80000 ? new Date((n - 25569) * 864e5) : null, t = u ? new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), u.getUTCHours(), Math.round(u.getUTCMinutes() + u.getUTCSeconds() / 60)).getTime() : new Date(latin(o.due).replace(' ', 'T')).getTime(), p = codeKey(o.productno || ''), no = trKey(o.trolley || ''); if (!t || !(p || no)) { bad++; return; } const k = dueKey(o.week ? wkOf(o.week) : '', p, no); if (d[k] === t) { same++; return; } d[k] ? chg++ : add++; d[k] = t; });
+    return { add, chg, same, n: add + chg, note: bad > 0 && h`${L(bad)} سطر ميعاده مش مفهوم`, run: () => metaPut('due', d) };
+  }],
+  VSM: ['vsSave', sh => {
+    const l = objs(sh, 'step'); if (!l) return null; const m = clone(S.meta.vsm || {}); let chg = 0, same = 0; l.forEach(o => { const k = Object.keys(VSN).find(x => hk(VSN[x]) === hk(o.step)), i = Object.keys(VMN).find(x => hk(VMN[x]) === hk(o.measure)), v = latin(o.value || ''); if (!k || !i || !v) return; if ((m[k] || {})[i] === v) { same++; return; } chg++; m[k] = Object.assign({}, m[k], { [i]: v }); }); return { chg, same, n: chg, run: () => metaPut('vsm', m) };
+  }],
+  Settings: ['scopeSave', sh => {
+    const l = objs(sh, 'setting'); if (!l) return null; const nw = {}, eq = (a, b) => String(a).replace(/\s/g, '') === String(b).replace(/\s/g, ''); let chg = 0, same = 0, fix = 0;
+    l.forEach(o => { const s = SETS.find(x => hk(x[0]) === hk(o.setting)), f = FIXED.find(x => hk(x[0]) === hk(o.setting)); if (!o.value) return; if (f) { if (!eq(f[1](), o.value)) fix++; else same++; return; } if (!s) return; if (eq(s[2](), o.value)) same++; else { chg++; nw[s[1]] = o.value; } });
+    return { chg, same, n: chg, note: fix > 0 && 'مقاسات التروليات والمسافات بتتغيّر من شاشة اللاي أوت، فما اتغيرتش من هنا', async run() { if (nw.shift) await metaPut('shift', nw.shift); if (nw.alertH && num(nw.alertH) >= 0) await metaPut('alertH', num(nw.alertH)); if (nw.usual || nw.out || nw.words) { await metaPut('scope', Object.assign({}, scope(), nw.usual && { usual: nw.usual }, nw.out && { out: nw.out }, nw.words && { words: nw.words })); reindex(); } } };
+  }],
+  Roles: ['lvSave', sh => {
+    const l = objs(sh, 'role'); if (!l) return null; const m = Object.assign({}, S.meta.roles); let chg = 0, same = 0; l.forEach(o => { const r = roleOf(o.role), n = num(o.level); if (!r || n === null || n < 0 || n > 3) return; if (lvl(r) === n) { same++; return; } if (!isDev() && (r === me().role || n > ulv(me()))) return; chg++; m[r] = n; }); return { chg, same, n: chg, run: () => metaPut('roles', m) };
+  }],
+  Permissions: ['pmS', sh => {
+    const l = objs(sh, 'page'); if (!l) return null; const rp = clone(S.meta.rp || {}), rs = Object.keys(ROLES).filter(r => r !== 'dev'); let chg = 0, same = 0, sk = 0; const old = !l.some(o => hk(o.page) === hk(PN(PAGES.find(p => p[0] === 'issue'))));
+    l.forEach(o => { const P = PAGES.find(p => [hk(PN(p)), hk(p[0]), hk(p[1])].includes(hk(o.page))); if (!P) return; const p = P[0]; rs.forEach(r => { let w = Object.keys(LVN).find(k => LVN[k].toLowerCase() === (o[hk(RN(r))] || '').toLowerCase()); if (!w || w === 'part') return; if (w === 'view' && !acts(p).length) w = 'full'; const now = pState('r:' + r, p), own = Object.keys(rp[r] || {}).some(k => k.split('.')[0] === p); if (now === w) { same++; return; }
+      // Workbooks made before these defaults changed still hold the old ones: they must not hand out the new permissions.
+      if (old && !own && ((p === 'test' && w === (ROLES[r][2] ? 'view' : 'full')) || ((p === 'scan' && now === 'part') || (p === 'dbs' && w === 'full' && now !== 'no')))) { same++; return; }
+      if (!isDev() && (r === me().role || Object.entries(pSet(p, w)).some(([k, v]) => v && !can(me(), k)))) { sk++; return; } chg++; const n = Object.assign({}, rp[r]); Object.entries(pSet(p, w)).forEach(([k, v]) => { if (roleB(r, k) === v) delete n[k]; else n[k] = v; }); rp[r] = n; }); });
+    return { chg, same, n: chg, note: sk > 0 && h`${L(sk)} صلاحية أعلى من صلاحياتك، فما اتغيرتش`, run: () => metaPut('rp', rp) };
+  }],
+  Users: ['uSave', sh => {
+    const l = objs(sh, 'username'); if (!l) return null; const out = []; let add = 0, chg = 0, same = 0, sk = 0, pw = null;
+    l.forEach(o => { const u = userKey(o.username), x = S.users.get(u), r = roleOf(o.role), all = /^(yes|y|1|نعم|ايوه|أيوه)$/i.test(o.fullaccess || ''), off = /^(off|0|no|موقوف)$/i.test(o.status || ''); if (!u) return; if ((x && (x.role === 'dev' || u === who || above(x))) || (!x && !r)) { if (!x) sk++; else same++; return; }
+      const n = x ? Object.assign({}, x) : Object.assign({ u, name: '', role: r, must: true, off: false, ts: Date.now() }, pw = pw || newPw('123')); if (o.name) n.name = o.name; if (r) n.role = r; if (o.status) { n.off = off; if (!off) { delete n.wait; delete n.gone; } } if (o.fullaccess && isDev()) { if (all) n.all = true; else delete n.all; } if (above(n)) { sk++; return; }
+      if (!x) add++; else if (JSON.stringify([x.name, x.role, !!x.off, !!x.all]) === JSON.stringify([n.name, n.role, !!n.off, !!n.all])) { same++; return; } else chg++; out.push(n); });
+    return { add, chg, same, n: out.length, note: h`${add > 0 && h`الجديد بيدخل بـ ${L('123')} ويعمل باسورد خاص بيه. `}${sk > 0 && h`${L(sk)} سطر ما اتاخدش: الوظيفة مش معروفة أو أعلى من صلاحيتك.`}`, async run() { await tx(['users'], t => { out.forEach(x => t.objectStore('users').put(x)); }); out.forEach(x => S.users.set(x.u, x)); } };
+  }]
+};
+async function importBook(file) {
+  const book = await readBook(file), at = n => book.find(s => hk(s.n) === hk(n)), res = []; V.bookF = file.name; V.bookR = null; let hit = 0;
+  for (const [n] of BOOK) { const s = at(n); if (!s) continue; hit++; if (RO.includes(n)) { res.push({ s: n, note: 'سجل بيتكتب من الشغل نفسه، فمش بيتاخد من الملف' }); continue; } const [k, read] = BK[n]; if (!allowed(k)) { res.push({ s: n, note: 'حسابك مالوش صلاحية يغيّرها' }); continue; } const r = read(s); res.push(r ? Object.assign(r, { s: n }) : { s: n, note: 'العواميد مش مطابقة، فالشيت ده ما اتقراش' }); }
+  if (!hit) throw new Fail(h`مش لاقي شيتات قواعد البيانات في الملف. أسامي الشيتات لازم تفضل زي ما هي في الملف اللي بينزل من هنا.`);
+  const todo = Object.keys(BK).map(n => res.find(r => r.s === n)).filter(r => r && r.n > 0); if (!todo.length) { V.bookR = res; toast(h`الملف زي اللي في السيستم بالظبط. مفيش حاجة تتغيّر.`, 7000); return; }
+  if (!await ask(h`<h2>هيتحدّث ${L(todo.length)} داتابيز</h2>${bookTable(res)}<p class="note">مفيش ترولي أو كود أو مستخدم هيتمسح.</p>`, 'حدّث قواعد البيانات')) throw new Fail(h`ما اتغيرش حاجة.`);
+  // A sheet can depend on one saved before it, so each is read again just before it is saved.
+  for (const r of todo) try { const z = BK[r.s][1](at(r.s)); await z.run(); r.done = 1; } catch (e) { console.error(e); r.note = h`<b style="color:var(--red)">ما اتحفظش: ${e instanceof Fail ? e.html : dbErr(e)}</b>`; }
+  V.bookR = res; const bad = todo.filter(r => !r.done).length; if (bad) throw new Fail(h`${L(todo.length - bad)} داتابيز اتحدّثت، و${L(bad)} لأ. التفاصيل تحت.`);
+}
+Object.assign(PNAME, Object.fromEntries(PAGES.map(p => [p[0], p[1]])));
 /* ===== 9g. English text, keyed by the Arabic source ===== */
 const EN = {
 "التخزين على الجهاز مليان، فالبيانات الجديدة":"This device's storage is full, so the new data was",
@@ -4596,7 +4893,137 @@ const EN = {
 "اكتب اليوزر نيم والباسورد.":"Type the username and password.",
 "نفس اليوزر والباسورد شغالين على أي موبايل أو كمبيوتر.":"The same username and password work on any phone or computer.",
 "الجهاز ده هيشتغل على البيانات المشتركة، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من الداتابيز المشتركة.":"This device will work on the shared data, and what is saved on it now is added to it. Then sign in with a user from the shared database.",
-"الجهاز ده هيشتغل على بيانات الفولدر، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من اللي في الفولدر.":"This device will work on the folder data, and what is saved on it now is added to it. Then sign in with a user from the folder."
+"الجهاز ده هيشتغل على بيانات الفولدر، واللي متسجل عليه دلوقتي هيتضاف ليها. بعدها ادخل بيوزر من اللي في الفولدر.":"This device will work on the folder data, and what is saved on it now is added to it. Then sign in with a user from the folder.",
+". ابدأ من فوق:":". Start from the top:",
+"· ترولي":"· trolley",
+"· كمية":"· quantity",
+"» لكل الصفحات؟":"” for every page?",
+"، والترولي عليه":", and the trolley holds",
+"آخر رفع":"Last upload",
+"أسامي المناطق على اللاي أوت مختصرة":"Short zone names on the layout",
+"أكواد":"Codes",
+"أول يوم في الويك (الملف فيه أسامي أيام من غير تواريخ)":"First day of the week (the file has day names without dates)",
+"أي اختيار تقدر ترجّعه في أي وقت.":"You can switch any option back at any time.",
+"إذن صرف":"Issue permit",
+"احفظ البلان":"Save plan",
+"اختار شيت":"Choose a sheet",
+"اختار ملف البيلد بلان":"Choose the build plan file",
+"ارفع الملف زي ما هو بكل الشيتات. اسم الشيت بيتحسب اسم الخط لو مفيش عمود للخط. ملف كل أسبوع بيتحفظ لوحده.":"Upload the file as it is, with every sheet. The sheet name is used as the line when there is no line column. Each week is kept separately.",
+"ارفع بلان الأسبوع":"Upload the week's plan",
+"ارفع ملف كل الداتابيز":"Upload the all-databases file",
+"اصرفه":"Issue it",
+"اصرفه ناقص":"Issue it incomplete",
+"اعرض أكتر":"Show more",
+"افتح البيلد بلان":"Open the build plan",
+"الأحد":"Sunday",
+"الأربعاء":"Wednesday",
+"الأقرب للتيكت فوق.":"Closest to the ticket first.",
+"الأوبريتور يشوف شاشة المسح كلها":"Operators see the full scan screen",
+"الاثنين":"Monday",
+"الباركود مش فيه كود معروف. اختار الكود من تحت مرة واحدة، والتطبيق هيفتكره.":"The barcode has no known code. Choose the code below once and the app will remember it.",
+"البلان اتحفظ. الملف كبير، فشكله الأصلي ما اتحفظش.":"Plan saved. The file is large, so its original look was not kept.",
+"البلان الجديد هيتحط مكانه.":"The new plan will replace it.",
+"البيلد بلان":"Build plan",
+"البيلد بلان:":"Build plan:",
+"الترولي ده لسه مش مربوط بكود. كلّم الشيفت ليدر يربطه.":"This trolley has no code yet. Ask the shift leader to link it.",
+"الترولي مش كامل:":"The trolley is not complete:",
+"التروليات الجديدة هتتسجل، وحط مكانها على الرسمة من «عدّل اللاي أوت»":"New trolleys will be saved. Place them on the drawing from “Edit layout”",
+"الثلاثاء":"Tuesday",
+"الجديد بيدخل بـ":"New users sign in with",
+"الجزء الجديد من اللاي أوت على اليمين بدل ما يبقى تحت":"New part of the layout on the right instead of below",
+"الجمعة":"Friday",
+"الخميس":"Thursday",
+"الداتابيز":"Database",
+"السبت":"Saturday",
+"الشيت":"Sheet",
+"الشيفت":"Shift",
+"الشيفت الجاي (":"Next shift (",
+"العواميد مش مطابقة، فالشيت ده ما اتقراش":"The columns do not match, so this sheet was not read",
+"القايمة بتاعة":"The list is for",
+"القايمة دي بتاعة أنهي كود؟":"Which code is this list for?",
+"القايمة دي بتاعة الكود ده":"The list is for this code",
+"القايمة دي مش للترولي ده":"This list is not for this trolley",
+"القايمة مش بتتقري؟ اصرف الكود ده من هنا":"List will not scan? Issue this code here",
+"الكود ده مش في البلان.":"This code is not in the plan.",
+"اللاي أوت هيترسم من الملف ده":"The layout will be drawn from this file",
+"اللي على الترولي":"the load",
+"المسح والتروليات مش هيتأثروا.":"Scans and trolleys are not affected.",
+"الملف زي اللي في السيستم بالظبط. مفيش حاجة تتغيّر.":"The file is exactly what the system has. Nothing to change.",
+"الملف زي ما هو":"The file as it is",
+"الويك رقم كام؟":"Which week number?",
+"اليوزر نيم أو الباسورد غلط. لو الحساب كان معمول على جهازك بس، مش هيبقى موجود في الداتابيز الموحدة: ادخل بحساب متسجل فيها، أو كلّم الأدمن يضيفك.":"Wrong username or password. An account made only on your own device is not in the shared database: sign in with an account that is there, or ask the admin to add you.",
+"اليوم":"Day",
+"امسح الترولي اللي طالع.":"Scan the trolley that is leaving.",
+"امسح باركود قايمة التجهيز اللي معاه.":"Scan the barcode of its kitting list.",
+"امسح قايمة الكود اللي بعده.":"Scan the list of the next code.",
+"باقي الأكواد هتفضل على الترولي.":"The other codes stay on the trolley.",
+"بدّله":"Replace",
+"تصرف":"Issue",
+"تنبيه الشيفت الجاي":"Next shift alert",
+"جديد":"New",
+"حدّث قواعد البيانات":"Update databases",
+"حسابك مالوش صلاحية يغيّرها":"Your account cannot change it",
+"خطوط":"Lines",
+"داتابيز":"databases",
+"داتابيز اتحدّثت، و":"databases updated, and",
+"دور بالكود: مطلوب أنهي يوم؟":"Search a code: which day is it needed?",
+"دوسة واحدة بتحدد الصف.":"One tap picks the row.",
+"رفع بلان الأسبوع ومسحه":"Upload and delete the week's plan",
+"رفع ملف كل الداتابيز":"Upload the all-databases file",
+"زراير كل Lead Store لوحده فوق اللاي أوت":"Buttons for each Lead Store above the layout",
+"زي ما هو":"Same",
+"سجل بيتكتب من الشغل نفسه، فمش بيتاخد من الملف":"A log written by the work itself, so it is not taken from the file",
+"سطر ·":"rows ·",
+"سطر ما اتاخدش: الوظيفة مش معروفة أو أعلى من صلاحيتك.":"rows not taken: the role is unknown or above yours.",
+"سطر مش في الملف وهيتشالوا من أكوادهم":"rows are not in the file and will be removed from their codes",
+"سطر مش لاقي له يوم. هيظهروا في البحث من غير يوم.":"rows have no day. They show in the search without one.",
+"سطر ميعاده مش مفهوم":"rows with an unclear date",
+"شكل الشاشات":"Screen options",
+"شيتات":"Sheets",
+"صلاحية أعلى من صلاحياتك، فما اتغيرتش":"permissions are above yours, so they were not changed",
+"صلاحية كاملة":"Full access",
+"صلاحية كاملة للكل":"Full access for all",
+"كل الأكواد المطلوبة كاملة:":"All needed codes are complete:",
+"كل الخطوط":"All lines",
+"كود لسه من غير كمية":"codes still have no quantity",
+"كود من غير اسم مشترك، فمش هينفع يتسجل له بروجكت":"codes have no common name, so a project cannot be saved for them",
+"كود، ولسه ما اتقفلش منهم":"codes needed, still not closed:",
+"لأ. التفاصيل تحت.":"were not. Details below.",
+"لسه مفيش بيلد بلان.":"No build plan yet.",
+"ليستة السلك والعدادات":"Lead list and counters",
+"ما اتحسبتش. امسح تاني.":"Not counted. Scan again.",
+"ما اتحفظش:":"Not saved:",
+"متسجل له بلان قبل كده":"already has a plan",
+"متوقف":"Inactive",
+"مخصص":"Custom",
+"مش لاقي أي كود في الملف. البلان القديم زي ما هو.":"No code found in the file. The old plan is unchanged.",
+"مش لاقي شيتات قواعد البيانات في الملف. أسامي الشيتات لازم تفضل زي ما هي في الملف اللي بينزل من هنا.":"The database sheets were not found in the file. Keep the sheet names as they are in the file downloaded here.",
+"مطلوب الشيفت الجاي ولسه ما اتقفلش:":"Needed next shift and not closed yet:",
+"مطلوب:":"needed:",
+"مفعّل":"Active",
+"مفيش أكواد في البلان للشيفت الجاي.":"The plan has no codes for the next shift.",
+"مفيش أكواد هنا.":"No codes here.",
+"مفيش ترولي أو كود أو مستخدم هيتمسح.":"No trolley, code or user will be deleted.",
+"مفيش عليه كود لسه ما اتصرفش.":"It holds no code waiting to be issued.",
+"مقاسات التروليات والمسافات بتتغيّر من شاشة اللاي أوت، فما اتغيرتش من هنا":"Trolley sizes and gaps are changed on the layout screen, so they were not changed here",
+"مكانه بقى فاضي على اللاي أوت.":"Its place is now empty on the layout.",
+"مكانه هيظهر فاضي على اللاي أوت، والحركة بتتسجل باسمك.":"Its place will show empty on the layout, and the movement is recorded under your name.",
+"ملاحظات":"Notes",
+"ملف الإكسيل مش راضي يتقري. افتحه واحفظه":"The Excel file cannot be read. Open it, save it as",
+"من - لحد":"From - to",
+"من ترولي":"from trolley",
+"من غير دخول":"No access",
+"من غير يوم":"No day",
+"نزّل الملف، عدّل فيه، وارفعه تاني. هتشوف اللي هيتغيّر وتوافق قبل ما أي حاجة تتحفظ. الخانة الفاضية مش بتمسح القديم.":"Download the file, edit it and upload it again. You see what will change and approve before anything is saved. An empty cell never clears the old value.",
+"نزّل ملف كل الداتابيز":"Download the all-databases file",
+"هيتحدّث":"Will update",
+"هيتغيّر":"Changed",
+"واحد لكل قواعد البيانات":"file for all databases",
+"ويعمل باسورد خاص بيه.":"and create their own password.",
+"يتفرج بس":"View only",
+"يتفرج بس للكل":"View only for all",
+"١. امسح الترولي":"1. Scan the trolley",
+"٢. امسح قايمة التجهيز":"2. Scan the kitting list"
 };
 /* ===== 10. Start ===== */
 (async () => {

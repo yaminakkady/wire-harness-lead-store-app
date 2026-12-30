@@ -13,6 +13,10 @@ Trolley completeness check for a wire-harness lead store: scan a trolley, scan e
 - **Areas** (Edit layout): add, resize, hide, show or delete an area; set its size, rows, walkways (80 cm at least) and direction. Every save keeps the version before it.
 - **Receive and issue**: scan tickets into the store, then issue one ticket or a whole trolley to a line. The **movement log** shows when and who for every ticket, by hour, shift or day. Cancelled movements stay in the log.
 - **Week and batch dashboard** under the layout, read from the MLS `Job_Mark` (for example `CPS WK51.P2`): filled, issued, missing, trend and codes that will miss their time.
+- **Issue permit** (Home): scan the trolley, then its kitting list. The trolley is issued and its place on the layout is empty again. An incomplete trolley asks first.
+- **Build plan**: upload each week's workbook as it is. Filter by line, search a code to see its day, and see what the next shift needs that is not closed yet.
+- **All databases in one Excel file** (Databases): download, edit, upload. It shows what will change and asks before saving; empty cells never clear a value.
+- **Screen options** (Setup): each changed screen can be switched back to how it was.
 - **VSM** is worked out from the log, the MLS times and the layout; only what the data cannot know is typed in.
 - **Trolley database** decides which codes each trolley carries (shift leader and up). On the floor, operators only scan the trolley and then the tickets.
 - **Tabs**: every page, table and record has its own address and tab. Ctrl-click or middle-click opens it in a new browser tab.
