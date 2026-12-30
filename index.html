@@ -5032,6 +5032,8 @@ const EN = {
     console.error(e); put(main, h`<div class="err"><h2>التطبيق مش قادر يفتح التخزين</h2><p>المتصفح قافل التخزين، وده بيحصل في التصفح الخفي. افتح الصفحة في نافذة عادية. مش هينفع نشتغل من غيره علشان المسح ما يضيعش.</p><p>${L(e.message || e.name)}</p></div>`); return;
   }
   await fixInvite().catch(console.error); { const u = S.meta.lay && upLay(S.meta.lay); if (u) await putLay(u.items, u.gap, undefined, true).catch(console.error); } setLang(lang); joinHash(); readRoute(); bootSign(); render(); syBoot();
+  // Keep a copy of the page on the device (needs sw.js beside this file; without it nothing changes).
+  if ((location.protocol === 'https:' || window.LS_SW) && navigator.serviceWorker && !hosted) navigator.serviceWorker.register('sw.js').then(async () => { await navigator.serviceWorker.ready; const c = await caches.open('lead-store-page'), k = new URL('./', location).pathname; if (!await c.match(k)) await c.add(k); }).catch(() => {});
 })();
 </script>
 <!-- @zxing/library 0.21.3, MIT License, https://github.com/zxing-js/library - barcode reader, run only when the camera is opened in a browser without its own -->
