@@ -4,6 +4,8 @@ Trolley completeness check for a wire-harness lead store: scan a trolley, scan e
 
 **Open the app:** https://wire-harness-lead-store.onrender.com/
 
+**On phones:** https://yaminakkady.github.io/wire-harness-lead-store-app/ (the same app and database; some mobile networks do not reach the first address)
+
 - `index.html` is the whole app: no build step. From an https:// address it talks only to the one online database; from a file, localhost or a plain http:// server it makes no external requests unless a device is linked.
 - `dist/sw.js` is optional (Render publishes `dist`, and copies `index.html` into it): put it beside `index.html` and, over HTTPS, a device that opened the app once can open it again on a weak or missing network. New versions still come first when the network answers within 3 seconds.
 - **One database for everyone:** on the website, signing in with a username and password opens the shared data on any phone or computer. Records already saved on that device are added to it and never overwrite a shared record. A secret link or a **shared folder** (computer Chrome or Edge) still work as options. No password or link is stored here.
