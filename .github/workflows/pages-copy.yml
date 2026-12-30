@@ -1,0 +1,32 @@
+# Keeps the GitHub Pages copy (gh-pages branch) the same as what Render publishes from main.
+name: Update GitHub Pages copy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: pages-copy
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the app to gh-pages and publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git fetch --depth=1 origin gh-pages
+          git worktree add /tmp/pages FETCH_HEAD
+          cp index.html dist/sw.js /tmp/pages/
+          cd /tmp/pages
+          git add index.html sw.js
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Copy of main $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+          # A push made by a workflow does not start a Pages build by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
