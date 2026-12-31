@@ -286,6 +286,7 @@ body.web .tc.late{outline:2.5px solid #d92d20;outline-offset:-1px;z-index:2}.tc.
 body.web dialog.wide{max-width:min(880px,96vw)}.tt .tw1{margin:0}.tt .tw1+p{margin-top:12px}
 body.web header button{white-space:nowrap}@media(max-width:999px){.xp{grid-auto-columns:138px}.xh>button{order:4}}
 @media(min-width:1000px) and (max-width:1240px){body.web header #tn>a,body.web header #tn summary{padding-inline:7px;font-size:14px}body.web header .br{font-size:0;gap:0;margin-inline-end:4px}body.web #gsw{flex-basis:120px!important;min-width:90px}body.web header{padding-inline:12px}}
+.ck1{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 0;border-top:1px solid var(--line);font-weight:400;cursor:pointer}.ck1 input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--nav)}.ck1 span{flex:1;min-width:0}.ck1 b,.ck1 small{display:block}.ck1 small{font-size:14px;margin-top:2px}.ck1.ckIn{margin-inline-start:36px}.ck1.off b::after{content:' ✕';color:var(--red)}.ck1.off small:not(.note){color:var(--red);font-weight:600}.ck1 input:disabled{cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -997,7 +998,7 @@ function attrMatch(T, rows) {
   for (const f of [r => has(r, a) && has(r, b), r => r.ak === a && r.bk === b]) { if (c.length < 2) break; const d = c.filter(f); if (d.length) c = d; }
   return c.length === 1 ? { hit: c[0] } : { hit: null, why: c.length ? 'many' : 'none' };
 }
-const WHY = { noTrolley: 'مفيش ترولي مفتوح', trolleyClosed: 'الترولي مقفول', noCodes: 'مفيش كود مفتوح على الترولي', product: 'الكود مش على الترولي ده', codeClosed: 'الكود مقفول على الترولي ده', dup: 'التيكت اتمسح قبل كده', scope: 'شغل خارج نطاق CST', lack: 'بيانات التيكت مش كفاية للمطابقة', many: 'أكتر من صف بنفس المواصفات', none: 'مفيش صف بنفس المواصفات', noQty: 'الكمية مش معروفة', twist: 'تيكت تويست محتاج تحديد صفوفه', clash: 'أطراف التيكت مش راكبة على السلك أو الطول في القايمة', noProduct: 'الكود مش باين من التيكت', back: 'رجعت من صف', discard: 'استبعدها المستخدم', part: 'السيريال مش كامل', full: 'السيركت كامل', more: 'أكتر من الكمية المطلوبة', nojob: 'أمر الشغل مش في تقرير MLS' };
+const WHY = { noTrolley: 'مفيش ترولي مفتوح', trolleyClosed: 'الترولي مقفول', noCodes: 'مفيش كود مفتوح على الترولي', product: 'الكود مش على الترولي ده', codeClosed: 'الكود مقفول على الترولي ده', dup: 'التيكت اتمسح قبل كده', scope: 'شغل خارج نطاق CST', lack: 'بيانات التيكت مش كفاية للمطابقة', many: 'أكتر من صف بنفس المواصفات', none: 'مفيش صف بنفس المواصفات', noQty: 'الكمية مش معروفة', twist: 'تيكت تويست محتاج تحديد صفوفه', clash: 'أطراف التيكت مش راكبة على السلك أو الطول في القايمة', noProduct: 'الكود مش باين من التيكت', back: 'رجعت من صف', discard: 'استبعدها المستخدم', part: 'السيريال مش كامل', full: 'السيركت كامل', more: 'أكتر من الكمية المطلوبة', nojob: 'أمر الشغل مش في تقرير MLS', count: 'رقم التيكت أكبر من عدد تيكتات الجوباية', old: 'تيكت من CPS أقدم من الترولي' };
 const RES = { ok: 'مقبول', over: 'مقبول - زيادة', unmatched: 'غير مطابق', dup: 'مكرر', rejected: 'مرفوض', out: 'خارج النطاق', discard: 'مستبعد', returned: 'رجعت من السكان' };
 const codesNames = t => t.codes.filter(c => !c.closed).map((c, i) => [i ? '، ' : '', L(c.p)]);
 // A factory serial typed or read without all of its characters: the job alone, or a ticket number that is not 3 digits.
@@ -1005,6 +1006,42 @@ const partOf = raw => { const k = keyOf(raw), m = /^([A-Z0-9]{9})([A-Z]?)(\d*)$/
 const cpsNames = () => [...new Set([...S.jobs.values()].map(j => j.cp).filter(Boolean))].join(', ');
 // Two or more full serials in one string: the scanner sent no Enter between them. Each is taken once.
 const glued = raw => { const k = keyOf(raw); if (k.length < 24 || !/^(?:[A-Z][A-Z0-9]{8}[A-Z]?\d{3})+$/.test(k)) return null; const l = k.match(/[A-Z][A-Z0-9]{8}[A-Z]?\d{3}/g); return l.join('') === k && l.every(x => jobKey(x.slice(0, 9)) || S.serMasks.has(mask(x.slice(0, 9)))) ? [...new Set(l)] : null; };
+// A ticket of another derivative whose lead is physically the one a list asks for: same wire, length, both terminals and both seals, and only one row like it.
+// It can be turned off in Settings by an admin or a developer; then such a ticket is refused.
+// Side codes are not enough (another project uses the same ones for other leads), twists are left out, and so is a row whose seals are not known.
+function sameLead(T, open) {
+  const j = T.job; if (!chk('same') || !j || j.tw || T.twist) return []; const [cw, cl, ct, cs] = ['w', 'l', 't', 's'].map(k => chk('same.' + k)); if (!cw && !cl && !ct && !cs) return [];
+  const w = keyOf(j.wA), l = lenKey(j.lA), side = (t, s) => (ct ? termKey(t) : '') + '+' + (cs ? termKey(s) : ''), a = side(j.tA, j.sA), b = side(j.tB, j.sB); if ((cw && !w) || (cl && !l) || (ct && (!termKey(j.tA) || !termKey(j.tB)))) return [];
+  return open.map(p => rowsOf(p).filter(r => { if (r.out || r.tw || (cw && r.wk !== w) || (cl && r.lk !== l)) return false; const x = side(r.ta, r.sa), y = side(r.tb, r.sb); return (x === a && y === b) || (x === b && y === a); })).filter(l => l.length === 1 && (!cs || l[0].sk)).map(l => ({ ids: [l[0].id] }));
+}
+// The checks a scan goes through that can be turned off in Settings: key, name, what it does, what a scan does without it. All are on until someone turns one off.
+const CHK = [
+  ['job', 'الجوباية موجودة في الـ CPS', 'تيكت من جوباية مش في الـ CPS بتترفض.', 'هتستنى في «غير مطابق» لحد ما الأدمن يحدد صفها وكميتها، وما تتحسبش قبلها.'],
+  ['dup', 'التيكت ما اتسكنتش قبل كده', 'نفس التيكت ما تتسكنش مرتين.', 'نفس التيكت ممكن تتحسب مرتين أو أكتر.'],
+  ['part', 'السيريال كامل', 'سيريال من غير رقم التيكت بيترفض.', 'هيتحسب من غير رقم التيكت، فالجوباية دي تتسكن كده مرة واحدة بس.'],
+  ['count', 'رقم التيكت', 'رقم أكبر من عدد تيكتات الجوباية بيترفض.', 'أي رقم تيكت هيتقبل.'],
+  ['product', 'الديريفيتيف على الترولي', 'تيكت من ديريفيتيف مش على الترولي بتترفض.', 'هتستنى في «غير مطابق» لحد ما الأدمن يحدد صفها، وما تتحسبش قبلها.'],
+  ['same', 'نفس السيركت من ديريفيتيف تاني', 'بيتقبل لو كل اللي عليه علامة تحت زي صف واحد بس في القايمة.', 'التيكت من ديريفيتيف تاني مش هتتقبل، حتى لو نفس السيركت.'],
+  ['same.w', 'قارن السلك', 'النوع والمقاس واللون لازم يكونوا زي القايمة.', 'سلك مختلف ممكن يتقبل.'],
+  ['same.l', 'قارن الطول', 'الطول لازم يكون زي القايمة.', 'طول مختلف ممكن يتقبل.'],
+  ['same.t', 'قارن الترمنالات', 'الترمنالين لازم يكونوا زي القايمة.', 'ترمنال مختلف ممكن يتقبل.'],
+  ['same.s', 'قارن السيلات', 'السيلين لازم يكونوا زي القايمة.', 'سيل مختلف، أو مش معروف، ممكن يتقبل.'],
+  ['full', 'السيركت لسه ناقص', 'تيكت لسيركت كمل بتترفض.', 'هتتحسب زيادة على المطلوب.'],
+  ['old', 'الـ CPS الأقدم', 'بيسأل قبل ما يقبل تيكت من CPS أقدم من الترولي.', 'هتتقبل من غير سؤال.'],
+  ['scope', 'شغل برة الـ CST', 'شغل برة الـ CST بيتعدّ لوحده وما يتحسبش.', 'هيتحسب لو ليه صف في القايمة.'],
+  ['move', 'تغيير الترولي', 'رقم لوحده بيسأل قبل ما ينقل من ترولي لسه ناقص.', 'هينقل على الترولي على طول من غير سؤال.']];
+const chkNote = () => { const l = chkOff(); return l.length > 0 && h`<div class="warn" id="ckN">تشيكات مقفولة: ${l.map((x, i) => [i ? '، ' : '', x[1]])}</div>`; };
+const chk = k => !(S.meta['chk:' + k] && S.meta['chk:' + k].off), chkOff = () => CHK.filter(x => !chk(x[0]));
+// How many tickets the job can have: the planned or the cut quantity, whichever is more, by its bundle. 0 = not known, so nothing is refused.
+// A job found without its letter may be any of the lines of that number, so the largest of them counts.
+function tkMax(T) {
+  const j = T.job; if (!j) return 0; const own = keyOf(j.s) === keyOf(fv(T, 'serial')), l = own ? [j] : ['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(x => S.jobs.get(keyOf(j.s).slice(0, 9) + x)).filter(Boolean);
+  const n = (l.length ? l : [j]).map(x => { const q = Math.max(x.pq || 0, x.aq || 0), b = x.bq.length === 1 ? x.bq[0] : Math.min(...x.bq, T.qty || Infinity); return q > 0 && b > 0 && b < Infinity ? Math.ceil(q / b) : 0; }); return n.includes(0) ? 0 : Math.max(...n);
+}
+const badTk = T => { if (!chk('count')) return ''; const n = T.job && T.F.seq && /^\d+$/.test(seqKey(T.F.seq.v)) ? +seqKey(T.F.seq.v) : -1, m = n < 0 ? 0 : tkMax(T); // Real tickets exist with 100 on top of their number (13 tickets, printed 113), so 100 + a number the job has is taken.
+  return n === 0 || (m > 0 && n > m && !(m < 100 && n > 100 && n - 100 <= m)) ? h`مفيش تيكت رقم ${L(fv(T, 'seq'))} للجوباية ${L(T.job.s)}${m > 0 && h`: ليها ${L(m)} تيكت بس حسب الـ CPS المتحمّل`}. راجع التيكت، ولو صح ارفع آخر CPS.` : ''; };
+// The CPS of the ticket when it is older than the one its trolley was filled for.
+const oldCps = (j, c) => { const a = j && (j.cp || wkOf(j.mk || '')), b = c && c.wk; if (!a || !b || a === b || !isCps(a) || !isCps(b)) return ''; const f = x => /^WK(\d+)(?: P(\d+))?$/.exec(x), x = f(a), y = f(b); if (!x || !y || (x[1] === y[1] && (!x[2] || !y[2]))) return ''; return wkCmp(a, b) > 0 ? a : ''; };
 // Pure decision: nothing is stored here, so the Test screen can show the same answer.
 function decide(raw) {
   const t = cur(), open = t ? t.codes.filter(c => !c.closed).map(c => c.p) : [], T = parseTicket(raw, open), F = T.F, v = { T, rows: [], p: T.products.length === 1 ? T.products[0] : '' };
@@ -1012,38 +1049,43 @@ function decide(raw) {
   if (!t) return end('rejected', 'noTrolley', h`امسح الترولي الأول، وبعدين امسح الليدات.`);
   if (t.status === 'closed') return end('rejected', 'trolleyClosed', h`ترولي ${L(t.no)} مقفول. افتحه تاني من شاشة الترولي.`);
   if (!open.length) return end('rejected', 'noCodes', h`ترولي ${L(t.no)} مفيهوش كود مفتوح. ضيف كود الأول.`);
-  const part = !T.dk && partOf(raw); if (part) return end('rejected', 'part', h`السيريال ${L(part)} مش كامل أو مش مظبوط. امسح السيريال كله زي المكتوب على التيكت، ${L('12')} أو ${L('13')} خانة، علشان رقم التيكت يتسجل.`);
+  const part = chk('part') && !T.dk && partOf(raw); if (part) return end('rejected', 'part', h`السيريال ${L(part)} مش كامل أو مش مظبوط. امسح السيريال كله زي المكتوب على التيكت، ${L('12')} أو ${L('13')} خانة، علشان رقم التيكت يتسجل.`);
   if (!T.dk && t.codes.some(c => c.q && !c.closed)) T.dk = 'raw#' + keyOf(raw);
-  const d = T.dk && S.dup.get(dkOf(T.dk));
+  const d = chk('dup') && T.dk && S.dup.get(dkOf(T.dk));
   if (d) return end('dup', 'dup', h`التيكت ${L(T.full || [fv(T, 'serial'), fv(T, 'seq')].filter(Boolean).join(' '))} اتمسح قبل كده على ترولي ${L(d.tr)} بتاريخ ${L(fmt(d.ts))}${d.res === 'unmatched' ? '، وهو مستني في قايمة غير المطابق' : ''}.`);
-  if (T.nojob && !T.job && !fv(T, 'wire') && t.codes.some(c => c.q && !c.closed)) return end('rejected', 'nojob', h`الجوباية ${L(T.nojob)} مش في الـ CPS المتحمّل${cpsNames() && h` (${L(cpsNames())})`}. ارفع الـ CPS بتاعها وامسحها تاني.`);
+  if (chk('job') && T.nojob && !T.job && !fv(T, 'wire') && t.codes.some(c => c.q && !c.closed)) return end('rejected', 'nojob', h`الجوباية ${L(T.nojob)} مش في الـ CPS المتحمّل${cpsNames() && h` (${L(cpsNames())})`}. ارفع الـ CPS بتاعها وامسحها تاني.`);
+  const noTk = badTk(T); if (noTk) return end('rejected', 'count', noTk);
   // A stored mapping can also tell the product when the ticket does not carry it.
   const map = [v.p || fv(T, 'product'), ''].map(p => shapeOf(T, p)).filter(Boolean).map(k => S.maps.get(k)).find(m => m && m.rows.every(id => S.rowById.has(id)) && (!T.products.length || T.products.includes(S.rowById.get(m.rows[0]).p)));
   let cand = T.products; if (!cand.length && map) { cand = [S.rowById.get(map.rows[0]).p]; v.p = cand[0]; }
   if (cand.length) {
     const on = cand.filter(p => open.includes(p));
-    if (!on.length) {
+    const sm = on.length || t.codes.some(c => cand.includes(c.p)) ? [] : sameLead(T, open);
+    if (sm.length) { v.same = cand.join(' / '); v.sm = sm; }
+    else if (!on.length) {
       const p = cand.join(' / '), shut = t.codes.find(c => cand.includes(c.p));
       if (shut) { v.p = shut.p; return end('rejected', 'codeClosed', h`الكود ${L(shut.p)} مقفول على ترولي ${L(t.no)}. افتحه تاني لو لسه بتحط فيه.`); }
       const where = [...S.trolleys.values()].filter(x => x.status === 'open' && x.codes.some(c => !c.closed && cand.includes(c.p))).map(x => x.no), com = (S.kit.get(cand[0]) || {}).common || S.jobProducts.get(cand[0]) || '', known = S.kit.has(cand[0]) || S.jobProducts.has(cand[0]);
-      v.p = p; return end('rejected', 'product', h`الليد ده بتاع كود ${L(p)}${com && h` (${L(com)})`}، مش بتاع ترولي ${L(t.no)}.${where.length ? h` الكود ده مفتوح على ترولي ${L(where.slice(0, 3).join(', '))}.` : ''}${!known && ' الكود مش موجود في البيانات المستوردة.'}${F.product && F.product.src === 'shape' && ' الكود متخمّن من شكله: لو غلط صلّحه من شاشة الاختبار.'}`);
+      v.p = p; if (!chk('product')) return end('unmatched', 'product', h`التيكت بتاعة كود ${L(p)}، ومستنية الأدمن يحدد صفها على ترولي ${L(t.no)}.`); return end('rejected', 'product', h`الليد ده بتاع كود ${L(p)}${com && h` (${L(com)})`}، مش بتاع ترولي ${L(t.no)}.${where.length ? h` الكود ده مفتوح على ترولي ${L(where.slice(0, 3).join(', '))}.` : ''}${!known && ' الكود مش موجود في البيانات المستوردة.'}${F.product && F.product.src === 'shape' && ' الكود متخمّن من شكله: لو غلط صلّحه من شاشة الاختبار.'}`);
     }
-    cand = on; if (on.length === 1) v.p = on[0];
+    if (!v.sm) { cand = on; if (on.length === 1) v.p = on[0]; }
   }
-  if ((T.job && T.job.out) || (T.qty && nums(scope().out).includes(T.qty))) return end('out', 'scope', h`${T.qty ? h`ربطة ${L(T.qty)}` : 'أمر الشغل ده'} مش من شغل CST. اتعدّت لوحدها وما اتحسبتش على الترولي.`);
+  if (chk('scope') && ((T.job && T.job.out) || (T.qty && nums(scope().out).includes(T.qty)))) return end('out', 'scope', h`${T.qty ? h`ربطة ${L(T.qty)}` : 'أمر الشغل ده'} مش من شغل CST. اتعدّت لوحدها وما اتحسبتش على الترولي.`);
   const m = map && map.rows.every(id => { const p = S.rowById.get(id).p; return open.includes(p); }) ? { hit: map.rows, map } : (() => {
-    const all = (cand.length ? cand : open).map(p => matchRows(T, rowsOf(p), p)), hits = all.filter(x => x.ids);
+    const all = v.sm || (cand.length ? cand : open).map(p => matchRows(T, rowsOf(p), p)), hits = all.filter(x => x.ids);
     if (!hits.length) return { hit: null, why: (all.find(x => x.why !== 'none') || all[0]).why };
     if (hits.length > 1 && !cand.length) return { hit: null, why: 'many' };
     // One MLS job feeds several codes: fill the first code on this trolley that still needs the lead.
     return { hit: (hits.find(x => !willOver(t, x.ids, T.qty || 1)) || hits.find(x => x.ids.some(id => { const r = S.rowById.get(id); return (bucket(loadKey(t)).rows.get(id) || 0) < (reqOf(r, codeOf(t, r.p)) ?? Infinity); })) || hits[0]).ids };
   })();
+  if (!m.hit && T.nojob && !T.job && !fv(T, 'wire')) return end('unmatched', 'nojob', h`الجوباية ${L(T.nojob)} مش في الـ CPS المتحمّل، ومستنية الأدمن يحدد صفها وكميتها.`);
   if (!m.hit) return end('unmatched', !cand.length && m.why === 'lack' ? 'noProduct' : m.why, h`${WHY[!cand.length && m.why === 'lack' ? 'noProduct' : m.why]}. اتحطت في قايمة غير المطابق.`);
   v.p = S.rowById.get(m.hit[0]).p;
   if (!T.qty) { v.hint = m.hit; return end('unmatched', 'noQty', h`الصف معروف بس الكمية مش مكتوبة. اكتبها من قايمة غير المطابق.`); }
-  v.rows = m.hit; v.map = m.map; v.via = m.map ? 'map' : 'attr';
+  v.rows = m.hit; v.map = m.map; v.via = v.sm ? 'same' : m.map ? 'map' : 'attr';
+  v.old = oldCps(T.job, codeOf(t, v.p));
   const cq = (codeOf(t, v.p) || {}).q;
-  if (cq && willOver(t, v.rows, T.qty)) { const g = Math.max(...v.rows.map(id => bucket(loadKey(t)).rows.get(id) || 0)); v.rows = []; if (g < cq && T.job && cq % T.qty) { v.rows = m.hit; return end('over', '', h`السيركت كمل بزيادة ${L(g + T.qty - cq)}، علشان التيكت ${L(T.qty)}.`); } return g >= cq ? end('rejected', 'full', h`السيركت ده كامل في ${L(v.p)}: ${L(g + ' / ' + cq)}. التيكت دي زيادة على ترولي ${L(t.no)}.`) : end('rejected', 'more', h`السيركت ده في ${L(v.p)} فاضل له ${L(cq - g)} بس، والتيكت دي ${L(T.qty)}.`); }
+  if (cq && chk('full') && willOver(t, v.rows, T.qty)) { const g = Math.max(...v.rows.map(id => bucket(loadKey(t)).rows.get(id) || 0)); v.rows = []; if (g < cq && T.job && cq % T.qty) { v.rows = m.hit; return end('over', '', h`السيركت كمل بزيادة ${L(g + T.qty - cq)}، علشان التيكت ${L(T.qty)}.`); } return g >= cq ? end('rejected', 'full', h`السيركت ده كامل في ${L(v.p)}: ${L(g + ' / ' + cq)}. التيكت دي زيادة على ترولي ${L(t.no)}.`) : end('rejected', 'more', h`السيركت ده في ${L(v.p)} فاضل له ${L(cq - g)} بس، والتيكت دي ${L(T.qty)}.`); }
   return end(willOver(t, v.rows, T.qty) ? 'over' : 'ok', '', null);
 }
 const codeOf = (t, p) => t.codes.find(c => c.p === p);
@@ -1052,7 +1094,7 @@ const rowText = r => r ? [r.w, r.l, r.ta || '-', r.tb || '-'].join(' | ') : '';
 
 /* Store one scan. The green light is shown only after the data is committed. */
 async function commit(raw, v) {
-  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw, id: scanId(), by: me() ? me().u : '' };
+  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw, id: scanId(), by: me() ? me().u : '' }; if (v.old && ['ok', 'over'].includes(v.res)) sc.old = v.old; if (v.same && ['ok', 'over'].includes(v.res)) sc.same = v.same;
   let m = null; if (v.map) m = Object.assign({}, v.map, { n: v.map.n + 1, last: sc.ts });
   await tx(['scans', 'maps'], x => { x.objectStore('scans').add(sc); if (m) x.objectStore('maps').put(m); });
   if (m) S.maps.set(m.k, m); S.scans.push(sc); count(sc); tell(); return sc;
@@ -1111,10 +1153,14 @@ function keepFocus() {
   if (a && a !== i && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; i.focus({ preventScroll: true });
 }
 main.addEventListener('focusout', () => setTimeout(keepFocus, 120));
+// A click on a dialog button leaves the caret in the closed dialog: the scan box looks active but takes no characters. Leave the box and come back.
+[dlg, sheet].forEach(d => d.addEventListener('close', () => setTimeout(() => { const i = $('input.scan', main); if (IOS || !i || document.activeElement !== i || dlg.open || sheet.open || i.value) return; i.blur(); i.focus({ preventScroll: true }); }, 0)));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) keepFocus(); });
 addEventListener('focus', () => setTimeout(keepFocus, 60));
 
 // A scanner types very fast. Catch a burst that lands outside the scan field.
+// While a question asked in the middle of scanning is open a new scan is not taken, and the box says so.
+let oldAsk = 0, oldT = 0; const oldHold = () => { const b = $('#hold', dlg); if (!oldAsk || !b) return; b.hidden = false; beep(); };
 let burst = { s: '', at: 0, base: '', t0: 0 };
 const isBurst = b => b.s.length >= 6 && performance.now() - b.at < 150 && b.at - b.t0 < b.s.length * 35 + 60;
 document.addEventListener('keydown', e => {
@@ -1122,9 +1168,9 @@ document.addEventListener('keydown', e => {
   if (el.matches && el.matches('input.scan')) { if (e.key === 'Tab' && el.value) { e.preventDefault(); submitScan(el); } return; }
   if (field) return;
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    const now = performance.now(); if (now - burst.at > 150) burst = { s: '', at: now, base: '', t0: now }; burst.s += e.key; burst.at = now;
+    const now = performance.now(); if (now - burst.at > 150) burst = { s: '', at: now, base: '', t0: now }; burst.s += e.key; burst.at = now; if (oldAsk) { clearTimeout(oldT); if (isBurst(burst)) oldT = setTimeout(oldHold, 220); }
     const i = $('input.scan', main); if (i && !dlg.open) i.focus({ preventScroll: true }); else if (e.key === ' ' && burst.s.length > 1) e.preventDefault();
-  } else if (e.key === 'Enter' && isBurst(burst)) { e.preventDefault(); burst.s = ''; toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
+  } else if (e.key === 'Enter' && isBurst(burst)) { e.preventDefault(); burst.s = ''; if (!oldAsk) toast(h`المسحة دي ما اتسجلتش. افتح شاشة المسح الأول.`); }
 }, true);
 let fburst = { base: '', at: 0, t0: 0, n: 0 };
 main.addEventListener('beforeinput', e => { const el = e.target; if (!el.dataset || el.dataset.live === undefined) return; const now = performance.now(); if (now - fburst.at > 150) fburst = { base: el.value, at: now, t0: now }; });
@@ -1338,11 +1384,21 @@ function rowsHtml() {
   const list = viewOf(V.code).filter(r => (!f || rowHit(r, f)) && (!V.missOnly || (!r.out && !((b.rows.get(r.id) || 0) >= (reqOf(r, c) ?? Infinity)))));
   return list.length ? list.map(r => rowHtml(r, t, c, 'rowInfo')) : h`<p style="padding:14px;margin:0">${V.missOnly && !f ? 'مفيش صفوف ناقصة في الكود ده.' : 'مفيش صفوف بالفلتر ده.'}</p>`;
 }
+// A question in the middle of scanning: no scan is taken until it is answered.
+async function askHold(html, yes, no) { beep(); oldAsk = 1; const y = await ask(h`${html}<p class="err" id="hold" role="alert" hidden>جاوب هنا الأول. التيكت اللي مسحتها دلوقتي ما اتسجلتش، امسحها تاني بعد ما تجاوب.</p>`, yes, no); oldAsk = 0; return y; }
+const OLD_OK = new Set();
 async function doScan(raw) {
   const t0 = performance.now(), tn = trolleyFrom(raw, true);
   if (tn && S.trolleys.has(tn) || tn && !cur()) { await openTrolley(tn); const t = cur(); if (t.status === 'closed' || !t.codes.length) return go('trolley'); V.res = { res: 'tr', title: h`ترولي ${L(tn)}`, sub: 'اتفتح. امسح الليدات.' }; return render(); }
   if (tn) return openByPayload(raw);
   const v = decide(raw); let old = V.code;
+  // A ticket of an older CPS is asked about once for a trolley load; the answer covers the other tickets of that CPS on it.
+  if (v.old && chk('old') && ['ok', 'over'].includes(v.res)) {
+    const t = cur(), k = loadKey(t) + '#' + v.old, wk = codeOf(t, v.p).wk; if (!OLD_OK.has(k)) {
+      if (await askHold(h`<h2>التيكت دي من ${L('CPS')} أقدم</h2><p>التيكت <b>${L(v.T.full || v.T.job.s)}</b> من <b>${L(v.old)}</b>، وترولي ${L(t.no)} متجهّز على <b>${L(wk)}</b>.</p><p>لو قبلتها، باقي تيكتات ${L(v.old)} على الترولي ده هتتقبل من غير سؤال.</p>`, 'اقبلها', 'ارفضها')) OLD_OK.add(k);
+      else Object.assign(v, { res: 'rejected', why: 'old', rows: [], map: null, msg: h`التيكت ${L(v.T.full || v.T.job.s)} من ${L(v.old)}، أقدم من ${L(wk)} اللي على ترولي ${L(t.no)}. اترفضت.` });
+    }
+  }
   try { await commit(raw, v); } catch (e) { V.res = { res: 'fail', title: 'ما اتسجلتش', sub: 'امسحها تاني بعد حل المشكلة.', msg: dbErr(e) }; showRes(); keepFocus(); beep(); return; }
   const t = cur(), T = v.T, good = v.res === 'ok' || v.res === 'over', q = T.qty;
   let title = { ok: h`تمام ${L('+' + q)}`, over: h`زيادة ${L('+' + q)}`, unmatched: 'محتاجة تحديد', dup: 'مكررة', rejected: 'مرفوضة', out: 'خارج النطاق' }[v.res], sub = v.msg;
@@ -1351,7 +1407,7 @@ async function doScan(raw) {
     const twin = v.res === 'over' && rowsOf(r.p).find(x => x !== r && !x.out && x.wk === r.wk && x.lk === r.lk && x.ak === r.ak && x.bk === r.bk && (bucket(loadKey(t)).rows.get(x.id) || 0) < (reqOf(x, codeOf(t, r.p)) ?? Infinity));
     const st = T.job && T.job.st && !/complete/i.test(T.job.st) ? h` · حالة الشغل في MLS: ${L(T.job.st)}` : '', pq = T.F.qty ? num(T.F.qty.v) : null, diff = T.qs === 'mls' && pq && pq !== q ? h` · انتبه: المكتوب على التيكت ${L('Q ' + pq)}` : '', odd = !nums(scope().usual).includes(q) ? h` · مقاس ربطة مش معتاد` : '';
     const of = T.job && T.job.pq && T.qty ? Math.ceil(T.job.pq / T.qty) : 0, sq = T.F.seq ? +seqKey(T.F.seq.v).split('/')[0] : 0;
-    sub = h`${T.full && h`${L(T.full)} · `}${sq > 0 && h`تيكت ${L(sq)}${of >= sq && h` من ${L(of)}`} · `}${t.codes.length > 1 && h`${L(r.p)} · `}${v.rows.length > 1 && h`تويست على ${L(v.rows.length)} صفوف · `}${L(r.w)} · طول ${L(r.l)} · ${L(`${n0(g)} / ${rq === null ? '?' : n0(rq)}`)}${v.res === 'over' ? ' · مقبولة بس أكتر من المطلوب' : rq !== null && g >= rq ? ' · الصف كمل ✓' : ''}${twin && h` · فيه صف تاني بنفس المواصفات لسه ناقص: دوس على الصف لو عايز تنقلها`}${!T.dk && ' · مفيش سيريال وترتيب في التيكت، فالتكرار ما اتراجعش'}${diff}${odd}${st}`;
+    sub = h`${T.full && h`${L(T.full)} · `}${sq > 0 && h`تيكت ${L(sq)}${of >= sq && h` من ${L(of)}`} · `}${t.codes.length > 1 && h`${L(r.p)} · `}${v.rows.length > 1 && h`تويست على ${L(v.rows.length)} صفوف · `}${L(r.w)} · طول ${L(r.l)} · ${L(`${n0(g)} / ${rq === null ? '?' : n0(rq)}`)}${v.res === 'over' ? ' · مقبولة بس أكتر من المطلوب' : rq !== null && g >= rq ? ' · الصف كمل ✓' : ''}${v.same && h` · نفس السيركت، التيكت مطبوعة لكود ${L(v.same)}`}${v.old && h` · من ${L('CPS')} أقدم: ${L(v.old)}`}${twin && h` · فيه صف تاني بنفس المواصفات لسه ناقص: دوس على الصف لو عايز تنقلها`}${!T.dk && ' · مفيش سيريال وترتيب في التيكت، فالتكرار ما اتراجعش'}${diff}${odd}${st}`;
   }
   V.res = { res: v.res, title, sub: ['dup', 'rejected'].includes(v.res) ? simple() ? 'ما اتحسبتش. امسح تاني.' : 'ما اتحسبتش على الترولي' : sub, msg: v.msg };
   // Touch only what changed: the list may hold 550 rows.
@@ -1384,7 +1440,7 @@ VIEWS.queue = () => {
   const t = cur(), allP = [...S.trolleys.values()].flatMap(x => [...bucket(loadKey(x)).pend]).sort((a, b) => b.ts - a.ts), mine = t ? allP.filter(s => s.tr === t.no) : [], list = V.qAll || !t ? allP : mine;
   const sel = V.qSel && allP.find(s => s.id === V.qSel); if (sel) return queueOne(sel);
   const maps = [...S.maps.values()].sort((a, b) => b.n - a.n);
-  return h`<h1>غير المطابق</h1><p class="note">دي مسحات محتاجة تختار صفها مرة واحدة، والتطبيق هيفتكر النوع ده بعد كده.</p>
+  return h`<h1>غير المطابق</h1><p class="note">${isBoss() ? 'دي مسحات محتاجة تختار صفها مرة واحدة، والتطبيق هيفتكر النوع ده بعد كده.' : 'دي مسحات مستنية الأدمن يختار صفها. تقدر تستبعدها لو غلط.'}</p>
   ${t && h`<div class="chips"><button type="button" data-act="qAll" data-id="" aria-pressed="${String(!V.qAll)}">ترولي ${L(t.no)}: ${L(mine.length)}</button><button type="button" data-act="qAll" data-id="1" aria-pressed="${String(V.qAll)}">كل التروليات: ${L(allP.length)}</button></div>`}
   ${list.length ? h`<div class="list">${list.slice(0, 200).map(s => { const T = parseTicket(s.raw, [s.p]); return h`<button type="button" class="kr" style="grid-template-columns:1fr auto" data-act="qSel" data-id="${s.id}"><span class="m"><span class="w">${s.p ? L(s.p) : 'الكود مش معروف'} ${s.qty ? L('+' + s.qty) : ''}</span><span class="e">${L([fv(T, 'wire'), fv(T, 'length'), fv(T, 'termA'), fv(T, 'termB')].filter(Boolean).join(' · ') || s.raw.slice(0, 60))}</span><span class="e">ترولي ${L(s.tr)} · ${WHY[s.why] || ''}</span></span><span class="tag a">حدد</span></button>`; })}</div>${list.length > 200 && h`<p class="note">ظاهر أول 200 بس.</p>`}` : h`<div class="good">مفيش مسحات مستنية.</div>`}
   <div class="card" style="margin-top:14px"><h2>اللي التطبيق اتعلمه (${L(maps.length)})</h2>${maps.length ? maps.slice(0, 100).map(m => h`<div class="code"><p><b>${L(m.raw || [m.p, m.w, m.l, m.a, m.b].filter(Boolean).join(' · '))}</b></p><p class="note">الصف: ${m.rows.map((id, i) => h`${i > 0 && ' + '}${S.rowById.has(id) ? L(rowText(S.rowById.get(id))) : 'صف مش موجود في آخر قايمة'}`)}</p><div class="row" style="align-items:center"><span class="tag">اتستخدم ${L(m.n)} مرة</span><button type="button" class="dan" data-act="mapDel" data-id="${m.k}">انسى القاعدة</button></div></div>`) : h`<p class="note">لسه مفيش.</p>`}</div>`;
@@ -1395,15 +1451,15 @@ function queueOne(s) {
   return h`<h1>حدد صف التيكت</h1><div class="card"><p>ترولي ${L(s.tr)} · ${L(fmt(s.ts))}<br><span class="tag a">${WHY[s.why] || ''}</span></p>${factList(T)}<pre class="raw">${s.raw}</pre>
   ${!s.qty && h`<label for="qq">الكمية (مش مكتوبة في التيكت)</label><input id="qq" class="ltr" inputmode="numeric" value="${V.qQty || ''}">`}
   <div class="row"><button type="button" class="dan" data-act="qDrop">استبعد المسحة</button><button type="button" data-act="qBack">رجوع للقايمة</button></div></div>
-  ${T.twist && allowed('assign') && h`<div class="info">ده تيكت تويست. لو بيغطي أكتر من صف (السلكين وصف التويست)، اختارهم مع بعض. <button type="button" class="wide" data-act="qTwist" aria-pressed="${String(V.qTwist)}">${V.qTwist ? 'صف واحد بس' : 'التيكت ده على أكتر من صف'}</button>${V.qTwist && h`<button type="button" class="wide pri" style="margin-top:8px" data-act="qTwinOk" ${V.qTwin.length ? '' : 'disabled'}>احسبها على الصفوف المختارة: ${L(V.qTwin.length)}</button>`}</div>`}
-  <input class="ltr" data-live="queue" aria-label="دور في الصفوف" placeholder="دور في الصفوف" value="${V.qFilter}" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="note" style="margin-top:6px">الأقرب للتيكت فوق.${allowed('assign') && ' دوسة واحدة بتحدد الصف.'}</p><div class="list" id="qrows">${queueRows(s, T)}</div>`;
+  ${T.twist && isBoss() && h`<div class="info">ده تيكت تويست. لو بيغطي أكتر من صف (السلكين وصف التويست)، اختارهم مع بعض. <button type="button" class="wide" data-act="qTwist" aria-pressed="${String(V.qTwist)}">${V.qTwist ? 'صف واحد بس' : 'التيكت ده على أكتر من صف'}</button>${V.qTwist && h`<button type="button" class="wide pri" style="margin-top:8px" data-act="qTwinOk" ${V.qTwin.length ? '' : 'disabled'}>احسبها على الصفوف المختارة: ${L(V.qTwin.length)}</button>`}</div>`}
+  <input class="ltr" data-live="queue" aria-label="دور في الصفوف" placeholder="دور في الصفوف" value="${V.qFilter}" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="note" style="margin-top:6px">الأقرب للتيكت فوق.${isBoss() ? ' دوسة واحدة بتحدد الصف.' : ' اختيار الصف للأدمن بس.'}</p><div class="list" id="qrows">${queueRows(s, T)}</div>`;
 }
 function queueRows(s, T) {
   const t = S.trolleys.get(s.tr), on = t.codes.map(c => c.p); T = T || parseTicket(s.raw, on);
   const ps = T.products.filter(p => on.includes(p)), f = fold(V.qFilter), l = lenKey(fv(T, 'length')), ws = ['wire', 'wire2'].map(x => loose(fv(T, x))).filter(Boolean), tm = ['termA', 'termB'].map(x => termKey(fv(T, x))).filter(Boolean), ends = ['endA', 'endB', 'end2A', 'end2B'].map(x => keyOf(fv(T, x))).filter(Boolean), free = T.toks.filter(x => !x.role).map(x => keyOf(x.v));
   const score = r => (l && r.lk === l ? 4 : 0) + (ws.includes(r.wl) ? 3 : 0) + tm.filter(x => r.ak === x || r.bk === x).length * 2 + ends.filter(e => e === r.ek || e === r.fk).length * 3 + free.filter(x => x && (x === r.lk || x === r.ak || x === r.bk)).length + (s.hint && s.hint.includes(r.id) ? 9 : 0);
   const rows = (ps.length ? ps : on).flatMap(rowsOf).filter(r => !r.out && (!f || rowHit(r, f))).map(r => [score(r), r]).sort((a, b) => b[0] - a[0]);
-  return rows.length ? h`${rows.slice(0, 60).map(([, r]) => { const x = rowHtml(r, t, codeOf(t, r.p), allowed('assign') ? 'assign' : 'none'); return V.qTwin.includes(r.id) ? new Safe(x.s.replace('class="kr', 'class="last kr')) : x; })}${rows.length > 60 && h`<p class="note" style="padding:10px;margin:0">فيه ${L(rows.length - 60)} صف كمان. ضيّق البحث.</p>`}` : h`<p style="padding:14px;margin:0">مفيش صفوف بالبحث ده.</p>`;
+  return rows.length ? h`${rows.slice(0, 60).map(([, r]) => { const x = rowHtml(r, t, codeOf(t, r.p), isBoss() ? 'assign' : 'none'); return V.qTwin.includes(r.id) ? new Safe(x.s.replace('class="kr', 'class="last kr')) : x; })}${rows.length > 60 && h`<p class="note" style="padding:10px;margin:0">فيه ${L(rows.length - 60)} صف كمان. ضيّق البحث.</p>`}` : h`<p style="padding:14px;margin:0">مفيش صفوف بالبحث ده.</p>`;
 }
 
 /* ----- Finish ----- */
@@ -1769,16 +1825,18 @@ const ACT = {
   qAll(x) { V.qAll = !!x; render(); },
   qSel(id) { V.qSel = +id; V.qFilter = ''; V.qTwin = []; V.qTwist = false; V.qQty = ''; render(); scrollTo(0, 0); },
   qBack() { V.qSel = null; render(); },
-  qTwist() { V.qTwist = !V.qTwist; V.qTwin = []; V.qQty = ($('#qq') || {}).value; render(); },
+  qTwist() { if (!isBoss()) return pickNo(); V.qTwist = !V.qTwist; V.qTwin = []; V.qQty = ($('#qq') || {}).value; render(); },
   async qDrop() { const s = S.scans.find(x => x.id === V.qSel); if (s && s.why === 'back' && !isBoss()) return wNo(); if (!await ask(h`<h2>تستبعد المسحة دي؟</h2><p>هتفضل في السجل بس مش هتتحسب.</p>`, 'استبعدها', 'رجوع', true)) return; await change([[s, { res: 'discard', why: 'discard' }]]); V.qSel = null; render(); },
   qTwinOk() { return ACT.assign(null); },
   async assign(id) {
+    if (!isBoss()) return pickNo();
     const s = S.scans.find(x => x.id === V.qSel); if (!s || s.res !== 'unmatched') return; let q = s.qty;
     if (V.qTwist && id) { V.qQty = ($('#qq') || {}).value; V.qTwin = V.qTwin.includes(id) ? V.qTwin.filter(x => x !== id) : [...V.qTwin, id]; return render(); }
     if (!q) { const i = $('#qq'); q = num(i.value); if (!(q > 0) || q % 1) { toast(h`اكتب الكمية الأول.`); scrollTo(0, 0); return i.focus(); } V.qQty = i.value; }
     const ids = V.qTwist ? V.qTwin : [id]; if (!ids.length) return;
-    { const tt = S.trolleys.get(s.tr), cc = codeOf(tt, S.rowById.get(ids[0]).p); if (cc && cc.q && willOver(tt, ids, q)) { toast(h`السيركت ده مش محتاج ${L(q)} تاني على الترولي.`, 7000); return beep(); } }
+    { const tt = S.trolleys.get(s.tr), cc = codeOf(tt, S.rowById.get(ids[0]).p); if (cc && cc.q && chk('full') && willOver(tt, ids, q)) { toast(h`السيركت ده مش محتاج ${L(q)} تاني على الترولي.`, 7000); return beep(); } }
     V.qSel = null; V.qTwin = []; const r = await assign(s, ids, q); render();
+    ev('pick', null, { page: 'queue', tr: s.tr, p: s.p, tk: scanRow(s).serial, msg: evTx(h`اختيار صف لتيكت غير مطابق على ترولي ${L(s.tr)}: ${L(ids.map(x => rowText(S.rowById.get(x))).join(' + '))} · ${L('+' + q)}${r.more > 0 && h` · ومعاها ${L(r.more)} من نفس النوع`}`), d: { scan: s.id, rows: ids, by: s.by, more: r.more } });
     toast(h`اتحسبت ${L('+' + q)}. ${r.learned ? 'أي تيكت من نفس النوع هيتطابق لوحده.' : 'التيكت مفيهوش تفاصيل كفاية، فما اتحفظتش قاعدة.'}${r.more > 0 && h` واتطابق معاه ${L(r.more)} مستنيين.`}`, 6000);
   },
   async mapDel(k) { if (!await ask(h`<h2>تنسى القاعدة دي؟</h2><p>المسحات القديمة مش هتتغير. اللي جاي من النوع ده هيرجع لقايمة غير المطابق.</p>`, 'انساها', 'رجوع', true)) return; await tx(['maps'], x => { x.objectStore('maps').delete(k); }); S.maps.delete(k); tell(); render(); },
@@ -2096,7 +2154,7 @@ const PAGES = [
   ['scan', 'المسح', 0, [], [['do', 'مسح التيكتات', 0, ['doScan']], ['list', 'ليستة السلك والعدادات', 1, ['scanList']]]],
   ['issue', 'إذن صرف', 0, [], [['do', 'صرف ترولي', 0, ['isDo', 'isPick']]]],
   ['build', 'البيلد بلان', 0, [], [['alert', 'تنبيه الشيفت الجاي', -1, []], ['up', 'رفع بلان الأسبوع ومسحه', 1, ['f:build', 'bpDel']], ['x', 'تصدير', -1, ['bpX']]]],
-  ['queue', 'غير مطابق', 0, [], [['fix', 'تحديد صف التيكت أو استبعاده', 0, ['assign', 'qDrop']], ['maps', 'مسح القواعد المحفوظة', 0, ['mapDel']]]],
+  ['queue', 'غير مطابق', 0, [], [['fix', 'استبعاد تيكت غير مطابقة', 0, ['qDrop']], ['maps', 'مسح القواعد المحفوظة', 0, ['mapDel']]]],
   ['gate', 'الاستلام والصرف', 0, [], [['kpi', 'أرقام الدخول والخروج', -1, []], ['exp', 'التيكتات المطلوب استلامها', -1, []], ['in', 'استلام تيكت', 0, ['gIn']], ['out', 'صرف تيكت أو ترولي', 0, ['gOut', 'gAll']], ['undo', 'إلغاء آخر حركة', 0, ['gUndo']], ['x', 'تصدير', -1, ['gX']]]],
   ['log', 'سجل الحركة', 0, [], [['void', 'إلغاء حركة وإرجاعها', 1, ['mvVoid']], ['x', 'تصدير', -1, ['lgX']]]],
   ['scandb', 'داتابيز السكان', 0, [], []],
@@ -2363,6 +2421,7 @@ async function gScan(raw) {
     if (o && !o.void) return bad('مكرر', h`${id} دخل قبل كده ${L(fmt(o.ts))}${o.by && h` بواسطة ${L(o.by)}`}.`);
     if (ld) return bad('متسجل قبل كده', h`${id} اتحمل على ترولي ${L(ld.tr)} ${L(fmt(ld.ts))}، فمحسوب إنه دخل.`);
     if (!serial && !p) return bad('التيكت مش مقروء', 'مفيش سيريال ولا كود. جرّبه على شاشة الاختبار.');
+    const noTk = badTk(T); if (noTk) return bad('رقم التيكت غلط', noTk);
     const x = (j && j.out) || (T.qty && nums(scope().out).includes(T.qty)), m = { k: T.dk ? 'in|' + T.dk : mvId(), ts: Date.now(), t: 'in', by, no: '', p, wk: j ? wkOf(j.mk) : wkJob(serial), pj: j ? projKey(j.common) : '', qty: T.qty, tk: 1, serial, seq, dk: T.dk, raw }; if (x) m.x = 1;
     await saveMv([m]); const e = j ? expected('', stock('')).l.find(y => keyOf(y.s) === keyOf(j.s)) : null;
     V.gr = { ask: !T.qty || !T.dk || !!x, undo: m.k, t: x ? 'خارج النطاق' : h`دخل ${L('+' + (T.qty || '?'))}`, s: h`${id}${m.wk && h` · ${wkName(m.wk)}`}${e && h` · ${L(e.n + ' / ' + e.need)} تيكت من الأمر ده`}${!T.qty && ' · الكمية مش معروفة'}${!T.dk && ' · مفيش سيريال وترتيب، فالتكرار ما اتراجعش'}` }; return render();
@@ -3195,7 +3254,15 @@ const UI = [['lsb', 'زراير كل Lead Store لوحده فوق اللاي أ�
 function web() { return !ui('tabs'); }
 function ui(k) { return !!(S.meta.ui || {})[k]; }
 const setup0 = VIEWS.setup;
-VIEWS.setup = () => h`${setup0()}<div class="card" id="uiC" data-part="setup.ui"><h2>شكل الشاشات</h2><p class="note">أي اختيار تقدر ترجّعه في أي وقت.</p>${UI.map(([k, n]) => h`<button type="button" class="psw" role="switch" aria-checked="${String(ui(k))}" data-act="uiT" data-id="${k}"><span>${n}</span><i class="${ui(k) ? 'on' : ''}">${ui(k) ? 'مفعّل' : 'متوقف'}</i></button>`)}</div>`;
+const chkCard = () => { const b = isBoss(); return h`<div class="card" id="ckC"><h2>تشيكات السكان</h2><p class="note">العلامة معناها إن التشيك شغال. التغيير بيمشي على كل الأجهزة وبيتسجل في الهيستوري.${!b && ' الأدمن أو الديفلوبر بس يغيّره.'}</p>${CHK.map(([k, n, on, off]) => { const y = chk(k), m = S.meta['chk:' + k], sub = k.includes('.'); return h`<label class="ck1 ${y ? '' : 'off'} ${sub ? 'ckIn' : ''}"><input type="checkbox" data-chk="${k}" ${y ? 'checked' : ''} ${b && !(sub && !chk('same')) ? '' : 'disabled'}><span><b>${n}</b><small>${y ? on : off}</small>${m && m.at && h`<small class="note">${y ? 'اتفتح' : 'اتقفل'} · ${L(m.by)} · ${L(fmt(m.at))}</small>`}</span></label>`; })}<p class="note">دايمًا شغالين: الترولي مفتوح، والكود مفتوح عليه، والكمية معروفة، والسيركت ليه صف واحد في القايمة. من غيرهم السكان مالهوش مكان يتحسب فيه.</p></div>`; };
+main.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.chk; if (k) guard(() => ACT.ckSet(k, e.target.checked)); });
+ACT.ckSet = async (k, on) => {
+  const c = CHK.find(x => x[0] === k); if (!c) return; if (!isBoss()) { render(); beep(); return toast(h`الأدمن أو الديفلوبر بس يغيّره.`); } if (on === chk(k)) return;
+  if (!on && !await ask(h`<h2>تقفل التشيك ده؟</h2><p><b>${c[1]}</b></p><p>${c[3]}</p>`, 'اقفله', 'سيبه شغال', true)) return render();
+  LQ.mute = 'chk'; try { await setMeta('chk:' + k, { off: on ? 0 : 1, by: me() ? me().u : '', at: Date.now() }); } finally { LQ.mute = ''; }
+  ev('data', null, { page: 'setup', msg: evTx(h`تشيك السكان: ${c[1]} · ${on ? 'اتفتح' : 'اتقفل'}`), d: { s: 'meta', k: ['chk:' + k], off: on ? 0 : 1 } }); tell(); const y = scrollY; render(); scrollTo(0, y); toast(h`${c[1]} · ${on ? 'اتفتح' : 'اتقفل'}`);
+};
+VIEWS.setup = () => h`${chkCard()}${setup0()}<div class="card" id="uiC" data-part="setup.ui"><h2>شكل الشاشات</h2><p class="note">أي اختيار تقدر ترجّعه في أي وقت.</p>${UI.map(([k, n]) => h`<button type="button" class="psw" role="switch" aria-checked="${String(ui(k))}" data-act="uiT" data-id="${k}"><span>${n}</span><i class="${ui(k) ? 'on' : ''}">${ui(k) ? 'مفعّل' : 'متوقف'}</i></button>`)}</div>`;
 ACT.uiT = async k => { await setMeta('ui', Object.assign({}, S.meta.ui, { [k]: ui(k) ? 0 : 1 })); tell(); redraw(); };
 function badWho() { return 'اليوزر نيم أو الباسورد غلط. لو الحساب كان معمول على جهازك بس، مش هيبقى موجود في الداتابيز الموحدة: ادخل بحساب متسجل فيها، أو كلّم الأدمن يضيفك.'; }
 // The shift leader's office comes first on the floor and the count starts after it. OFW is its width in trolley places.
@@ -3537,8 +3604,8 @@ async function lvSeed() { try { if (!isNet() || SY.st !== 'ok' || localStorage.g
 setTimeout(() => { lqSend(); lvSeed(); setInterval(lvSeed, 6e5); }, 15000);
 
 /* ----- The two pages ----- */
-const HK = { scan: 'سكان', sign: 'دخول وخروج', data: 'تعديل في الداتا', page: 'فتح صفحة', err: 'إيرور', back: 'رجوع من السكان' };
-const LVF = { h: [['', 'الكل', {}], ['good', 'سكان جود', { k: ['scan'], ok: 1 }], ['bad', 'سكان نوت جود', { k: ['scan'], ok: 0 }], ['back', 'رجوع من السكان', { k: ['back'] }], ['data', 'تعديل في الداتا', { k: ['data'] }], ['sign', 'دخول وخروج', { k: ['sign'] }], ['page', 'فتح صفحات', { k: ['page'] }], ['err', 'إيرورات', { k: ['err'] }]],
+const HK = { scan: 'سكان', sign: 'دخول وخروج', data: 'تعديل في الداتا', page: 'فتح صفحة', err: 'إيرور', back: 'رجوع من السكان', pick: 'اختيار صف' };
+const LVF = { h: [['', 'الكل', {}], ['good', 'سكان جود', { k: ['scan'], ok: 1 }], ['bad', 'سكان نوت جود', { k: ['scan'], ok: 0 }], ['back', 'رجوع من السكان', { k: ['back'] }], ['pick', 'اختيار صف', { k: ['pick'] }], ['data', 'تعديل في الداتا', { k: ['data'] }], ['sign', 'دخول وخروج', { k: ['sign'] }], ['page', 'فتح صفحات', { k: ['page'] }], ['err', 'إيرورات', { k: ['err'] }]],
   s: [['', 'الكل', {}], ['on', 'على الترولي', { k: ['ok', 'over'] }], ['ask', 'محتاجة تحديد', { k: ['unmatched'] }], ['back', 'رجعت من السكان', { k: ['returned'] }], ['off', 'مكررة أو مستبعدة', { k: ['dup', 'discard', 'out', 'wiped', 'deleted', 'stopped'] }]] };
 const LVS = { h: { f: '', q: '', a: '', b: '', pg: 0 }, s: { f: '', q: '', a: '', b: '', pg: 0 } }, lvK = () => V.route === 'hist' ? 'h' : 's';
 const resName = r => ['wiped', 'deleted'].includes(r) ? 'اتحذفت' : r === 'stopped' ? 'موقوفة' : RES[r] || r;
@@ -3796,6 +3863,7 @@ const wAll = t => { const w = wS(t); return uniq([...t.codes.filter(c => !c.clos
 const wOn = (t, p) => { const c = codeOf(t, p); return c && (c.closed || !wS(t).rd || usedCode(t, p)) ? c : null; };
 // Once a ticket is scanned the steps are locked: only an admin or a developer goes back, and that returns the trolley's tickets.
 const isBoss = () => { const x = me(); return !!x && ['admin', 'dev'].includes(x.role); }, wTick = t => t ? S.scans.filter(s => s.tr === t.no && s.load === t.load && ['ok', 'over', 'unmatched'].includes(s.res)) : [], wLock = t => !isBoss() && wTick(t).length > 0;
+const pickNo = () => { beep(); toast(h`اختيار الصف للأدمن بس. تقدر تستبعد المسحة.`, 7000); };
 const wNo = () => { beep(); toast(h`السكان بدأ على الترولي ده. الرجوع للأدمن بس.`, 7000); };
 // Returned tickets keep their row (who scanned, who returned, when) and may be scanned again.
 async function wReturn(t, l) {
@@ -3869,7 +3937,7 @@ function wTk(t) {
   ${simple() && h`<button type="button" class="wide" data-act="wLs" aria-expanded="${String(!!V.wL)}">${V.wL ? 'اخفي السيركتس' : 'اعرض السيركتس الناقصة'}</button>`}${list && h`<div class="row" style="margin:10px 0">${!simple() && h`<input class="ltr" data-live="rows" aria-label="فلترة الصفوف" placeholder="فلتر الصفوف" value="${V.filter}" autocomplete="off" autocapitalize="off" spellcheck="false">`}<button type="button" data-act="missOnly" aria-pressed="${String(V.missOnly)}">${V.missOnly ? 'اعرض كل السيركتس' : 'الناقص بس'}</button></div>${O.length > 1 && h`<h2 id="wLh">سيركتس ${L(c.p)}</h2>`}<div class="list" id="rows">${rowsHtml()}</div>`}${camNote()}`;
 }
 const scan0 = VIEWS.scan;
-VIEWS.scan = () => wiz() ? wizScan() : scan0();
+VIEWS.scan = () => h`${wiz() ? wizScan() : scan0()}${chkNote()}`;
 const wBad = m => { V.res = { res: 'rejected', title: 'مرفوضة', sub: '', msg: m }; beep(); render(); };
 const wCodes = raw => { const o = new Set(); [raw, ...splitRaw(raw).toks.map(t => t.v)].forEach(v => { const k = codeKey(String(v).replace(/^[A-Za-z]{1,10}[:=]/, '')); if (k.length < 4) return; resolveProduct(k).filter(p => inN(p)).forEach(p => o.add(p)); }); const own = (S.meta.klist || {})[latin(raw).trim()]; return own && inN(own) ? [own] : [...o]; };
 async function wOpen(no) {
@@ -3880,8 +3948,15 @@ async function wOpen(no) {
 async function wScan(raw) {
   const t = cur(), s = wStep(t), tn = trolleyFrom(raw, true);
   if (s === 1) { if (!tn) { const T = parseTicket(raw); if (T.job || T.dk || T.nojob) return wBad('دي تيكت. امسح الترولي الأول.'); } const no = tn || await resolveTr(raw); if (no) await wOpen(no); return; }
-  if (tn) { if (tn !== t.no) await wOpen(tn); return; }
-  if (s === 2 || s === 3) { const l = wCodes(raw), w = wS(t); if (l.length === 1) { const p = l[0], c = wOn(t, p); V.res = null; if (c) return wBad(c.closed ? h`الكود ${L(p)} مقفول على ترولي ${L(t.no)}.` : h`الكود ${L(p)} على الترولي خلاص.`); w.sel = uniq([...(w.sel || []), p]); if (!w.pj || !(wProj().get(w.pj) || []).includes(p)) w.pj = projKey(commonOf(p)); w.s = 3; delete w.ls; return render(); } if (l.length) { Object.assign(wS(t), { s: 3, ls: l, f: '' }); V.res = null; return render(); } return wBad(h`الكود ${L(latin(raw).trim().slice(0, 40))} مش في قوايم التجهيز.`); }
+  if (tn) {
+    if (tn === t.no) return;
+    // A bare number in the middle of the tickets may be a cut read, not a trolley label: leaving a trolley that is not complete is asked about.
+    if (s === 5 && chk('move') && trolleyStat(t).miss > 0 && /^\d+$/.test(latin(raw).trim()) && !await askHold(h`<h2>تنقل على ترولي ${L(tn)}؟</h2><p>القارئ قرا <b>${L(latin(raw).trim())}</b> بس. إنت بتسكن على ترولي ${L(t.no)}.</p>`, h`انقل على ${L(tn)}`, h`خليك على ${L(t.no)}`)) return wBad(h`القراية ${L(latin(raw).trim())} مش تيكت، فما اتسجلتش. لسه على ترولي ${L(t.no)}.`);
+    return wOpen(tn);
+  }
+  if (s === 2 || s === 3) { const l = wCodes(raw), w = wS(t); if (l.length === 1) { const p = l[0], c = wOn(t, p); V.res = null; if (c) return wBad(c.closed ? h`الكود ${L(p)} مقفول على ترولي ${L(t.no)}.` : h`الكود ${L(p)} على الترولي خلاص.`); w.sel = uniq([...(w.sel || []), p]); if (!w.pj || !(wProj().get(w.pj) || []).includes(p)) w.pj = projKey(commonOf(p)); w.s = 3; delete w.ls; return render(); } if (l.length) { Object.assign(wS(t), { s: 3, ls: l, f: '' }); V.res = null; return render(); }
+    const T = parseTicket(raw), last = S.scans[S.scans.length - 1]; if (T.job || T.dk || T.nojob) return wBad(h`دي تيكت، وترولي ${L(t.no)} لسه مالهوش ديريفيتيف، فما اتسجلتش.${last && last.tr && last.tr !== t.no && h` آخر تيكت اتسكنت على ترولي ${L(last.tr)}.`} اختار الديريفيتيف، أو ارجع وامسح الترولي الصح.`);
+    return wBad(h`الكود ${L(latin(raw).trim().slice(0, 40))} مش في قوايم التجهيز.`); }
   if (s === 4) { beep(); return toast(h`حدد الكمية الأول، وبعدها امسح التيكتات.`); }
   return doScan(raw);
 }
@@ -5953,6 +6028,102 @@ const EN = {
 "الأطراف: A / B":"Sides: A / B",
 "إرجاع":"Brought back",
 "، ومعاهم":", with",
+"رقم التيكت أكبر من عدد تيكتات الجوباية":"Ticket number above the job's tickets",
+"تيكت من CPS أقدم من الترولي":"Ticket of an older CPS than the trolley",
+"مفيش تيكت رقم":"There is no ticket no.",
+"للجوباية":"for job",
+": ليها":": it has",
+"تيكت بس حسب الـ CPS المتحمّل":"tickets only by the loaded CPS",
+". راجع التيكت، ولو صح ارفع آخر CPS.":". Check the ticket; if it is right, import the latest CPS.",
+"التيكت دي من":"This ticket is from an older",
+"أقدم":"",
+"، وترولي":", and trolley",
+"لو قبلتها، باقي تيكتات":"If you accept it, the other",
+"على الترولي ده هتتقبل من غير سؤال.":"tickets on this trolley are accepted without asking.",
+"اقبلها":"Accept",
+"ارفضها":"Refuse",
+"، أقدم من":", older than",
+"اللي على ترولي":"on trolley",
+". اترفضت.":". Refused.",
+"· من":"· from an older",
+"أقدم:":":",
+"رقم التيكت غلط":"Wrong ticket number",
+"اختيار الصف للأدمن بس. تقدر تستبعد المسحة.":"Only an admin picks the row. You can exclude the scan.",
+"اختيار صف لتيكت غير مطابق على ترولي":"Row picked for an unmatched ticket on trolley",
+"· ومعاها":"· with",
+"من نفس النوع":"more of the same kind",
+"اختيار صف":"Row picked",
+"استبعاد تيكت غير مطابقة":"Exclude an unmatched ticket",
+"اختيار الصف للأدمن بس.":"Only an admin picks the row.",
+"جاوب هنا الأول. التيكت اللي مسحتها دلوقتي ما اتسجلتش، امسحها تاني بعد ما تجاوب.":"Answer here first. The ticket you just scanned was not recorded; scan it again after you answer.",
+"دي مسحات مستنية الأدمن يختار صفها. تقدر تستبعدها لو غلط.":"These scans wait for an admin to pick their row. You can exclude a wrong one.",
+"متجهّز على":"is filled for",
+"تنقل على ترولي":"Move to trolley",
+"القارئ قرا":"The scanner read",
+"بس. إنت بتسكن على ترولي":"only. You are scanning on trolley",
+"انقل على":"Move to",
+"خليك على":"Stay on",
+"القراية":"The read",
+"مش تيكت، فما اتسجلتش. لسه على ترولي":"is not a ticket, so it was not recorded. Still on trolley",
+"دي تيكت، وترولي":"This is a ticket, and trolley",
+"لسه مالهوش ديريفيتيف، فما اتسجلتش.":"has no derivative yet, so it was not recorded.",
+"آخر تيكت اتسكنت على ترولي":"The last ticket was scanned on trolley",
+"اختار الديريفيتيف، أو ارجع وامسح الترولي الصح.":"Choose the derivative, or go back and scan the right trolley.",
+"· نفس السيركت، التيكت مطبوعة لكود":"· same circuit, the ticket was printed for code",
+"الجوباية موجودة في الـ CPS":"Job is in the CPS",
+"تيكت من جوباية مش في الـ CPS بتترفض.":"A ticket of a job that is not in the CPS is refused.",
+"هتستنى في «غير مطابق» لحد ما الأدمن يحدد صفها وكميتها، وما تتحسبش قبلها.":"It waits in Unmatched until an admin picks its row and quantity, and is not counted before that.",
+"التيكت ما اتسكنتش قبل كده":"Ticket not scanned before",
+"نفس التيكت ما تتسكنش مرتين.":"The same ticket is never scanned twice.",
+"نفس التيكت ممكن تتحسب مرتين أو أكتر.":"The same ticket can count twice or more.",
+"سيريال من غير رقم التيكت بيترفض.":"A serial without its ticket number is refused.",
+"هيتحسب من غير رقم التيكت، فالجوباية دي تتسكن كده مرة واحدة بس.":"It counts without a ticket number, so that job can be scanned this way only once.",
+"رقم أكبر من عدد تيكتات الجوباية بيترفض.":"A number above the job's tickets is refused.",
+"أي رقم تيكت هيتقبل.":"Any ticket number is accepted.",
+"الديريفيتيف على الترولي":"Derivative is on the trolley",
+"تيكت من ديريفيتيف مش على الترولي بتترفض.":"A ticket of a derivative that is not on the trolley is refused.",
+"هتستنى في «غير مطابق» لحد ما الأدمن يحدد صفها، وما تتحسبش قبلها.":"It waits in Unmatched until an admin picks its row, and is not counted before that.",
+"نفس السيركت من ديريفيتيف تاني":"Same circuit, another derivative",
+"بيتقبل لو كل اللي عليه علامة تحت زي صف واحد بس في القايمة.":"Accepted when everything ticked below matches exactly one row on the list.",
+"التيكت من ديريفيتيف تاني مش هتتقبل، حتى لو نفس السيركت.":"A ticket of another derivative is not accepted, even for the same circuit.",
+"قارن السلك":"Compare the wire",
+"النوع والمقاس واللون لازم يكونوا زي القايمة.":"Type, size and colour must match the list.",
+"سلك مختلف ممكن يتقبل.":"A different wire can be accepted.",
+"قارن الطول":"Compare the length",
+"الطول لازم يكون زي القايمة.":"The length must match the list.",
+"طول مختلف ممكن يتقبل.":"A different length can be accepted.",
+"قارن الترمنالات":"Compare the terminals",
+"الترمنالين لازم يكونوا زي القايمة.":"Both terminals must match the list.",
+"ترمنال مختلف ممكن يتقبل.":"A different terminal can be accepted.",
+"قارن السيلات":"Compare the seals",
+"السيلين لازم يكونوا زي القايمة.":"Both seals must match the list.",
+"سيل مختلف، أو مش معروف، ممكن يتقبل.":"A different or unknown seal can be accepted.",
+"السيركت لسه ناقص":"Circuit still needs it",
+"تيكت لسيركت كمل بتترفض.":"A ticket for a circuit that is complete is refused.",
+"هتتحسب زيادة على المطلوب.":"It counts as extra, above the need.",
+"الـ CPS الأقدم":"Older CPS",
+"بيسأل قبل ما يقبل تيكت من CPS أقدم من الترولي.":"Asks before it takes a ticket of an older CPS than the trolley's.",
+"هتتقبل من غير سؤال.":"It is accepted without asking.",
+"شغل برة الـ CST":"Work outside CST",
+"شغل برة الـ CST بيتعدّ لوحده وما يتحسبش.":"Work outside CST is counted apart, not on the trolley.",
+"هيتحسب لو ليه صف في القايمة.":"It counts if it has a row on the list.",
+"تغيير الترولي":"Changing trolley",
+"رقم لوحده بيسأل قبل ما ينقل من ترولي لسه ناقص.":"A bare number asks before it leaves a trolley that is not complete.",
+"هينقل على الترولي على طول من غير سؤال.":"It moves to the trolley right away, without asking.",
+"تشيكات السكان":"Scan checks",
+"العلامة معناها إن التشيك شغال. التغيير بيمشي على كل الأجهزة وبيتسجل في الهيستوري.":"A tick means the check is on. A change goes to every device and is recorded in the history.",
+"الأدمن أو الديفلوبر بس يغيّره.":"Only an admin or a developer can change it.",
+"دايمًا شغالين: الترولي مفتوح، والكود مفتوح عليه، والكمية معروفة، والسيركت ليه صف واحد في القايمة. من غيرهم السكان مالهوش مكان يتحسب فيه.":"Always on: the trolley is open, the code is open on it, the quantity is known, and the circuit has one row on the list. Without them a scan has nowhere to count.",
+"تقفل التشيك ده؟":"Turn off this check?",
+"اقفله":"Turn it off",
+"سيبه شغال":"Keep it on",
+"تشيك السكان:":"Scan check:",
+"اتفتح":"turned on",
+"اتقفل":"turned off",
+"تشيكات مقفولة:":"Checks turned off:",
+"التيكت بتاعة كود":"This ticket belongs to code",
+"، ومستنية الأدمن يحدد صفها على ترولي":", and waits for an admin to pick its row on trolley",
+"مش في الـ CPS المتحمّل، ومستنية الأدمن يحدد صفها وكميتها.":"is not in the loaded CPS, and waits for an admin to pick its row and quantity.",
 "اتحذف":"deleted",
 "الجهاز":"Device"
 };
