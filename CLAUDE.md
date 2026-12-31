@@ -24,3 +24,6 @@ Read `README.md` first. The app is one file, `index.html`, with no build step fo
 - Scan order: trolley, project (filled from the trolley database when known), derivative, quantity, tickets. A circuit is complete only when its tickets add up to the quantity typed for the trolley; the trolley is complete only when every circuit is.
 - Ticket code: 9 characters of the MLS job, a letter if the job was split, then 3 digits for the ticket number. The same ticket is never accepted twice, on any trolley.
 - Nothing goes to `main` before the owner has seen it: every push to `main` publishes.
+- A ticket serial is 12 or 13 characters: the job (first 9), sometimes a letter, then the 3-digit ticket number. The job is looked up by its first 9 characters only, on the ticket and in the CPS alike; a repeat is judged by the whole serial. A serial without its ticket number is refused.
+- A scan is read and confirmed by itself, with or without an Enter from the scanner. The button beside the box is OK; a finger on the box opens the keyboard.
+- Scan database and history: two server tables of their own (`ls_log_put`, `ls_log_get`), filled through a small queue on the device that never stops the work. Without the tables the app works as before and the pages show what the device has.
