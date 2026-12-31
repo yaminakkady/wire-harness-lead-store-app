@@ -1017,7 +1017,8 @@ function tkMax(T) {
   const j = T.job; if (!j) return 0; const own = keyOf(j.s) === keyOf(fv(T, 'serial')), l = own ? [j] : ['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(x => S.jobs.get(keyOf(j.s).slice(0, 9) + x)).filter(Boolean);
   const n = (l.length ? l : [j]).map(x => { const q = Math.max(x.pq || 0, x.aq || 0), b = x.bq.length === 1 ? x.bq[0] : Math.min(...x.bq, T.qty || Infinity); return q > 0 && b > 0 && b < Infinity ? Math.ceil(q / b) : 0; }); return n.includes(0) ? 0 : Math.max(...n);
 }
-const badTk = T => { const n = T.job && T.F.seq && /^\d+$/.test(seqKey(T.F.seq.v)) ? +seqKey(T.F.seq.v) : -1, m = n < 0 ? 0 : tkMax(T); return n === 0 || (m > 0 && n > m) ? h`مفيش تيكت رقم ${L(fv(T, 'seq'))} للجوباية ${L(T.job.s)}${m > 0 && h`: ليها ${L(m)} تيكت بس حسب الـ CPS المتحمّل`}. راجع التيكت، ولو صح ارفع آخر CPS.` : ''; };
+const badTk = T => { const n = T.job && T.F.seq && /^\d+$/.test(seqKey(T.F.seq.v)) ? +seqKey(T.F.seq.v) : -1, m = n < 0 ? 0 : tkMax(T); // Real tickets exist with 100 on top of their number (13 tickets, printed 113), so 100 + a number the job has is taken.
+  return n === 0 || (m > 0 && n > m && !(m < 100 && n > 100 && n - 100 <= m)) ? h`مفيش تيكت رقم ${L(fv(T, 'seq'))} للجوباية ${L(T.job.s)}${m > 0 && h`: ليها ${L(m)} تيكت بس حسب الـ CPS المتحمّل`}. راجع التيكت، ولو صح ارفع آخر CPS.` : ''; };
 // The CPS of the ticket when it is older than the one its trolley was filled for.
 const oldCps = (j, c) => { const a = j && (j.cp || wkOf(j.mk || '')), b = c && c.wk; if (!a || !b || a === b || !isCps(a) || !isCps(b)) return ''; const f = x => /^WK(\d+)(?: P(\d+))?$/.exec(x), x = f(a), y = f(b); if (!x || !y || (x[1] === y[1] && (!x[2] || !y[2]))) return ''; return wkCmp(a, b) > 0 ? a : ''; };
 // Pure decision: nothing is stored here, so the Test screen can show the same answer.
