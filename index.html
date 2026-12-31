@@ -1128,7 +1128,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) keep
 addEventListener('focus', () => setTimeout(keepFocus, 60));
 
 // A scanner types very fast. Catch a burst that lands outside the scan field.
-// While the older-CPS question is open a new scan is not taken, and the box says so.
+// While a question asked in the middle of scanning is open a new scan is not taken, and the box says so.
 let oldAsk = 0, oldT = 0; const oldHold = () => { const b = $('#hold', dlg); if (!oldAsk || !b) return; b.hidden = false; beep(); };
 let burst = { s: '', at: 0, base: '', t0: 0 };
 const isBurst = b => b.s.length >= 6 && performance.now() - b.at < 150 && b.at - b.t0 < b.s.length * 35 + 60;
@@ -1353,6 +1353,8 @@ function rowsHtml() {
   const list = viewOf(V.code).filter(r => (!f || rowHit(r, f)) && (!V.missOnly || (!r.out && !((b.rows.get(r.id) || 0) >= (reqOf(r, c) ?? Infinity)))));
   return list.length ? list.map(r => rowHtml(r, t, c, 'rowInfo')) : h`<p style="padding:14px;margin:0">${V.missOnly && !f ? 'مفيش صفوف ناقصة في الكود ده.' : 'مفيش صفوف بالفلتر ده.'}</p>`;
 }
+// A question in the middle of scanning: no scan is taken until it is answered.
+async function askHold(html, yes, no) { beep(); oldAsk = 1; const y = await ask(h`${html}<p class="err" id="hold" role="alert" hidden>جاوب هنا الأول. التيكت اللي مسحتها دلوقتي ما اتسجلتش، امسحها تاني بعد ما تجاوب.</p>`, yes, no); oldAsk = 0; return y; }
 const OLD_OK = new Set();
 async function doScan(raw) {
   const t0 = performance.now(), tn = trolleyFrom(raw, true);
@@ -1362,7 +1364,7 @@ async function doScan(raw) {
   // A ticket of an older CPS is asked about once for a trolley load; the answer covers the other tickets of that CPS on it.
   if (v.old && ['ok', 'over'].includes(v.res)) {
     const t = cur(), k = loadKey(t) + '#' + v.old, wk = codeOf(t, v.p).wk; if (!OLD_OK.has(k)) {
-      beep(); oldAsk = 1; const yes = ask(h`<h2>التيكت دي من ${L('CPS')} أقدم</h2><p>التيكت <b>${L(v.T.full || v.T.job.s)}</b> من <b>${L(v.old)}</b>، وترولي ${L(t.no)} متجهّز على <b>${L(wk)}</b>.</p><p>لو قبلتها، باقي تيكتات ${L(v.old)} على الترولي ده هتتقبل من غير سؤال.</p><p class="err" id="hold" role="alert" hidden>جاوب هنا الأول. التيكت اللي مسحتها دلوقتي ما اتسجلتش، امسحها تاني بعد ما تجاوب.</p>`, 'اقبلها', 'ارفضها'); const y = await yes; oldAsk = 0; if (y) OLD_OK.add(k);
+      if (await askHold(h`<h2>التيكت دي من ${L('CPS')} أقدم</h2><p>التيكت <b>${L(v.T.full || v.T.job.s)}</b> من <b>${L(v.old)}</b>، وترولي ${L(t.no)} متجهّز على <b>${L(wk)}</b>.</p><p>لو قبلتها، باقي تيكتات ${L(v.old)} على الترولي ده هتتقبل من غير سؤال.</p>`, 'اقبلها', 'ارفضها')) OLD_OK.add(k);
       else Object.assign(v, { res: 'rejected', why: 'old', rows: [], map: null, msg: h`التيكت ${L(v.T.full || v.T.job.s)} من ${L(v.old)}، أقدم من ${L(wk)} اللي على ترولي ${L(t.no)}. اترفضت.` });
     }
   }
@@ -3907,8 +3909,15 @@ async function wOpen(no) {
 async function wScan(raw) {
   const t = cur(), s = wStep(t), tn = trolleyFrom(raw, true);
   if (s === 1) { if (!tn) { const T = parseTicket(raw); if (T.job || T.dk || T.nojob) return wBad('دي تيكت. امسح الترولي الأول.'); } const no = tn || await resolveTr(raw); if (no) await wOpen(no); return; }
-  if (tn) { if (tn !== t.no) await wOpen(tn); return; }
-  if (s === 2 || s === 3) { const l = wCodes(raw), w = wS(t); if (l.length === 1) { const p = l[0], c = wOn(t, p); V.res = null; if (c) return wBad(c.closed ? h`الكود ${L(p)} مقفول على ترولي ${L(t.no)}.` : h`الكود ${L(p)} على الترولي خلاص.`); w.sel = uniq([...(w.sel || []), p]); if (!w.pj || !(wProj().get(w.pj) || []).includes(p)) w.pj = projKey(commonOf(p)); w.s = 3; delete w.ls; return render(); } if (l.length) { Object.assign(wS(t), { s: 3, ls: l, f: '' }); V.res = null; return render(); } return wBad(h`الكود ${L(latin(raw).trim().slice(0, 40))} مش في قوايم التجهيز.`); }
+  if (tn) {
+    if (tn === t.no) return;
+    // A bare number in the middle of the tickets may be a cut read, not a trolley label: moving to another trolley is asked about.
+    if (s === 5 && /^\d+$/.test(latin(raw).trim()) && !await askHold(h`<h2>تنقل على ترولي ${L(tn)}؟</h2><p>القارئ قرا <b>${L(latin(raw).trim())}</b> بس. إنت بتسكن على ترولي ${L(t.no)}.</p>`, h`انقل على ${L(tn)}`, h`خليك على ${L(t.no)}`)) return wBad(h`القراية ${L(latin(raw).trim())} مش تيكت، فما اتسجلتش. لسه على ترولي ${L(t.no)}.`);
+    return wOpen(tn);
+  }
+  if (s === 2 || s === 3) { const l = wCodes(raw), w = wS(t); if (l.length === 1) { const p = l[0], c = wOn(t, p); V.res = null; if (c) return wBad(c.closed ? h`الكود ${L(p)} مقفول على ترولي ${L(t.no)}.` : h`الكود ${L(p)} على الترولي خلاص.`); w.sel = uniq([...(w.sel || []), p]); if (!w.pj || !(wProj().get(w.pj) || []).includes(p)) w.pj = projKey(commonOf(p)); w.s = 3; delete w.ls; return render(); } if (l.length) { Object.assign(wS(t), { s: 3, ls: l, f: '' }); V.res = null; return render(); }
+    const T = parseTicket(raw), last = S.scans[S.scans.length - 1]; if (T.job || T.dk || T.nojob) return wBad(h`دي تيكت، وترولي ${L(t.no)} لسه مالهوش ديريفيتيف، فما اتسجلتش.${last && last.tr && last.tr !== t.no && h` آخر تيكت اتسكنت على ترولي ${L(last.tr)}.`} اختار الديريفيتيف، أو ارجع وامسح الترولي الصح.`);
+    return wBad(h`الكود ${L(latin(raw).trim().slice(0, 40))} مش في قوايم التجهيز.`); }
   if (s === 4) { beep(); return toast(h`حدد الكمية الأول، وبعدها امسح التيكتات.`); }
   return doScan(raw);
 }
@@ -6010,6 +6019,17 @@ const EN = {
 "جاوب هنا الأول. التيكت اللي مسحتها دلوقتي ما اتسجلتش، امسحها تاني بعد ما تجاوب.":"Answer here first. The ticket you just scanned was not recorded; scan it again after you answer.",
 "دي مسحات مستنية الأدمن يختار صفها. تقدر تستبعدها لو غلط.":"These scans wait for an admin to pick their row. You can exclude a wrong one.",
 "متجهّز على":"is filled for",
+"تنقل على ترولي":"Move to trolley",
+"القارئ قرا":"The scanner read",
+"بس. إنت بتسكن على ترولي":"only. You are scanning on trolley",
+"انقل على":"Move to",
+"خليك على":"Stay on",
+"القراية":"The read",
+"مش تيكت، فما اتسجلتش. لسه على ترولي":"is not a ticket, so it was not recorded. Still on trolley",
+"دي تيكت، وترولي":"This is a ticket, and trolley",
+"لسه مالهوش ديريفيتيف، فما اتسجلتش.":"has no derivative yet, so it was not recorded.",
+"آخر تيكت اتسكنت على ترولي":"The last ticket was scanned on trolley",
+"اختار الديريفيتيف، أو ارجع وامسح الترولي الصح.":"Choose the derivative, or go back and scan the right trolley.",
 "اتحذف":"deleted",
 "الجهاز":"Device"
 };
