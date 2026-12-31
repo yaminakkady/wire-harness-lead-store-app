@@ -222,7 +222,7 @@ body.web .pop .ring b{color:var(--ink);font-size:18px}body.web .pop{border-radiu
 /* layout cards */
 .lz{margin-bottom:18px}.lz h2{display:flex;gap:10px;align-items:baseline;margin:0 0 8px}.lz h2 small{font-weight:400;color:var(--mute);font-size:13.5px}
 /* scan steps */
-.wz{max-width:none}.stps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:8px;margin:0 0 16px;padding:0;list-style:none;overflow:hidden}.stps li{padding:10px 14px;border-inline-start:1px solid var(--line);display:flex;gap:10px;align-items:center;min-width:0;color:var(--mute)}.stps li:first-child{border:0}.stps i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #b9c4ce;display:grid;place-items:center;font-weight:700;font-size:14px}.stps span{min-width:0;font-size:13px;line-height:1.35}.stps b{display:block;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stps .on{background:var(--nav2)}.stps .on i{border-color:var(--nav);background:var(--nav);color:#fff}.stps .ok i{border-color:var(--teal);background:var(--teal);color:#fff}.stps li.ok{padding:0}body.web .stps button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;height:100%;min-width:0;padding:10px 14px;cursor:pointer}body.web .stps button:hover{background:#f3f7fc}body.web .stps button:focus-visible{outline:3px solid var(--nav);outline-offset:-3px}.stps u{display:block;font-size:13px;color:var(--nav)}.wcl{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff8e6;border:1px solid #ecd9a4;border-radius:8px;padding:8px 14px;margin:0 0 14px}.wcl button{flex:none;min-width:92px}
+.wz{max-width:none}.stps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:8px;margin:0 0 16px;padding:0;list-style:none;overflow:hidden}.stps li{padding:10px 14px;border-inline-start:1px solid var(--line);display:flex;gap:10px;align-items:center;min-width:0;color:var(--mute)}.stps li:first-child{border:0}.stps i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #b9c4ce;display:grid;place-items:center;font-weight:700;font-size:14px}.stps span{min-width:0;font-size:13px;line-height:1.35}.stps b{display:block;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stps .on{background:var(--nav2)}.stps .on i{border-color:var(--nav);background:var(--nav);color:#fff}.stps .ok i{border-color:var(--teal);background:var(--teal);color:#fff}.stps li.ok{padding:0}body.web .stps button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;height:100%;min-width:0;padding:10px 14px;cursor:pointer}body.web .stps button:hover{background:#f3f7fc}body.web .stps button:focus-visible{outline:3px solid var(--nav);outline-offset:-3px}.stps u{display:block;font-size:13px;color:var(--nav)}.wcl{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff8e6;border:1px solid #ecd9a4;border-radius:8px;padding:8px 14px;margin:0 0 14px}.wlk{margin:0 0 12px}.wcl button{flex:none;min-width:92px}
 .wzt{font-size:22px!important;margin:0 0 4px}.wzs{color:var(--mute);margin:0 0 14px}.opt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin:12px 0}body.web .opt button{min-height:70px;justify-content:space-between;text-align:start;padding:10px 16px;border-color:var(--line);font-weight:400}body.web .opt button:hover{border-color:var(--nav);background:#f7faff}.opt b{display:block;font-size:17px}.opt small{color:var(--mute);font-size:13px}body.web .opt .sg{border:2px solid var(--nav)}
 .qx{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}body.web .qx button{min-width:118px;min-height:68px;flex-direction:column;gap:0}.qx b{font-size:22px}.qx small{font-weight:400;font-size:13px;color:var(--mute)}body.web .qx [aria-pressed=true]{background:var(--nav);border-color:var(--nav);color:#fff}.qx [aria-pressed=true] small{color:#dbe8f7}
 .sm{display:grid;grid-template-columns:repeat(4,auto) 1fr;gap:6px 28px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:12px}.sm div{min-width:0}.sm small{display:block;color:var(--mute);font-size:13px}.sm b{font-size:20px}.sm .ac{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -998,7 +998,7 @@ function attrMatch(T, rows) {
   return c.length === 1 ? { hit: c[0] } : { hit: null, why: c.length ? 'many' : 'none' };
 }
 const WHY = { noTrolley: 'مفيش ترولي مفتوح', trolleyClosed: 'الترولي مقفول', noCodes: 'مفيش كود مفتوح على الترولي', product: 'الكود مش على الترولي ده', codeClosed: 'الكود مقفول على الترولي ده', dup: 'التيكت اتمسح قبل كده', scope: 'شغل خارج نطاق CST', lack: 'بيانات التيكت مش كفاية للمطابقة', many: 'أكتر من صف بنفس المواصفات', none: 'مفيش صف بنفس المواصفات', noQty: 'الكمية مش معروفة', twist: 'تيكت تويست محتاج تحديد صفوفه', clash: 'أطراف التيكت مش راكبة على السلك أو الطول في القايمة', noProduct: 'الكود مش باين من التيكت', back: 'رجعت من صف', discard: 'استبعدها المستخدم', part: 'السيريال مش كامل', full: 'السيركت كامل', more: 'أكتر من الكمية المطلوبة', nojob: 'أمر الشغل مش في تقرير MLS' };
-const RES = { ok: 'مقبول', over: 'مقبول - زيادة', unmatched: 'غير مطابق', dup: 'مكرر', rejected: 'مرفوض', out: 'خارج النطاق', discard: 'مستبعد' };
+const RES = { ok: 'مقبول', over: 'مقبول - زيادة', unmatched: 'غير مطابق', dup: 'مكرر', rejected: 'مرفوض', out: 'خارج النطاق', discard: 'مستبعد', returned: 'رجعت من السكان' };
 const codesNames = t => t.codes.filter(c => !c.closed).map((c, i) => [i ? '، ' : '', L(c.p)]);
 // A factory serial typed or read without all of its characters: the job alone, or a ticket number that is not 3 digits.
 const partOf = raw => { const k = keyOf(raw), m = /^([A-Z0-9]{9})([A-Z]?)(\d*)$/.exec(k); return m && m[3].length !== 3 && k.length < 16 && /[A-Z]/.test(m[1]) && (jobKey(m[1]) || S.serMasks.has(mask(m[1]))) ? k : ''; };
@@ -1770,7 +1770,7 @@ const ACT = {
   qSel(id) { V.qSel = +id; V.qFilter = ''; V.qTwin = []; V.qTwist = false; V.qQty = ''; render(); scrollTo(0, 0); },
   qBack() { V.qSel = null; render(); },
   qTwist() { V.qTwist = !V.qTwist; V.qTwin = []; V.qQty = ($('#qq') || {}).value; render(); },
-  async qDrop() { const s = S.scans.find(x => x.id === V.qSel); if (!await ask(h`<h2>تستبعد المسحة دي؟</h2><p>هتفضل في السجل بس مش هتتحسب.</p>`, 'استبعدها', 'رجوع', true)) return; await change([[s, { res: 'discard', why: 'discard' }]]); V.qSel = null; render(); },
+  async qDrop() { const s = S.scans.find(x => x.id === V.qSel); if (s && s.why === 'back' && !isBoss()) return wNo(); if (!await ask(h`<h2>تستبعد المسحة دي؟</h2><p>هتفضل في السجل بس مش هتتحسب.</p>`, 'استبعدها', 'رجوع', true)) return; await change([[s, { res: 'discard', why: 'discard' }]]); V.qSel = null; render(); },
   qTwinOk() { return ACT.assign(null); },
   async assign(id) {
     const s = S.scans.find(x => x.id === V.qSel); if (!s || s.res !== 'unmatched') return; let q = s.qty;
@@ -3483,7 +3483,7 @@ Object.assign(PNAME, Object.fromEntries(PAGES.map(p => [p[0], p[1]])));
 /* ===== 9h. Scan database and history: two tables of their own on the server, beside the shared data =====
    Every row first goes into a small queue of its own on this device, so nothing is lost offline and the
    working data is never touched. Logging never stops the work: any failure in here is swallowed. */
-const LV_DB = ['ok', 'over', 'unmatched', 'out', 'discard'], EVD = new Map(), LQ = { db: null, busy: false, off: 0, t: 0, last: '', n: 0 };
+const LV_DB = ['ok', 'over', 'unmatched', 'out', 'discard', 'returned'], EVD = new Map(), LQ = { db: null, busy: false, off: 0, t: 0, last: '', n: 0 };
 const lqOpen = () => LQ.db ? Promise.resolve(LQ.db) : new Promise((ok, no) => { const q = indexedDB.open('lead-store-log', 1); q.onupgradeneeded = () => q.result.createObjectStore('q', { keyPath: 'i', autoIncrement: true }); q.onsuccess = () => { LQ.db = q.result; LQ.db.onclose = () => { LQ.db = null; }; ok(LQ.db); }; q.onerror = () => no(q.error); });
 async function lqTx(fn, mode = 'readwrite', again = true) { try { const d = await lqOpen(); return await new Promise((ok, no) => { const t = d.transaction(['q'], mode), out = fn(t.objectStore('q')); t.oncomplete = () => ok(typeof out === 'function' ? out() : out); t.onabort = t.onerror = () => no(t.error); }); } catch (e) { if (!again) throw e; LQ.db = null; return lqTx(fn, mode, false); } }
 const lqAll = n => lqTx(o => { const q = o.getAll(null, n); return () => q.result; }, 'readonly');
@@ -3513,7 +3513,7 @@ function evScan(raw, r) {
 // The scan database: one row a ticket, with what was chosen before the scan and what the CPS says about the job.
 function scanRow(s, res, st) {
   const k = keyOf(s.raw || ''), full = /^[A-Z0-9]{9}[A-Z]?\d{3}$/.test(k), own = keyOf(s.serial || ''), m = /^([A-Z0-9]{9})([A-Z]?)$/.exec(own), j = jobOf(own), pj = s.p && commonOf(s.p) ? projKey(commonOf(s.p)) : '';
-  return { id: String(s.id), ts: s.ts, serial: full ? k : [own, s.seq].filter(Boolean).join('-') || k.slice(0, 200), job: m ? m[1] : own, sfx: m ? m[2] : '', tk: s.seq || '', jr: j ? j.s || '' : '', tr: s.tr, ld: s.load, pj, p: s.p, qty: s.qty, res: res || s.res, by: s.by || '', dev: S.meta.dev || '', st: st || '',
+  return { id: String(s.id), ts: s.ts, serial: full ? k : [own, s.seq].filter(Boolean).join('-') || k.slice(0, 200), job: m ? m[1] : own, sfx: m ? m[2] : '', tk: s.seq || '', jr: j ? j.s || '' : '', tr: s.tr, ld: s.load, pj, p: s.p, qty: s.qty, res: res || s.res, by: s.by || '', dev: S.meta.dev || '', st: st || '', rb: s.rb || '', rt: s.rt || null,
     jd: j ? { cp: j.cp || wkOf(j.mk || ''), w: j.wA, l: j.lA, w2: j.wB, l2: j.lB, ends: (j.pairs || []).map(x => x.join(' / ')).join(' , '), ta: j.tA, tb: j.tB, sa: j.sA, sb: j.sB, bq: (j.bq || []).join(', '), pq: j.pq, m: j.m, dt: j.dt, st: j.st, ps: (j.ps || []).join(', ') } : {} };
 }
 const EVS = { kit: 'قوايم التجهيز', jobs: 'أوامر الشغل من الـ CPS', layout: 'اللاي أوت', trolleys: 'ترولي', meta: 'الإعدادات', reg: 'داتابيز التروليات', plans: 'داتابيز البلان', deliv: 'سجل التسليم', users: 'المستخدمين', moves: 'سجل الحركة', formats: 'قواعد القراية', scans: 'المسحات', maps: 'اللي اتعلمه' };
@@ -3537,14 +3537,14 @@ async function lvSeed() { try { if (!isNet() || SY.st !== 'ok' || localStorage.g
 setTimeout(() => { lqSend(); lvSeed(); setInterval(lvSeed, 6e5); }, 15000);
 
 /* ----- The two pages ----- */
-const HK = { scan: 'سكان', sign: 'دخول وخروج', data: 'تعديل في الداتا', page: 'فتح صفحة', err: 'إيرور' };
-const LVF = { h: [['', 'الكل', {}], ['good', 'سكان جود', { k: ['scan'], ok: 1 }], ['bad', 'سكان نوت جود', { k: ['scan'], ok: 0 }], ['data', 'تعديل في الداتا', { k: ['data'] }], ['sign', 'دخول وخروج', { k: ['sign'] }], ['page', 'فتح صفحات', { k: ['page'] }], ['err', 'إيرورات', { k: ['err'] }]],
-  s: [['', 'الكل', {}], ['on', 'على الترولي', { k: ['ok', 'over'] }], ['ask', 'محتاجة تحديد', { k: ['unmatched'] }], ['off', 'مكررة أو مستبعدة', { k: ['dup', 'discard', 'out', 'wiped'] }]] };
+const HK = { scan: 'سكان', sign: 'دخول وخروج', data: 'تعديل في الداتا', page: 'فتح صفحة', err: 'إيرور', back: 'رجوع من السكان' };
+const LVF = { h: [['', 'الكل', {}], ['good', 'سكان جود', { k: ['scan'], ok: 1 }], ['bad', 'سكان نوت جود', { k: ['scan'], ok: 0 }], ['back', 'رجوع من السكان', { k: ['back'] }], ['data', 'تعديل في الداتا', { k: ['data'] }], ['sign', 'دخول وخروج', { k: ['sign'] }], ['page', 'فتح صفحات', { k: ['page'] }], ['err', 'إيرورات', { k: ['err'] }]],
+  s: [['', 'الكل', {}], ['on', 'على الترولي', { k: ['ok', 'over'] }], ['ask', 'محتاجة تحديد', { k: ['unmatched'] }], ['back', 'رجعت من السكان', { k: ['returned'] }], ['off', 'مكررة أو مستبعدة', { k: ['dup', 'discard', 'out', 'wiped'] }]] };
 const LVS = { h: { f: '', q: '', a: '', b: '', pg: 0 }, s: { f: '', q: '', a: '', b: '', pg: 0 } }, lvK = () => V.route === 'hist' ? 'h' : 's';
 const resName = r => r === 'wiped' ? 'اتحذفت' : RES[r] || r;
 const LVC = {
   h: [['الوقت', x => fmt(x.ts)], ['النوع', x => HK[x.kind] || x.kind], ['النتيجة', x => x.ok === 1 ? 'جود' : x.ok === 0 ? 'نوت جود' : ''], ['مين', x => x.by], ['فين', x => evTx(pageName(x.page, ''))], ['الترولي', x => x.tr], ['التيكت', x => x.tk], ['التفاصيل', x => x.msg], ['الكود', x => x.p], ['الجهاز', x => x.dev]],
-  s: [['الوقت', x => fmt(x.ts)], ['السيريال كامل', x => x.serial], ['الجوباية', x => x.job], ['رقم التيكت', x => x.tk], ['الترولي', x => x.tr], ['البروجكت', x => x.pj], ['الديريفيتيف', x => x.p], ['الكمية', x => x.qty], ['الحالة', x => resName(x.res)], ['مين', x => x.by], ['الـ CPS', x => x.jd.cp], ['السلك', x => x.jd.w], ['الطول', x => x.jd.l], ['الأطراف', x => x.jd.ends], ['ترمنال A', x => x.jd.ta], ['ترمنال B', x => x.jd.tb], ['كمية الجوباية', x => x.jd.pq], ['أكواد الجوباية', x => x.jd.ps], ['المكنة', x => x.jd.m], ['حالة الجوباية', x => x.jd.st], ['الجهاز', x => x.dev]] };
+  s: [['الوقت', x => fmt(x.ts)], ['السيريال كامل', x => x.serial], ['الجوباية', x => x.job], ['رقم التيكت', x => x.tk], ['الترولي', x => x.tr], ['البروجكت', x => x.pj], ['الديريفيتيف', x => x.p], ['الكمية', x => x.qty], ['الحالة', x => resName(x.res)], ['مين', x => x.by], ['اللي رجّعها', x => x.rb], ['رجعت إمتى', x => x.rt ? fmt(x.rt) : ''], ['الـ CPS', x => x.jd.cp], ['السلك', x => x.jd.w], ['الطول', x => x.jd.l], ['الأطراف', x => x.jd.ends], ['ترمنال A', x => x.jd.ta], ['ترمنال B', x => x.jd.tb], ['كمية الجوباية', x => x.jd.pq], ['أكواد الجوباية', x => x.jd.ps], ['المكنة', x => x.jd.m], ['حالة الجوباية', x => x.jd.st], ['الجهاز', x => x.dev]] };
 const lvFil = k => { const s = LVS[k]; return Object.assign({ q: fold(s.q) }, s.a && { a: new Date(s.a).getTime() }, s.b && { b: new Date(s.b).getTime() + 59999 }, (LVF[k].find(x => x[0] === s.f) || LVF[k][0])[2]); };
 // The server's rows, or what this device has when the server cannot answer.
 async function lvGet(k, skip, limit) {
@@ -3588,7 +3588,7 @@ function webTop() {
     hd.dataset.k = key; put(hd, h`<a class="br" href="#/home"><i>${icon('trolley')}</i><b>Lead Store</b></a><div id="tn" role="navigation" aria-label="القايمة"></div><div id="gsw"><input id="gs" type="search" autocomplete="off" spellcheck="false" placeholder="دور على ترولي أو كود أو أمر شغل" aria-label="بحث"><div id="gsr" hidden></div></div><button type="button" id="sb" data-act="gsT" aria-label="بحث">${new Safe('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>')}</button><button type="button" id="lang" data-act="lang">${new Safe(lang === 'ar' ? 'EN' : 'ع')}</button><a class="ib" id="hme" href="#/me" aria-label="حسابي">${icon('user')}</a>`);
   }
   topNav(); const at = PARENT[V.route] || V.route, g = MENU.find(x => x[1].includes(at)), root = V.route === 'home' || (simple() && V.route === 'scan');
-  const wz = wiz(), up = wz ? wStep(cur()) > 1 : !root; put($('#cr'), h`${up && h`<button type="button" class="bk" data-act="${wz ? 'wPrev' : 'hBack'}" ${wz ? new Safe('aria-label="' + tr('رجوع خطوة') + '"') : ''}>${icon('back', 'flip')}<span>${wz ? 'رجوع خطوة' : 'رجوع'}</span></button>`}<div class="t"><b>${WNAME[V.route] || pageName(V.route, V.arg)}</b><small>${g && g[0]}${at !== V.route && h` / ${wName(at)}`}</small></div><div id="wst"></div>`); wStat();
+  const wz = wiz(), up = wz ? wStep(cur()) > 1 && !wLock(cur()) : !root; put($('#cr'), h`${up && h`<button type="button" class="bk" data-act="${wz ? 'wPrev' : 'hBack'}" ${wz ? new Safe('aria-label="' + tr('رجوع خطوة') + '"') : ''}>${icon('back', 'flip')}<span>${wz ? 'رجوع خطوة' : 'رجوع'}</span></button>`}<div class="t"><b>${WNAME[V.route] || pageName(V.route, V.arg)}</b><small>${g && g[0]}${at !== V.route && h` / ${wName(at)}`}</small></div><div id="wst"></div>`); wStat();
 }
 function wStat() {
   const b = $('#wst'); if (!b || !web()) return; const l = shiftTimes(), d = new Date(), m = d.getHours() * 60 + d.getMinutes(); let i = -1; l.forEach((x, k) => { if (m >= x) i = k; }); if (i < 0) i = l.length - 1;
@@ -3794,12 +3794,20 @@ const wAll = t => { const w = wS(t); return uniq([...t.codes.filter(c => !c.clos
 // Going back to a step clears it and the ones after it on the screen only: the trolley keeps what it had until the new choice is confirmed.
 // A derivative that already has tickets stays on the trolley (w.rd: the others may be chosen again).
 const wOn = (t, p) => { const c = codeOf(t, p); return c && (c.closed || !wS(t).rd || usedCode(t, p)) ? c : null; };
+// Once a ticket is scanned the steps are locked: only an admin or a developer goes back, and that returns the trolley's tickets.
+const isBoss = () => { const x = me(); return !!x && ['admin', 'dev'].includes(x.role); }, wTick = t => t ? S.scans.filter(s => s.tr === t.no && s.load === t.load && ['ok', 'over', 'unmatched'].includes(s.res)) : [], wLock = t => !isBoss() && wTick(t).length > 0;
+const wNo = () => { beep(); toast(h`السكان بدأ على الترولي ده. الرجوع للأدمن بس.`, 7000); };
+// Returned tickets keep their row (who scanned, who returned, when) and may be scanned again.
+async function wReturn(t, l) {
+  const ts = Date.now(); await change(l.map(s => [s, { res: 'returned', was: s.res, rb: who, rt: ts }]));
+  l.forEach(s => ev('back', null, { tr: s.tr, p: s.p, tk: scanRow(s).serial, msg: evTx(h`التيكت رجعت من ترولي ${L(s.tr)}. كان سكنها ${L(s.by || '-')} ${L(fmt(s.ts))}.`), d: { scan: s.id, by: s.by, at: s.ts } }));
+}
 const wKept = t => !!t && t.status === 'open' && t.codes.some(c => !c.closed) && t.codes.every(c => c.closed || c.q);
-const wEdit = (t, s) => { const w = t && !V.wNew ? wS(t) : null, k = wKept(t); return s > 4 || !t || (s === 1 ? !V.wBk : !(k ? w.s : true)) ? '' : h`<div class="wcl"><span>${s === 1 ? h`ترولي ${L(t.no)} لسه زي ما هو.` : k ? h`اللي متسجل على ترولي ${L(t.no)} زي ما هو لحد ما تأكد الجديد.` : h`ترولي ${L(t.no)}`}</span><button type="button" data-act="wCx">إلغاء</button></div>`; };
+const wEdit = (t, s) => { const w = t && !V.wNew ? wS(t) : null, k = wKept(t); if (s === 5 && wLock(t)) return h`<p class="note wlk">السكان بدأ. الرجوع لأي خطوة للأدمن بس.</p>`; return s > 4 || !t || (s === 1 ? !V.wBk : !(k ? w.s : true)) ? '' : h`<div class="wcl"><span>${s === 1 ? h`ترولي ${L(t.no)} لسه زي ما هو.` : k ? h`اللي متسجل على ترولي ${L(t.no)} زي ما هو لحد ما تأكد الجديد.` : h`ترولي ${L(t.no)}`}</span><button type="button" data-act="wCx">إلغاء</button></div>`; };
 function wBar(t, s) {
   const ps = t && s > 1 ? wAll(t) : [], pj = uniq(ps.map(p => projKey(commonOf(p)))), qs = t && s === 5 ? uniq(t.codes.filter(c => !c.closed).map(c => c.q)) : [];
   const v = [t && s > 1 ? L(t.no) : '', s > 2 ? pj.length ? pj.map((k, i) => [i ? '، ' : '', pjName(k)]) : wS(t).pj ? pjName(wS(t).pj) : '' : '', s > 3 && ps.length ? ps.length > 1 ? h`${L(ps.length)} ديريفيتيف` : L(ps[0]) : '', qs.length > 1 ? 'كل واحد بكميته' : qs.length ? L(n0(qs[0])) : '', ''];
-  return h`<ol class="stps">${['الترولي', 'البروجكت', 'الديريفيتيف', 'الكمية', 'سكان التيكتات'].map((n, i) => { const x = h`<i>${i + 1 < s ? '✓' : L(i + 1)}</i><span>${n}${v[i] && h`<b>${v[i]}</b>`}${i + 1 < s && h`<u>غيّر</u>`}</span>`; return h`<li class="${i + 1 < s ? 'ok' : i + 1 === s ? 'on' : ''}" ${i + 1 === s ? new Safe('aria-current="step"') : ''}>${i + 1 < s ? h`<button type="button" data-act="wGo" data-id="${i + 1}">${x}</button>` : x}</li>`; })}</ol>`;
+  const lk = s > 1 && wLock(t); return h`<ol class="stps ${lk ? 'shut' : ''}">${['الترولي', 'البروجكت', 'الديريفيتيف', 'الكمية', 'سكان التيكتات'].map((n, i) => { const x = h`<i>${i + 1 < s ? '✓' : L(i + 1)}</i><span>${n}${v[i] && h`<b>${v[i]}</b>`}${i + 1 < s && !lk && h`<u>غيّر</u>`}</span>`; return h`<li class="${i + 1 < s ? 'ok' : i + 1 === s ? 'on' : ''}" ${i + 1 === s ? new Safe('aria-current="step"') : ''}>${i + 1 < s && !lk ? h`<button type="button" data-act="wGo" data-id="${i + 1}">${x}</button>` : x}</li>`; })}</ol>`;
 }
 // What to scan now, and what comes after it.
 function wNow(t, s) {
@@ -3856,7 +3864,7 @@ function wCnt(t) {
 // One card per derivative on the trolley. The one just scanned is the one marked, and its circuits are listed under it.
 const wChips = t => { const O = t.codes.filter(c => !c.closed); return h`<div class="dvs ${O.length > 1 ? '' : 'one'}">${O.map(c => { const s = codeStat(t, c), ok = s.rows > 0 && !s.miss; return h`<button type="button" class="dv ${ok ? 'ok' : ''}" data-act="wC" data-id="${c.p}" aria-pressed="${String(c.p === V.code)}"><span class="h"><b>${L(c.p)}</b><b>${ok ? 'كامل ✓' : L((s.pct || 0) + '%')}</b></span>${pctBar(s.pct)}<small>الكمية ${L(n0(c.q || 0))} · ${frac(s.done, s.rows)} سيركت</small></button>`; })}</div>`; };
 function wTk(t) {
-  const c = codeOf(t, V.code), O = t.codes.filter(x => !x.closed), list = !simple() || V.wL, pj = uniq(O.map(x => projKey(commonOf(x.p)))), un = O.filter(x => !usedCode(t, x.p)); return h`<div class="sm"><div><small>الترولي</small><b>${L(t.no)}</b></div><div><small>البروجكت</small><b>${pj.map((k, i) => [i ? '، ' : '', pjName(k)])}</b></div><div><small>الديريفيتيف</small><b>${L(O.length)}</b></div><div></div><div class="ac"><button type="button" data-act="wEq">غيّر الكميات</button><button type="button" data-act="wTo" data-id="${pj.length === 1 ? 3 : 2}">ضيف ديريفيتيف</button><button type="button" data-act="wTo" data-id="1">ترولي تاني</button></div></div>
+  const c = codeOf(t, V.code), O = t.codes.filter(x => !x.closed), list = !simple() || V.wL, pj = uniq(O.map(x => projKey(commonOf(x.p)))), un = O.filter(x => !usedCode(t, x.p)); return h`<div class="sm"><div><small>الترولي</small><b>${L(t.no)}</b></div><div><small>البروجكت</small><b>${pj.map((k, i) => [i ? '، ' : '', pjName(k)])}</b></div><div><small>الديريفيتيف</small><b>${L(O.length)}</b></div><div></div><div class="ac">${!wLock(t) && h`<button type="button" data-act="wEq">غيّر الكميات</button><button type="button" data-act="wTo" data-id="${pj.length === 1 ? 3 : 2}">ضيف ديريفيتيف</button>`}<button type="button" data-act="wTo" data-id="1">ترولي تاني</button></div></div>
   <div class="stick">${wMsg()}${scanbar('امسح التيكت', false)}<div id="res">${resHtml()}</div></div><div id="cnt">${wCnt(t)}</div><div id="chips">${wChips(t)}</div>
   ${simple() && h`<button type="button" class="wide" data-act="wLs" aria-expanded="${String(!!V.wL)}">${V.wL ? 'اخفي السيركتس' : 'اعرض السيركتس الناقصة'}</button>`}${list && h`<div class="row" style="margin:10px 0">${!simple() && h`<input class="ltr" data-live="rows" aria-label="فلترة الصفوف" placeholder="فلتر الصفوف" value="${V.filter}" autocomplete="off" autocapitalize="off" spellcheck="false">`}<button type="button" data-act="missOnly" aria-pressed="${String(V.missOnly)}">${V.missOnly ? 'اعرض كل السيركتس' : 'الناقص بس'}</button></div>${O.length > 1 && h`<h2 id="wLh">سيركتس ${L(c.p)}</h2>`}<div class="list" id="rows">${rowsHtml()}</div>`}${camNote()}`;
 }
@@ -3879,19 +3887,21 @@ async function wScan(raw) {
 }
 Object.assign(ACT, {
   wOpen, async wLoad() { const t = clone(cur()); if (t.codes.every(c => c.del)) await newLoad(t); else await ACT.newload(); if (cur().status !== 'open') return; await syncReg(cur().no); V.w = null; render(); },
-  wTo(n) { V.res = null; const t = cur(), w = wS(t); n = +n; V.wBk = ''; if (n === 1) { V.wNew = true; V.w = null; } else { V.wNew = false; if (n === 5) V.w = null; else { w.s = n; w.f = ''; delete w.ls; if (n === 2) { delete w.pj; delete w.auto; } if (n === 3 && !w.pj) { const a = wAll(t); if (a.length) w.pj = projKey(commonOf(a[a.length - 1])); else w.s = 2; } } } render(); scrollTo(0, 0); },
+  wTo(n) { V.res = null; const t = cur(), w = wS(t); n = +n; if (n > 1 && n < 5 && wLock(t)) return wNo(); V.wBk = ''; if (n === 1) { V.wNew = true; V.w = null; } else { V.wNew = false; if (n === 5) V.w = null; else { w.s = n; w.f = ''; delete w.ls; if (n === 2) { delete w.pj; delete w.auto; } if (n === 3 && !w.pj) { const a = wAll(t); if (a.length) w.pj = projKey(commonOf(a[a.length - 1])); else w.s = 2; } } } render(); scrollTo(0, 0); },
   // Back to a step that was done, by a press on it or one step at a time with the arrow.
-  wGo(n) {
-    const t = cur(); n = +n; if (!t || n >= wStep(t)) return; V.res = null; if (n === 1) { V.wNew = true; V.w = null; V.wBk = t.no; render(); return scrollTo(0, 0); }
+  async wGo(n) {
+    const t = cur(), l = wTick(t); n = +n; if (!t || n >= wStep(t)) return; if (wLock(t)) return wNo();
+    if (l.length) { if (!await ask(h`<h2>ترجع لخطوة «${['الترولي', 'البروجكت', 'الديريفيتيف', 'الكمية'][n - 1]}»؟</h2><p><b>${L(n0(l.length))} تيكت اتسكنت على ترولي ${L(t.no)} هترجع كلها</b>، كأنها ما اتسكنتش، وينفع تتسكن تاني.</p><p>هتفضل متسجلة إنها اتسكنت ورجعت، ومين رجّعها.</p>`, 'رجّع التيكتات', 'سيبها', true)) return; await wReturn(t, wTick(t)); }
+    V.res = null; if (n === 1) { V.wNew = true; V.w = null; V.wBk = t.no; render(); return scrollTo(0, 0); }
     const w = wS(t), pj = w.pj || (wAll(t).length ? projKey(commonOf(wAll(t)[0])) : ''); w.s = n; w.f = ''; delete w.ls; if (n < 4) { w.sel = []; w.rd = 1; w.qs = {}; if (n === 2) { delete w.pj; delete w.auto; } else if (pj) w.pj = pj; else w.s = 2; } else w.qs = Object.fromEntries(wAll(t).map(p => [p, '']));
     render(); scrollTo(0, 0);
   },
-  wPrev() { ACT.wGo(wStep(cur()) - 1); },
+  wPrev() { return ACT.wGo(wStep(cur()) - 1); },
   wCx() { const t = cur(), one = !V.wNew && !wKept(t); V.res = null; V.w = null; V.wNew = one; V.wBk = ''; render(); scrollTo(0, 0); },
   wPj(k) { Object.assign(wS(cur()), { pj: k, s: 3, f: '' }); V.res = null; render(); },
   wDr(p) { const t = cur(), w = wS(t), l = w.sel || []; V.res = null; if (wOn(t, p)) return; w.sel = l.includes(p) ? l.filter(x => x !== p) : [...l, p]; if (w.qs) delete w.qs[p]; render(); },
   wNx() { wS(cur()).s = 4; V.res = null; render(); scrollTo(0, 0); },
-  wEq() { V.w = null; wS(cur()).s = 4; render(); scrollTo(0, 0); },
+  wEq() { if (wLock(cur())) return wNo(); V.w = null; wS(cur()).s = 4; render(); scrollTo(0, 0); },
   wQp(x) { const t = cur(), i = x.lastIndexOf('~'), p = x.slice(0, i), Q = wQs(t); (p === '*' ? wAll(t).filter(y => inN(y)) : [p]).forEach(y => { Q[y] = x.slice(i + 1); }); render(); },
   async wQok() {
     const t = clone(cur()), w = wS(cur()), Q = wQs(cur()), ps = wAll(cur()); if (!allowed('doScan') || !ps.length) return; const bad = ps.find(p => !inN(p) || wQErr(cur(), p, num(Q[p] ?? '') || 0));
@@ -5835,6 +5845,22 @@ const EN = {
 "الكمية المتسجلة دلوقتي":"The quantity saved now is",
 "اتشال من ترولي":"was taken off trolley",
 "، علشان لسه ما اتسكنش عليه.":", because no ticket was scanned on it yet.",
+"رجعت من السكان":"Returned from the scan",
+"رجوع من السكان":"Return from the scan",
+"السكان بدأ على الترولي ده. الرجوع للأدمن بس.":"Scanning has started on this trolley. Only an admin can go back.",
+"السكان بدأ. الرجوع لأي خطوة للأدمن بس.":"Scanning has started. Only an admin can go back to a step.",
+"التيكت رجعت من ترولي":"Ticket returned from trolley",
+". كان سكنها":". It was scanned by",
+"ترجع لخطوة «":"Go back to the step \"",
+"»؟":"\"?",
+"تيكت اتسكنت على ترولي":"tickets scanned on trolley",
+"هترجع كلها":"will all be returned",
+"، كأنها ما اتسكنتش، وينفع تتسكن تاني.":", as if not scanned, and may be scanned again.",
+"هتفضل متسجلة إنها اتسكنت ورجعت، ومين رجّعها.":"They stay on record as scanned and returned, with who returned them.",
+"سيبها":"Leave them",
+"رجّع التيكتات":"Return them",
+"رجعت إمتى":"Returned at",
+"اللي رجّعها":"Returned by",
 "اتحذف":"deleted",
 "الجهاز":"Device"
 };
