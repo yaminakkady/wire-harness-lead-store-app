@@ -1005,6 +1005,12 @@ const partOf = raw => { const k = keyOf(raw), m = /^([A-Z0-9]{9})([A-Z]?)(\d*)$/
 const cpsNames = () => [...new Set([...S.jobs.values()].map(j => j.cp).filter(Boolean))].join(', ');
 // Two or more full serials in one string: the scanner sent no Enter between them. Each is taken once.
 const glued = raw => { const k = keyOf(raw); if (k.length < 24 || !/^(?:[A-Z][A-Z0-9]{8}[A-Z]?\d{3})+$/.test(k)) return null; const l = k.match(/[A-Z][A-Z0-9]{8}[A-Z]?\d{3}/g); return l.join('') === k && l.every(x => jobKey(x.slice(0, 9)) || S.serMasks.has(mask(x.slice(0, 9)))) ? [...new Set(l)] : null; };
+// A ticket of another derivative whose lead is physically the one a list asks for: same wire, length, both terminals and both seals, and only one row like it.
+// Side codes are not enough (another project uses the same ones for other leads), twists are left out, and so is a row whose seals are not known.
+function sameLead(T, open) {
+  const j = T.job; if (!j || j.tw || T.twist) return []; const w = keyOf(j.wA), l = lenKey(j.lA), side = (t, s) => termKey(t) + '+' + termKey(s), a = side(j.tA, j.sA), b = side(j.tB, j.sB); if (!w || !l || !termKey(j.tA) || !termKey(j.tB)) return [];
+  return open.map(p => rowsOf(p).filter(r => { if (r.out || r.tw || r.wk !== w || r.lk !== l) return false; const x = side(r.ta, r.sa), y = side(r.tb, r.sb); return (x === a && y === b) || (x === b && y === a); })).filter(l => l.length === 1 && l[0].sk).map(l => ({ ids: [l[0].id] }));
+}
 // How many tickets the job can have: the planned or the cut quantity, whichever is more, by its bundle. 0 = not known, so nothing is refused.
 // A job found without its letter may be any of the lines of that number, so the largest of them counts.
 function tkMax(T) {
@@ -1032,17 +1038,19 @@ function decide(raw) {
   let cand = T.products; if (!cand.length && map) { cand = [S.rowById.get(map.rows[0]).p]; v.p = cand[0]; }
   if (cand.length) {
     const on = cand.filter(p => open.includes(p));
-    if (!on.length) {
+    const sm = on.length || t.codes.some(c => cand.includes(c.p)) ? [] : sameLead(T, open);
+    if (sm.length) { v.same = cand.join(' / '); v.sm = sm; }
+    else if (!on.length) {
       const p = cand.join(' / '), shut = t.codes.find(c => cand.includes(c.p));
       if (shut) { v.p = shut.p; return end('rejected', 'codeClosed', h`الكود ${L(shut.p)} مقفول على ترولي ${L(t.no)}. افتحه تاني لو لسه بتحط فيه.`); }
       const where = [...S.trolleys.values()].filter(x => x.status === 'open' && x.codes.some(c => !c.closed && cand.includes(c.p))).map(x => x.no), com = (S.kit.get(cand[0]) || {}).common || S.jobProducts.get(cand[0]) || '', known = S.kit.has(cand[0]) || S.jobProducts.has(cand[0]);
       v.p = p; return end('rejected', 'product', h`الليد ده بتاع كود ${L(p)}${com && h` (${L(com)})`}، مش بتاع ترولي ${L(t.no)}.${where.length ? h` الكود ده مفتوح على ترولي ${L(where.slice(0, 3).join(', '))}.` : ''}${!known && ' الكود مش موجود في البيانات المستوردة.'}${F.product && F.product.src === 'shape' && ' الكود متخمّن من شكله: لو غلط صلّحه من شاشة الاختبار.'}`);
     }
-    cand = on; if (on.length === 1) v.p = on[0];
+    if (!v.sm) { cand = on; if (on.length === 1) v.p = on[0]; }
   }
   if ((T.job && T.job.out) || (T.qty && nums(scope().out).includes(T.qty))) return end('out', 'scope', h`${T.qty ? h`ربطة ${L(T.qty)}` : 'أمر الشغل ده'} مش من شغل CST. اتعدّت لوحدها وما اتحسبتش على الترولي.`);
   const m = map && map.rows.every(id => { const p = S.rowById.get(id).p; return open.includes(p); }) ? { hit: map.rows, map } : (() => {
-    const all = (cand.length ? cand : open).map(p => matchRows(T, rowsOf(p), p)), hits = all.filter(x => x.ids);
+    const all = v.sm || (cand.length ? cand : open).map(p => matchRows(T, rowsOf(p), p)), hits = all.filter(x => x.ids);
     if (!hits.length) return { hit: null, why: (all.find(x => x.why !== 'none') || all[0]).why };
     if (hits.length > 1 && !cand.length) return { hit: null, why: 'many' };
     // One MLS job feeds several codes: fill the first code on this trolley that still needs the lead.
@@ -1051,7 +1059,7 @@ function decide(raw) {
   if (!m.hit) return end('unmatched', !cand.length && m.why === 'lack' ? 'noProduct' : m.why, h`${WHY[!cand.length && m.why === 'lack' ? 'noProduct' : m.why]}. اتحطت في قايمة غير المطابق.`);
   v.p = S.rowById.get(m.hit[0]).p;
   if (!T.qty) { v.hint = m.hit; return end('unmatched', 'noQty', h`الصف معروف بس الكمية مش مكتوبة. اكتبها من قايمة غير المطابق.`); }
-  v.rows = m.hit; v.map = m.map; v.via = m.map ? 'map' : 'attr';
+  v.rows = m.hit; v.map = m.map; v.via = v.sm ? 'same' : m.map ? 'map' : 'attr';
   v.old = oldCps(T.job, codeOf(t, v.p));
   const cq = (codeOf(t, v.p) || {}).q;
   if (cq && willOver(t, v.rows, T.qty)) { const g = Math.max(...v.rows.map(id => bucket(loadKey(t)).rows.get(id) || 0)); v.rows = []; if (g < cq && T.job && cq % T.qty) { v.rows = m.hit; return end('over', '', h`السيركت كمل بزيادة ${L(g + T.qty - cq)}، علشان التيكت ${L(T.qty)}.`); } return g >= cq ? end('rejected', 'full', h`السيركت ده كامل في ${L(v.p)}: ${L(g + ' / ' + cq)}. التيكت دي زيادة على ترولي ${L(t.no)}.`) : end('rejected', 'more', h`السيركت ده في ${L(v.p)} فاضل له ${L(cq - g)} بس، والتيكت دي ${L(T.qty)}.`); }
@@ -1063,7 +1071,7 @@ const rowText = r => r ? [r.w, r.l, r.ta || '-', r.tb || '-'].join(' | ') : '';
 
 /* Store one scan. The green light is shown only after the data is committed. */
 async function commit(raw, v) {
-  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw, id: scanId(), by: me() ? me().u : '' }; if (v.old && ['ok', 'over'].includes(v.res)) sc.old = v.old;
+  const t = cur(), T = v.T, sc = { ts: Date.now(), tr: t ? t.no : '', load: t ? t.load : 0, p: v.p || fv(T, 'product'), serial: fv(T, 'serial'), seq: fv(T, 'seq'), qty: T.qty, qs: T.qs, res: v.res, why: v.why, rows: v.rows, hint: v.hint || [], via: v.via || '', dk: T.dk, raw, id: scanId(), by: me() ? me().u : '' }; if (v.old && ['ok', 'over'].includes(v.res)) sc.old = v.old; if (v.same && ['ok', 'over'].includes(v.res)) sc.same = v.same;
   let m = null; if (v.map) m = Object.assign({}, v.map, { n: v.map.n + 1, last: sc.ts });
   await tx(['scans', 'maps'], x => { x.objectStore('scans').add(sc); if (m) x.objectStore('maps').put(m); });
   if (m) S.maps.set(m.k, m); S.scans.push(sc); count(sc); tell(); return sc;
@@ -1376,7 +1384,7 @@ async function doScan(raw) {
     const twin = v.res === 'over' && rowsOf(r.p).find(x => x !== r && !x.out && x.wk === r.wk && x.lk === r.lk && x.ak === r.ak && x.bk === r.bk && (bucket(loadKey(t)).rows.get(x.id) || 0) < (reqOf(x, codeOf(t, r.p)) ?? Infinity));
     const st = T.job && T.job.st && !/complete/i.test(T.job.st) ? h` · حالة الشغل في MLS: ${L(T.job.st)}` : '', pq = T.F.qty ? num(T.F.qty.v) : null, diff = T.qs === 'mls' && pq && pq !== q ? h` · انتبه: المكتوب على التيكت ${L('Q ' + pq)}` : '', odd = !nums(scope().usual).includes(q) ? h` · مقاس ربطة مش معتاد` : '';
     const of = T.job && T.job.pq && T.qty ? Math.ceil(T.job.pq / T.qty) : 0, sq = T.F.seq ? +seqKey(T.F.seq.v).split('/')[0] : 0;
-    sub = h`${T.full && h`${L(T.full)} · `}${sq > 0 && h`تيكت ${L(sq)}${of >= sq && h` من ${L(of)}`} · `}${t.codes.length > 1 && h`${L(r.p)} · `}${v.rows.length > 1 && h`تويست على ${L(v.rows.length)} صفوف · `}${L(r.w)} · طول ${L(r.l)} · ${L(`${n0(g)} / ${rq === null ? '?' : n0(rq)}`)}${v.res === 'over' ? ' · مقبولة بس أكتر من المطلوب' : rq !== null && g >= rq ? ' · الصف كمل ✓' : ''}${v.old && h` · من ${L('CPS')} أقدم: ${L(v.old)}`}${twin && h` · فيه صف تاني بنفس المواصفات لسه ناقص: دوس على الصف لو عايز تنقلها`}${!T.dk && ' · مفيش سيريال وترتيب في التيكت، فالتكرار ما اتراجعش'}${diff}${odd}${st}`;
+    sub = h`${T.full && h`${L(T.full)} · `}${sq > 0 && h`تيكت ${L(sq)}${of >= sq && h` من ${L(of)}`} · `}${t.codes.length > 1 && h`${L(r.p)} · `}${v.rows.length > 1 && h`تويست على ${L(v.rows.length)} صفوف · `}${L(r.w)} · طول ${L(r.l)} · ${L(`${n0(g)} / ${rq === null ? '?' : n0(rq)}`)}${v.res === 'over' ? ' · مقبولة بس أكتر من المطلوب' : rq !== null && g >= rq ? ' · الصف كمل ✓' : ''}${v.same && h` · نفس السيركت، التيكت مطبوعة لكود ${L(v.same)}`}${v.old && h` · من ${L('CPS')} أقدم: ${L(v.old)}`}${twin && h` · فيه صف تاني بنفس المواصفات لسه ناقص: دوس على الصف لو عايز تنقلها`}${!T.dk && ' · مفيش سيريال وترتيب في التيكت، فالتكرار ما اتراجعش'}${diff}${odd}${st}`;
   }
   V.res = { res: v.res, title, sub: ['dup', 'rejected'].includes(v.res) ? simple() ? 'ما اتحسبتش. امسح تاني.' : 'ما اتحسبتش على الترولي' : sub, msg: v.msg };
   // Touch only what changed: the list may hold 550 rows.
@@ -3911,8 +3919,8 @@ async function wScan(raw) {
   if (s === 1) { if (!tn) { const T = parseTicket(raw); if (T.job || T.dk || T.nojob) return wBad('دي تيكت. امسح الترولي الأول.'); } const no = tn || await resolveTr(raw); if (no) await wOpen(no); return; }
   if (tn) {
     if (tn === t.no) return;
-    // A bare number in the middle of the tickets may be a cut read, not a trolley label: moving to another trolley is asked about.
-    if (s === 5 && /^\d+$/.test(latin(raw).trim()) && !await askHold(h`<h2>تنقل على ترولي ${L(tn)}؟</h2><p>القارئ قرا <b>${L(latin(raw).trim())}</b> بس. إنت بتسكن على ترولي ${L(t.no)}.</p>`, h`انقل على ${L(tn)}`, h`خليك على ${L(t.no)}`)) return wBad(h`القراية ${L(latin(raw).trim())} مش تيكت، فما اتسجلتش. لسه على ترولي ${L(t.no)}.`);
+    // A bare number in the middle of the tickets may be a cut read, not a trolley label: leaving a trolley that is not complete is asked about.
+    if (s === 5 && trolleyStat(t).miss > 0 && /^\d+$/.test(latin(raw).trim()) && !await askHold(h`<h2>تنقل على ترولي ${L(tn)}؟</h2><p>القارئ قرا <b>${L(latin(raw).trim())}</b> بس. إنت بتسكن على ترولي ${L(t.no)}.</p>`, h`انقل على ${L(tn)}`, h`خليك على ${L(t.no)}`)) return wBad(h`القراية ${L(latin(raw).trim())} مش تيكت، فما اتسجلتش. لسه على ترولي ${L(t.no)}.`);
     return wOpen(tn);
   }
   if (s === 2 || s === 3) { const l = wCodes(raw), w = wS(t); if (l.length === 1) { const p = l[0], c = wOn(t, p); V.res = null; if (c) return wBad(c.closed ? h`الكود ${L(p)} مقفول على ترولي ${L(t.no)}.` : h`الكود ${L(p)} على الترولي خلاص.`); w.sel = uniq([...(w.sel || []), p]); if (!w.pj || !(wProj().get(w.pj) || []).includes(p)) w.pj = projKey(commonOf(p)); w.s = 3; delete w.ls; return render(); } if (l.length) { Object.assign(wS(t), { s: 3, ls: l, f: '' }); V.res = null; return render(); }
@@ -6030,6 +6038,7 @@ const EN = {
 "لسه مالهوش ديريفيتيف، فما اتسجلتش.":"has no derivative yet, so it was not recorded.",
 "آخر تيكت اتسكنت على ترولي":"The last ticket was scanned on trolley",
 "اختار الديريفيتيف، أو ارجع وامسح الترولي الصح.":"Choose the derivative, or go back and scan the right trolley.",
+"· نفس السيركت، التيكت مطبوعة لكود":"· same circuit, the ticket was printed for code",
 "اتحذف":"deleted",
 "الجهاز":"Device"
 };
