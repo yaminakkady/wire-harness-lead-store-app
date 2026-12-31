@@ -34,3 +34,4 @@ Read `README.md` first. The app is one file, `index.html`, with no build step fo
 - After a dialog closes, the scan box must get its caret back (blur and focus), or it looks active and takes no characters.
 - A bare number read while a trolley is not complete asks before moving to that trolley (a cut read once moved the scan to an empty trolley and every ticket after it was refused).
 - Same circuit rule: a ticket of another derivative is taken when wire, length, both terminals and both seals equal exactly one row whose seals are known. Side codes alone never count: other projects use the same ones for other leads. No twists.
+- Every scan check has its own on/off box in Settings (`CHK`, one shared setting `chk:<key>` each, all on by default, admin or developer only, each change in the history). A new check goes into `CHK` too, with a line on what a scan does without it. What cannot be off: open trolley, open code, known quantity, one row on the list.
